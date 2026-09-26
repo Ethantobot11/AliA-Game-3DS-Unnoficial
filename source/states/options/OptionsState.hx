@@ -16,45 +16,32 @@ class OptionsState extends GameState
 		'Gameplay',
     ];
 
-	public var bg:FlxSprite;
     private var text:FlxText;
 
-    function openSelectedSubstate(label:String) {
-		switch(label) {
-			case 'Data':
-				openSubState(new substates.options.DataSubState());
-			case 'Controls':
-				openSubState(new substates.options.ControlsSubState());
-			case 'Graphics':
-				openSubState(new substates.options.GraphicsSubState());
-			case 'Audio':
-				openSubState(new substates.options.AudioSubState());
-			case 'Gameplay':
-				openSubState(new substates.options.GameplaySubState());
-		}
-	}
+    #if mobile
+    public var manager:MobileInputManager;
+    #end
 
-    override function create()
+    public function new():Void
+    {
+        super();
+        #if mobile
+        manager = new MobileInputManager();
+        #end
+    }
+
+    override public function create():Void
     {
         super.create();
 
-        bg = new FlxSprite(0, 0).loadGraphic(Paths.image('menus/Options/background'));
+        var bg:FlxSprite = new FlxSprite(0, 0).loadGraphic(Paths.image('menus/Options/background'));
 		add(bg);
-
-		for (i in 0...options.length)
-		{
-			var optionText:FlxText = new FlxText(0, 0, FlxG.width, options[i], 24);
-			optionText.setFormat(null, 24, FlxColor.WHITE, CENTER);
-			optionText.screenCenter();
-			optionText.y += (100 * (i - (options.length / 2))) + 50;
-			add(optionText);
-		}
 
         text = new FlxText(0, 0, FlxG.width, '', 24);
         text.setFormat(null, 24, FlxColor.WHITE, CENTER);
         add(text);
 
-		refresh();
+        refresh();
 
 		#if mobile
 		addCustomDPad('EXITE', 'MENU');
@@ -62,24 +49,7 @@ class OptionsState extends GameState
 		#end
     }
 
-	override function closeSubState() {
-		super.closeSubState();
-
-		#if DISCORD_ALLOWED
-		DiscordClient.changePresence("Options Menu", null);
-		#end
-
-		ClientPrefs.saveSettings();
-		ClientPrefs.loadPrefs();
-		controls.isInSubstate = false;
-
-		#if mobile
-		removeCustomDPad();
-		addCustomDPad("EXITE", "MENU");
-		#end
-	}
-
-    override function update(elapsed:Float)
+    override public function update(elapsed:Float):Void
     {
         super.update(elapsed);
 
@@ -113,7 +83,7 @@ class OptionsState extends GameState
         if (controls.ACCEPT)
         {
 			FlxG.sound.play(Paths.sound('confirm_sound'));
-            openSelectedSubstate(options[curSelected]);
+            activate();
         }
 
         if (controls.BACK)
@@ -228,10 +198,4 @@ class OptionsState extends GameState
         text.text = output;
         text.screenCenter();
     }
-
-	override function destroy()
-	{
-		ClientPrefs.loadPrefs();
-		super.destroy();
-	}
 }
