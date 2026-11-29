@@ -189,8 +189,11 @@ class Paths
 		var path = getPath(key, null, !ignoreMods);
 		if (FileSystem.exists(path))
 		{
-			try return File.getContent(path);
-			catch (e:Dynamic) trace('[Paths] Read failed: $path');
+			try {
+				return File.getContent(path);
+			} catch (e:Dynamic) {
+				trace('[Paths] Read failed: $path');
+			}
 		}
 		return null;
 	}

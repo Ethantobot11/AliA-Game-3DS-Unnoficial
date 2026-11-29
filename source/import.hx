@@ -10,7 +10,7 @@ import citro.object.CitroText;
 import citro.object.CitroGroup;
 import citro.object.CitroAnimate;
 import citro.object.CitroCamera;
-import citro.object.Align;
+import citro.object.CitroText;
 import citro.state.CitroState;
 import citro.state.CitroSubState;
 import haxe3ds.services.HID;
