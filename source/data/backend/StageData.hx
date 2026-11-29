@@ -28,6 +28,8 @@ typedef LevelFlashData = {
 
 class LevelBin
 {
+	public function new() {}
+
 	public var name:String = "NewLevel";
 	public var stage:String = "";
 	public var groundY:Int = 520;
@@ -36,6 +38,8 @@ class LevelBin
 	public var playerX:Int = 500;
 	public var playerY:Int = -1;
 	public var cameraZoom:Int = 1000;
+	public var cameraDeadzoneWidth:Int = 200;
+	public var cameraDeadzoneHeight:Int = 200;
 	public var nextStage:String = "";
 	public var backgrounds:Array<LevelBackgroundData> = [];
 	public var flashes:Array<LevelFlashData> = [];
@@ -128,5 +132,13 @@ class StageData
 			trace("[StageData] Could not parse Ellawy level: " + Std.string(e));
 		}
 		return null;
+	}
+
+	public static function getNextStageName(stageName:String):String
+	{
+		var order = ["ATown", "Neon", "Nature", "Wet", "Water", "Desert", "Mountain", "Fire", "Air", "Space", "Doom", "Flash", "Special", "Test"];
+		var index = order.indexOf(stageName);
+		if (index < 0 || index + 1 >= order.length) return "";
+		return order[index + 1];
 	}
 }

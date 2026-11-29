@@ -6,7 +6,7 @@ import citro.object.CitroGroup;
 import citro.object.CitroSprite;
 import citro.object.CitroText;
 import citro.object.CitroAnimate;
-import citro.object.Align;
+import citro.object.CitroText; 
 import haxe3ds.services.HID;
 import haxe3ds.services.HID.HIDKey;
 import data.backend.GameState;

@@ -4,10 +4,10 @@ import citro.CitroG;
 import citro.backend.CitroTimer;
 import citro.object.CitroSprite;
 import citro.object.CitroText;
-import citro.object.Align;
+import citro.object.CitroText; 
 import haxe3ds.services.HID;
 import haxe3ds.services.HID.HIDKey;
-import haxe3ds.applet.SWKBDHandler;
+import haxe3ds.applet.SWKBD.SWKBDHandler;
 
 import data.backend.GameState;
 import data.controls.Controls;

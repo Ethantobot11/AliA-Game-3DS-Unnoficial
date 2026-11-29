@@ -139,6 +139,8 @@ jobs:
           haxelib git libcwav https://github.com/PabloMK7/libcwav.git --quiet
           haxelib git libncsnd https://github.com/PabloMK7/libncsnd.git --quiet
           haxelib git haxe3ds https://github.com/Ethantobot11/Haxe3DS.git --quiet
+          haxelib git ellawy https://github.com/AliAlafandy/ellawy linc-test --quiet
+          haxelib install format --quiet
 
           haxelib run haxe3ds -c -Dnx -Dno_pch
 

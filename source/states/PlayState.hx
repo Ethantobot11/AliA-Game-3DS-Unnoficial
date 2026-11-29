@@ -5,7 +5,7 @@ import citro.object.CitroCamera;
 import citro.object.CitroGroup;
 import citro.object.CitroSprite;
 import citro.object.CitroText;
-import citro.object.Align;
+import citro.object.CitroText; 
 import data.backend.GameState;
 import data.controls.Controls;
 import data.objects.Player;

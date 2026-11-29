@@ -1,3 +1,5 @@
+package data.backend;
+
 class GameSubState extends CitroSubState
 {
 	public static var instance:GameSubState;

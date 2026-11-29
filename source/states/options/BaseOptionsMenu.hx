@@ -1,9 +1,9 @@
-package substates.options;
+package states.options;
 
 import citro.CitroG;
 import citro.state.CitroSubState;
 import citro.object.CitroText;
-import citro.object.Align;
+import citro.object.CitroText; 
 import haxe3ds.services.HID;
 import haxe3ds.services.HID.HIDKey;
 import data.backend.ClientPrefs;
@@ -141,7 +141,7 @@ class BaseOptionsMenu extends CitroSubState
 				for (i in 0...row.values.length)
 					if (Std.string(row.values[i]) == Std.string(value)) { idx = i; break; }
 				if (idx < 0) idx = 0;
-				idx = (idx + direction + row.values.length) % row.values.length;
+				idx = Std.int((idx + direction + row.values.length) % row.values.length);
 				writeValue(row, row.values[idx]);
 		}
 		ClientPrefs.saveSettings();

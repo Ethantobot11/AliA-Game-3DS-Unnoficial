@@ -31,7 +31,7 @@ class Controls
 	{
 		if (!binds.exists(action)) return false;
 		for (key in binds.get(action))
-			if (HID.keyJustPressed(key)) return true;
+			if (HID.keyPressed(key)) return true;
 		return false;
 	}
 
@@ -51,6 +51,10 @@ class Controls
 		return false;
 	}
 
+	public var GAME_UP(get, never):Bool; private function get_GAME_UP() return pressed('game_up');
+	public var GAME_DOWN(get, never):Bool; private function get_GAME_DOWN() return pressed('game_down');
+	public var GAME_LEFT(get, never):Bool; private function get_GAME_LEFT() return pressed('game_left');
+	public var GAME_RIGHT(get, never):Bool; private function get_GAME_RIGHT() return pressed('game_right');
 	public var UI_UP_P(get, never):Bool; private function get_UI_UP_P() return justPressed('ui_up');
 	public var UI_DOWN_P(get, never):Bool; private function get_UI_DOWN_P() return justPressed('ui_down');
 	public var UI_LEFT_P(get, never):Bool; private function get_UI_LEFT_P() return justPressed('ui_left');

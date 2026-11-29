@@ -4,9 +4,10 @@ import citro.CitroG;
 import citro.state.CitroState;
 import citro.object.CitroGroup;
 import citro.object.CitroSprite;
-import citro.object.Align;
+import citro.object.CitroText;
+import citro.backend.CitroTimer; 
 import haxe3ds.services.HID;
-import haxe3ds.types.HIDKey;
+import haxe3ds.services.HID.HIDKey;
 import data.backend.GameState;
 import states.menus.SelectState;
 import states.online.OnlineState;
@@ -52,10 +53,10 @@ class MenuState extends CitroState
 		super.update(delta);
 		if (!selectedSomethin)
 		{
-			if (HID.keyJustPressed(HIDKey.UP)) { changeItem(-1); CitroG.sound.play("romfs:/assets/music/sounds/scroll.cwav"); }
-			if (HID.keyJustPressed(HIDKey.DOWN)) { changeItem(1); CitroG.sound.play("romfs:/assets/music/sounds/scroll.cwav"); }
+			if (HID.keyPressed(HIDKey.UP)) { changeItem(-1); CitroG.sound.play("romfs:/assets/music/sounds/scroll.cwav"); }
+			if (HID.keyPressed(HIDKey.DOWN)) { changeItem(1); CitroG.sound.play("romfs:/assets/music/sounds/scroll.cwav"); }
 
-			if (HID.keyJustPressed(HIDKey.B))
+			if (HID.keyPressed(HIDKey.B))
 			{
 				CitroG.sound.stopMusic();
 				selectedSomethin = true;
@@ -63,7 +64,7 @@ class MenuState extends CitroState
 				GameState.switchState(new TitleState());
 			}
 
-			if (HID.keyJustPressed(HIDKey.A))
+			if (HID.keyPressed(HIDKey.A))
 			{
 				CitroG.sound.play("romfs:/assets/music/sounds/confirm.cwav");
 				selectedSomethin = true;
@@ -71,24 +72,20 @@ class MenuState extends CitroState
 				target.alpha = 0.5;
 				
 				var timer:Float = 0;
-				var delayObj = new citro.object.CitroObject();
-				delayObj.update = function():Bool {
-					timer += CitroG.deltaTime;
-					if (timer > 100) {
-						switch (optionShit[curSelected]) {
-							case 'play': GameState.switchState(new SelectState());
-							case 'online': GameState.switchState(new OnlineState());
-							case 'options': GameState.switchState(new OptionsState());
-							case 'exit': CitroG.exitGame();
-						}
-						return false;
-					}
-					return true;
-				};
-				CitroG.state.add(delayObj);
+				CitroTimer.start(0.1, function() {
+				switch (optionShit[curSelected]) {
+					case 'play': GameState.switchState(new SelectState());
+					case 'online': GameState.switchState(new OnlineState());
+					#if MODS_ALLOWED
+					case 'mods': GameState.switchState(new ModsState());
+					#end
+					case 'options': GameState.switchState(new OptionsState());
+					case 'exit': CitroG.exitGame();
+				}
+			}, 1);
 			}
 
-			if (HID.keyJustPressed(HIDKey.X)) {
+			if (HID.keyPressed(HIDKey.X)) {
 				GameState.switchState(new EditorState());
 			}
 		}

@@ -4,7 +4,7 @@ import citro.CitroG;
 import citro.object.CitroGroup;
 import citro.object.CitroSprite;
 import citro.object.CitroText;
-import citro.object.Align;
+import citro.object.CitroText; 
 import data.controls.Controls;
 
 /**
