@@ -1,230 +1,229 @@
 package states.online;
 
-import flixel.FlxG;
-import flixel.FlxSprite;
-import flixel.text.FlxText;
-import flixel.ui.FlxButton;
-import flixel.util.FlxColor;
-import flixel.util.FlxAxes;
-import openfl.events.Event;
-import openfl.events.TextEvent;
+import citro.CitroG;
+import citro.backend.CitroTimer;
+import citro.object.CitroSprite;
+import citro.object.CitroText;
+import citro.object.Align;
+import haxe3ds.services.HID;
+import haxe3ds.services.HID.HIDKey;
+import haxe3ds.applet.SWKBDHandler;
 
 import data.backend.GameState;
-import states.online.OnlineState;
+import data.controls.Controls;
 import states.options.OptionsState;
 
 class AccountState extends GameState
 {
-    var usernameInput:TextInputField;
-    var passwordInput:TextInputField;
-    var activeInput:TextInputField;
-    var statusText:FlxText;
+	var controls(get, never):Controls;
+	inline function get_controls() return Controls.instance;
 
-    public function new()
-    {
-        super();
-    }
+	var username:String = "";
+	var password:String = "";
+	var activeField:Int = 0; // 0 = username, 1 = password
 
-    override public function create()
-    {
-        super.create();
+	var usernameBox:CitroSprite;
+	var passwordBox:CitroSprite;
+	var usernameText:CitroText;
+	var passwordText:CitroText;
+	var statusText:CitroText;
+	var loginBtn:CitroSprite;
+	var registerBtn:CitroSprite;
+	var busy:Bool = false;
 
-        var bg:FlxSprite = new FlxSprite(0, 0).loadGraphic(Paths.image('menus/background'));
-        add(bg);
+	public function new() super();
 
-        var titleText = new FlxText(0, 40, 0, "ACCOUNT", 32);
-        titleText.screenCenter(FlxAxes.X);
-        add(titleText);
+	override public function create()
+	{
+		super.create();
+		Network.ensureSockets();
 
-        var inputWidth = 300;
-        var centerX = (FlxG.width - inputWidth) / 2;
+		if (CitroG.sound.currentMusic == null || !CitroG.sound.currentMusic.isPlaying)
+			CitroG.sound.playMusic("romfs:/assets/music/menus/menu.cwav", 1.0, true);
 
-        usernameInput = new TextInputField(centerX - 5, 120, inputWidth, "Username or Email");
-        add(usernameInput.display);
+		var bg = new CitroSprite(0, 0);
+		bg.loadGraphic("romfs:/assets/images/menus/background.t3x");
+		bg.bottom = false;
+		add(bg);
 
-        passwordInput = new TextInputField(centerX - 5, 180, inputWidth, "Password");
-        add(passwordInput.display);
+		var title = new CitroText(0, 30, "ACCOUNT");
+		title.alignment = Align.CENTER;
+		title.scale.set(0.8, 0.8);
+		title.color = 0xFFFFFFFF;
+		title.bottom = false;
+		add(title);
 
-        var loginBtn = new FlxButton(FlxG.width / 2 - 90, 240, "Login", onLogin);
-        // loginBtn.setGraphicSize(Std.int(loginBtn.width * 1.2), Std.int(loginBtn.height * 1.3));
-        loginBtn.updateHitbox();
-        add(loginBtn);
+		statusText = new CitroText(0, 110, "Login or register for Ali-A Online");
+		statusText.alignment = Align.CENTER;
+		statusText.scale.set(0.45, 0.45);
+		statusText.color = 0xFFFFFF00;
+		statusText.bottom = false;
+		add(statusText);
 
-        var registerBtn = new FlxButton(FlxG.width / 2 + 10, 240, "Register", onRegister);
-        // registerBtn.setGraphicSize(Std.int(loginBtn.width * 1.2), Std.int(loginBtn.height * 1.3));
-        registerBtn.updateHitbox();
-        add(registerBtn);
+		var bottomBg = new CitroSprite(0, 0);
+		bottomBg.makeGraphic(CitroG.BOTTOM_WIDTH, CitroG.HEIGHT, 0xFF101722);
+		bottomBg.bottom = true;
+		add(bottomBg);
 
-        statusText = new FlxText(0, 360, FlxG.width, "", 16);
-        statusText.alignment = CENTER;
-        statusText.color = FlxColor.YELLOW;
-        add(statusText);
+		usernameBox = new CitroSprite(20, 30);
+		usernameBox.makeGraphic(280, 32, 0xFF29445F);
+		usernameBox.bottom = true;
+		add(usernameBox);
 
-        #if mobile
-        addCustomDPad('NONE', 'BACK');
-        addCustomDPadCam();
-        #end
+		usernameText = new CitroText(28, 38, "");
+		usernameText.scale.set(0.45, 0.45);
+		usernameText.bottom = true;
+		add(usernameText);
 
-        #if (js || sys)
-        openfl.Lib.current.stage.addEventListener(TextEvent.TEXT_INPUT, onTextInput);
-        #end
-    }
+		passwordBox = new CitroSprite(20, 76);
+		passwordBox.makeGraphic(280, 32, 0xFF172332);
+		passwordBox.bottom = true;
+		add(passwordBox);
 
-    function onLogin()
-    {
-        if (usernameInput.value.length == 0 || passwordInput.value.length == 0)
-        {
-            statusText.text = "Please fill in all fields.";
-            statusText.color = FlxColor.RED;
-            return;
-        }
+		passwordText = new CitroText(28, 84, "");
+		passwordText.scale.set(0.45, 0.45);
+		passwordText.bottom = true;
+		add(passwordText);
 
-        statusText.text = "Logging in...";
-        statusText.color = FlxColor.YELLOW;
+		loginBtn = new CitroSprite(20, 130);
+		loginBtn.makeGraphic(135, 34, 0xFF30445B);
+		loginBtn.bottom = true;
+		add(loginBtn);
+		var loginLabel = new CitroText(52, 138, "LOGIN");
+		loginLabel.scale.set(0.5, 0.5);
+		loginLabel.color = 0xFFFFFFFF;
+		loginLabel.bottom = true;
+		add(loginLabel);
 
-        var payload = {
-            identifier: usernameInput.value,
-            password: passwordInput.value
-        };
+		registerBtn = new CitroSprite(165, 130);
+		registerBtn.makeGraphic(135, 34, 0xFF30445B);
+		registerBtn.bottom = true;
+		add(registerBtn);
+		var registerLabel = new CitroText(185, 138, "REGISTER");
+		registerLabel.scale.set(0.5, 0.5);
+		registerLabel.color = 0xFFFFFFFF;
+		registerLabel.bottom = true;
+		add(registerLabel);
 
-        sendPostRequest("https://alia-server.onrender.com/api/login", payload, onDataLoaded, onDataError);
-    }
+		var hint = new CitroText(8, 210, "A Edit field  X Login  Y Register  B Back");
+		hint.scale.set(0.35, 0.35);
+		hint.color = 0xFF9EADC2;
+		hint.bottom = true;
+		add(hint);
 
-    function onRegister()
-    {
-        if (usernameInput.value.length == 0 || passwordInput.value.length == 0)
-        {
-            statusText.text = "Please fill in all fields.";
-            statusText.color = FlxColor.RED;
-            return;
-        }
+		refreshFields();
+	}
 
-        statusText.text = "Registering...";
-        statusText.color = FlxColor.YELLOW;
+	function refreshFields():Void
+	{
+		usernameBox.color = activeField == 0 ? 0xFF29445F : 0xFF172332;
+		passwordBox.color = activeField == 1 ? 0xFF29445F : 0xFF172332;
+		usernameText.text = username.length > 0 ? username : "Username or Email";
+		usernameText.color = username.length > 0 ? 0xFFFFFFFF : 0xFF8795A5;
+		var masked = "";
+		for (i in 0...password.length) masked += "*";
+		passwordText.text = password.length > 0 ? masked : "Password";
+		passwordText.color = password.length > 0 ? 0xFFFFFFFF : 0xFF8795A5;
+	}
 
-        var payload = {
-            username: usernameInput.value,
-            password: passwordInput.value,
-            email: usernameInput.value + "@example.com",
-            phone: ""
-        };
+	function openKeyboard():Void
+	{
+		var kbd = new SWKBDHandler(SWKBDType.NORMAL, 1, 64);
+		kbd.hintText = activeField == 0 ? "Username or Email" : "Password";
+		kbd.initialText = activeField == 0 ? username : password;
+		kbd.predictiveInput = false;
+		if (activeField == 1) kbd.passwordMode = SWKBDPasswordMode.HIDE;
 
-        sendPostRequest("https://alia-server.onrender.com/api/register", payload, onDataLoaded, onDataError);
-    }
+		var result:String = kbd.display(); // Blocking: OS keyboard takes over until closed
+		if (activeField == 0) username = result;
+		else password = result;
+		refreshFields();
+	}
 
-    function onDataLoaded(data:Dynamic)
-    {
-        if (data.success)
-        {
-            var uname = data.username != null ? data.username : usernameInput.value;
-            statusText.text = "Success! Welcome, " + uname;
-            statusText.color = FlxColor.LIME;
-            FlxG.save.data.loggedInUser = uname;
-            FlxG.save.flush();
-            new flixel.util.FlxTimer().start(1.5, function(tmr:flixel.util.FlxTimer) {
-                FlxG.switchState(new OptionsState());
-            });
-        }
-        else
-        {
-            statusText.text = data.error != null ? data.error : "Failed.";
-            statusText.color = FlxColor.RED;
-        }
-    }
+	function onLogin():Void
+	{
+		if (busy) return;
+		if (username.length == 0 || password.length == 0)
+		{
+			statusText.text = "Please fill in all fields.";
+			statusText.color = 0xFFFF4040;
+			return;
+		}
+		busy = true;
+		statusText.text = "Logging in...";
+		statusText.color = 0xFFFFFF00;
+		Network.postJson("https://alia-server.onrender.com/api/login",
+			{identifier: username, password: password}, onDataLoaded, onDataError);
+		busy = false;
+	}
 
-    function onDataError(reason:String)
-    {
-        statusText.text = "Network error: " + reason;
-        statusText.color = FlxColor.RED;
-    }
+	function onRegister():Void
+	{
+		if (busy) return;
+		if (username.length == 0 || password.length == 0)
+		{
+			statusText.text = "Please fill in all fields.";
+			statusText.color = 0xFFFF4040;
+			return;
+		}
+		busy = true;
+		statusText.text = "Registering...";
+		statusText.color = 0xFFFFFF00;
+		Network.postJson("https://alia-server.onrender.com/api/register",
+			{username: username, password: password, email: username + "@example.com", phone: ""}, onDataLoaded, onDataError);
+		busy = false;
+	}
 
-    override public function update(elapsed:Float)
-    {
-        super.update(elapsed);
+	function onDataLoaded(data:Dynamic):Void
+	{
+		if (data.success == true)
+		{
+			var uname = data.username != null ? data.username : username;
+			statusText.text = "Success! Welcome, " + uname;
+			statusText.color = 0xFF00FF00;
+			CitroG.save.data.loggedInUser = uname;
+			CitroG.save.flush();
+			CitroTimer.start(1.5, function() GameState.switchState(new OptionsState()), 1);
+		}
+		else
+		{
+			statusText.text = data.error != null ? Std.string(data.error) : "Failed.";
+			statusText.color = 0xFFFF4040;
+		}
+	}
 
-        if (FlxG.sound.music == null)
-			      FlxG.sound.playMusic(Paths.music('menus/menu'));
+	function onDataError(reason:String):Void
+	{
+		statusText.text = "Network error: " + reason;
+		statusText.color = 0xFFFF4040;
+	}
 
-        if (FlxG.mouse.justPressed)
-        {
-            if (usernameInput.display.overlapsPoint(FlxG.mouse.getPosition()))
-                setActiveInput(usernameInput);
-            else if (passwordInput.display.overlapsPoint(FlxG.mouse.getPosition()))
-                setActiveInput(passwordInput);
-            else
-                setActiveInput(null);
-        }
+	override public function update(delta:Int)
+	{
+		super.update(delta);
+		if (busy) return;
 
-        handleTextControlKeys();
+		if (controls.UI_UP_P || controls.UI_DOWN_P)
+		{
+			activeField = activeField == 0 ? 1 : 0;
+			refreshFields();
+		}
+		if (controls.ACCEPT) openKeyboard();
+		if (HID.keyPressed(HIDKey.X)) onLogin();
+		if (HID.keyPressed(HIDKey.Y)) onRegister();
 
-        if (controls.BACK) {
-            FlxG.sound.play(Paths.sound('cancel_sound'));
-            FlxG.switchState(new OptionsState());
-        }
-    }
+		if (HID.keyPressed(HIDKey.TOUCH))
+		{
+			if (CitroG.isTouching(usernameBox)) { activeField = 0; refreshFields(); openKeyboard(); }
+			else if (CitroG.isTouching(passwordBox)) { activeField = 1; refreshFields(); openKeyboard(); }
+			else if (CitroG.isTouching(loginBtn)) onLogin();
+			else if (CitroG.isTouching(registerBtn)) onRegister();
+		}
 
-    function setActiveInput(field:TextInputField):Void
-    {
-        if (activeInput != null)
-            activeInput.unfocus();
-
-        activeInput = field;
-
-        if (activeInput != null)
-            activeInput.focus();
-    }
-
-    function handleTextControlKeys():Void
-    {
-        if (activeInput == null)
-            return;
-
-        if (FlxG.keys.justPressed.BACKSPACE)
-            activeInput.handleBackspace();
-
-        if (FlxG.keys.justPressed.ENTER)
-        {
-            if (activeInput == passwordInput)
-                onLogin();
-        }
-
-        if (FlxG.keys.justPressed.ESCAPE)
-            setActiveInput(null);
-    }
-
-    #if (js || sys)
-    function onTextInput(event:TextEvent):Void
-    {
-        if (activeInput != null)
-            activeInput.handleChar(event.text);
-    }
-    #end
-
-    override public function destroy():Void
-    {
-        #if (js || sys)
-        openfl.Lib.current.stage.removeEventListener(TextEvent.TEXT_INPUT, onTextInput);
-        #end
-        super.destroy();
-    }
-
-    function sendPostRequest(url:String, payload:Dynamic, onSuccess:Dynamic->Void, onError:String->Void)
-    {
-        var req = new haxe.Http(url);
-        req.addHeader("Content-Type", "application/json");
-        req.setPostData(haxe.Json.stringify(payload));
-        req.onData = function(data:String) {
-            try {
-                var json = haxe.Json.parse(data);
-                onSuccess(json);
-            } catch(e:Dynamic) {
-                onError("Invalid response");
-            }
-        };
-        
-        req.onError = function(error:String) {
-            onError(error);
-        };
-        req.request(true);
-    }
+		if (controls.BACK)
+		{
+			CitroG.sound.play("romfs:/assets/music/sounds/cancel_sound.cwav");
+			GameState.switchState(new OptionsState());
+		}
+	}
 }

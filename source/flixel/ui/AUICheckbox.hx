@@ -1,48 +1,75 @@
 package flixel.ui;
 
-import flixel.FlxG;
-import flixel.FlxSprite;
-import flixel.group.FlxSpriteGroup;
-import flixel.text.FlxText;
-import flixel.util.FlxColor;
+import citro.CitroG;
+import citro.object.CitroGroup;
+import citro.object.CitroSprite;
+import citro.object.CitroText;
+import citro.object.CitroObject;
+import citro.object.Align;
+import haxe3ds.services.HID;
+import haxe3ds.types.HIDKey;
 import mobile.TouchUtil;
 
-/** Boolean toggle with mouse and touch support. */
-class AUICheckbox extends FlxSpriteGroup
+class AUICheckbox extends CitroGroup
 {
-    public var box:FlxSprite;
-    public var mark:FlxText;
-    public var caption:FlxText;
+    public var box:CitroSprite;
+    public var mark:CitroText;
+    public var caption:CitroText;
     public var checked(default, set):Bool = false;
     public var onChange:Bool->Void;
+    
+    private var hitArea:CitroObject;
 
     public function new(x:Float, y:Float, label:String, initialValue:Bool = false, ?callback:Bool->Void)
     {
-        super(x, y);
+        super();
+        this.x = x;
+        this.y = y;
         checked = initialValue;
         onChange = callback;
-        box = new FlxSprite().makeGraphic(20, 20, 0xFF172332);
+        
+        box = new CitroSprite(0, 0);
+        box.makeGraphic(20, 20, 0xFF172332);
+        box.bottom = true;
         add(box);
-        mark = new FlxText(2, 1, 17, 18, "", 15);
-        mark.setFormat(null, 15, FlxColor.LIME, CENTER);
+        
+        mark = new CitroText(2, 1, "");
+        mark.alignment = Align.CENTER;
+        mark.color = 0xFF00FF00;
+        mark.bottom = true;
         add(mark);
-        caption = new FlxText(28, 3, 220, label, 12);
-        caption.setFormat(null, 12, FlxColor.WHITE, LEFT);
+        
+        caption = new CitroText(28, 3, label);
+        caption.alignment = Align.LEFT;
+        caption.color = 0xFFFFFFFF;
+        caption.bottom = true;
         add(caption);
+
+        hitArea = new CitroObject();
+        hitArea.x = x;
+        hitArea.y = y;
+        hitArea.width = 248; // 28 + 220 approx
+        hitArea.height = 20;
+        hitArea.bottom = true;
+        hitArea.visible = false;
+        
         refresh();
     }
 
-    override public function update(elapsed:Float):Void
+    override public function update():Bool
     {
-        super.update(elapsed);
-        var mousePressed = FlxG.mouse.justPressed && (FlxG.mouse.overlaps(box) || FlxG.mouse.overlaps(caption));
-        var touchPressed = TouchUtil.justPressedOn(box) || TouchUtil.justPressedOn(caption);
-        if (mousePressed || touchPressed)
+        if (!super.update()) return false;
+        
+        if ((HID.keyJustPressed(HIDKey.TOUCH) && CitroG.isTouching(hitArea)) || TouchUtil.justPressedOn(hitArea))
+        {
             checked = !checked;
+        }
+        return true;
     }
 
     private function set_checked(next:Bool):Bool
     {
+        if (checked == next) return next;
         checked = next;
         refresh();
         if (onChange != null) onChange(checked);

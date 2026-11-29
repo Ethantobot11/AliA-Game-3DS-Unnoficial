@@ -1,30 +1,41 @@
 package flixel.ui;
 
-import flixel.FlxSprite;
-import flixel.group.FlxGroup;
-import flixel.text.FlxText;
-import flixel.util.FlxColor;
+import citro.object.CitroGroup;
+import citro.object.CitroSprite;
+import citro.object.CitroText;
+import citro.object.CitroObject;
+import citro.object.Align;
 
-/** Reusable panel for the AliA-Game Flixel editor UI. */
-class AUIBox extends FlxGroup
+class AUIBox extends CitroGroup
 {
-    public var panel:FlxSprite;
-    public var heading:FlxText;
+    public var panel:CitroSprite;
+    public var heading:CitroText;
 
-    public function new(x:Float, y:Float, width:Int, height:Int, title:String = "")
+    public function new(x:Float, y:Float, width:Float, height:Float, title:String = "")
     {
         super();
-        panel = new FlxSprite(x, y).makeGraphic(width, height, 0xFF1B2736);
+        this.x = x;
+        this.y = y;
+        
+        panel = new CitroSprite(0, 0);
+        panel.makeGraphic(width, height, 0xFF1B2736);
         add(panel);
+        
         if (title != "")
         {
-            var bar = new FlxSprite(x, y).makeGraphic(width, 30, 0xFF263449);
+            var bar = new CitroSprite(0, 0);
+            bar.makeGraphic(width, 30, 0xFF263449);
             add(bar);
-            heading = new FlxText(x + 10, y + 8, width - 20, title, 12);
-            heading.setFormat(null, 12, FlxColor.CYAN, LEFT);
+            
+            heading = new CitroText(10, 8, title);
+            heading.alignment = Align.LEFT;
+            heading.color = 0xFF00FFFF;
             add(heading);
         }
     }
 
-    public function addContent(item:flixel.FlxBasic):Void add(item);
+    public function addContent(item:CitroObject):Void 
+    {
+        add(item);
+    }
 }

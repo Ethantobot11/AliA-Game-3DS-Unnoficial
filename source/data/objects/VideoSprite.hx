@@ -1,170 +1,183 @@
 package data.objects;
 
-import flixel.addons.display.FlxPieDial;
+import citro.CitroG;
+import citro.object.CitroGroup;
+import citro.object.CitroSprite;
+import citro.object.CitroText;
+import data.controls.Controls;
 
-#if hxvlc
-import hxvlc.flixel.FlxVideoSprite;
-#end
-
-class VideoSprite extends FlxSpriteGroup {
-	#if VIDEOS_ALLOWED
+/**
+ * Plays a video pre-rendered into ONE t3x spritesheet grid.
+ * ffmpeg: scale=100:60,fps=15,tile=10x8  ->  tex3ds  ->  intro_sheet.t3x
+ * Frames are selected with setSourceRect; no cea/xml required.
+ */
+class VideoSprite extends CitroGroup
+{
 	public var finishCallback:Void->Void = null;
 	public var onSkip:Void->Void = null;
-
-	final _timeToSkip:Float = 1;
-	public var holdingTime:Float = 0;
-	public var videoSprite:FlxVideoSprite;
-	public var skipSprite:FlxPieDial;
-	public var cover:FlxSprite;
+	public var loaded(default, null):Bool = false;
 	public var canSkip(default, set):Bool = false;
-
-	private var videoName:String;
-
+	public var holdingTime:Float = 0;
 	public var waiting:Bool = false;
 
-	public function new(videoName:String, isWaiting:Bool, canSkip:Bool = false, shouldLoop:Dynamic = false) {
+	final _timeToSkip:Float = 1;
+
+	public var screen:CitroSprite;
+	private var skipBG:CitroSprite;
+	private var skipFill:CitroSprite;
+	private var skipLabel:CitroText;
+
+	private var frameWidth:Float;
+	private var frameHeight:Float;
+	private var fps:Float;
+	private var cols:Int = 0;
+	private var totalFrames:Int = 0;
+	private var curFrame:Int = 0;
+	private var frameAcc:Float = 0;
+	private var loop:Bool = false;
+	private var paused:Bool = false;
+	private var alreadyDestroyed:Bool = false;
+
+	public function new(videoName:String, isWaiting:Bool, canSkip:Bool = false, shouldLoop:Dynamic = false,
+			?frameWidth:Float = 100, ?frameHeight:Float = 60, ?fps:Float = 15, ?maxFrames:Int = 0)
+	{
 		super();
-
-		this.videoName = videoName;
-		scrollFactor.set();
-		cameras = [FlxG.cameras.list[FlxG.cameras.list.length - 1]];
-
 		waiting = isWaiting;
-		if(!waiting)
+		loop = shouldLoop == true;
+		this.frameWidth = frameWidth;
+		this.frameHeight = frameHeight;
+		this.fps = fps > 0 ? fps : 15;
+
+		screen = new CitroSprite(0, 0);
+		screen.bottom = false;
+		var path:String = Paths.getPath('videos/$videoName.t3x');
+		loaded = screen.loadGraphic(path);
+
+		if (loaded)
 		{
-			cover = new FlxSprite().makeGraphic(1, 1, FlxColor.BLACK);
-			cover.scale.set(FlxG.width + 100, FlxG.height + 100);
-			cover.screenCenter();
-			cover.scrollFactor.set();
-			add(cover);
+			cols = Std.int(screen.sheetWidth / frameWidth);
+			var rows:Int = Std.int(screen.sheetHeight / frameHeight);
+			totalFrames = cols * rows;
+			if (maxFrames > 0 && maxFrames < totalFrames) totalFrames = maxFrames;
+
+			screen.scale.set(CitroG.WIDTH / frameWidth, CitroG.HEIGHT / frameHeight);
+			setFrameIndex(0);
+			add(screen);
+		}
+		else
+		{
+			trace('[VideoSprite] Failed to load $path');
+			screen.makeGraphic(CitroG.WIDTH, CitroG.HEIGHT, 0xFF000000);
+			add(screen);
 		}
 
-		// initialize sprites
-		videoSprite = new FlxVideoSprite();
-		videoSprite.antialiasing = ClientPrefs.data.antialiasing;
-		add(videoSprite);
-		if(canSkip) this.canSkip = true;
-
-		// callbacks
-		if(!shouldLoop) videoSprite.bitmap.onEndReached.add(finishVideo);
-
-		videoSprite.bitmap.onFormatSetup.add(function()
-		{
-			/*
-			#if hxvlc
-			var wd:Int = videoSprite.bitmap.formatWidth;
-			var hg:Int = videoSprite.bitmap.formatHeight;
-			trace('Video Resolution: ${wd}x${hg}');
-			videoSprite.scale.set(FlxG.width / wd, FlxG.height / hg);
-			#end
-			*/
-			videoSprite.setGraphicSize(FlxG.width);
-			videoSprite.updateHitbox();
-			videoSprite.screenCenter();
-		});
-
-		// start video and adjust resolution to screen size
-		videoSprite.load(videoName, shouldLoop ? ['input-repeat=65545'] : null);
+		if (canSkip) this.canSkip = true;
 	}
 
-	var alreadyDestroyed:Bool = false;
-	override function destroy()
+	private function setFrameIndex(index:Int):Void
 	{
-		if(alreadyDestroyed)
-			return;
-
-		trace('Video destroyed');
-		if(cover != null)
-		{
-			remove(cover);
-			cover.destroy();
-		}
-		
-		finishCallback = null;
-		onSkip = null;
-
-		if(FlxG.state != null)
-		{
-			if(FlxG.state.members.contains(this))
-				FlxG.state.remove(this);
-
-			if(FlxG.state.subState != null && FlxG.state.subState.members.contains(this))
-				FlxG.state.subState.remove(this);
-		}
-		super.destroy();
-		alreadyDestroyed = true;
-	}
-	function finishVideo()
-	{
-		if (!alreadyDestroyed)
-		{
-			if(finishCallback != null)
-				finishCallback();
-			
-			destroy();
-		}
+		curFrame = index;
+		var col:Int = index % cols;
+		var row:Int = Std.int(index / cols);
+		screen.setSourceRect(col * frameWidth, row * frameHeight, frameWidth, frameHeight);
 	}
 
-	override function update(elapsed:Float)
-	{
-		if(canSkip)
-		{
-			if(Controls.instance.pressed('accept'))
-			{
-				holdingTime = Math.max(0, Math.min(_timeToSkip, holdingTime + elapsed));
-			}
-			else if (holdingTime > 0)
-			{
-				holdingTime = Math.max(0, FlxMath.lerp(holdingTime, -0.1, FlxMath.bound(elapsed * 3, 0, 1)));
-			}
-			updateSkipAlpha();
-
-			if(holdingTime >= _timeToSkip)
-			{
-				if(onSkip != null) onSkip();
-				finishCallback = null;
-				videoSprite.bitmap.onEndReached.dispatch();
-				trace('Skipped video');
-				return;
-			}
-		}
-		super.update(elapsed);
-	}
-
-	function set_canSkip(newValue:Bool)
+	function set_canSkip(newValue:Bool):Bool
 	{
 		canSkip = newValue;
-		if(canSkip)
+		if (canSkip && skipBG == null)
 		{
-			if(skipSprite == null)
-			{
-				skipSprite = new FlxPieDial(0, 0, 40, FlxColor.WHITE, 40, true, 24);
-				skipSprite.replaceColor(FlxColor.BLACK, FlxColor.TRANSPARENT);
-				skipSprite.x = FlxG.width - (skipSprite.width + 80);
-				skipSprite.y = FlxG.height - (skipSprite.height + 72);
-				skipSprite.amount = 0;
-				add(skipSprite);
-			}
-		}
-		else if(skipSprite != null)
-		{
-			remove(skipSprite);
-			skipSprite.destroy();
-			skipSprite = null;
+			skipBG = new CitroSprite(CitroG.WIDTH - 78, CitroG.HEIGHT - 22);
+			skipBG.makeGraphic(64, 10, 0xFF202630);
+			skipBG.bottom = false;
+			add(skipBG);
+
+			skipFill = new CitroSprite(CitroG.WIDTH - 76, CitroG.HEIGHT - 20);
+			skipFill.makeGraphic(60, 6, 0xFFFFFFFF);
+			skipFill.scale.x = 0;
+			skipFill.bottom = false;
+			add(skipFill);
+
+			skipLabel = new CitroText(CitroG.WIDTH - 78, CitroG.HEIGHT - 36, "HOLD A");
+			skipLabel.scale.set(0.3, 0.3);
+			skipLabel.color = 0xFFFFFFFF;
+			skipLabel.bottom = false;
+			add(skipLabel);
 		}
 		return canSkip;
 	}
 
-	function updateSkipAlpha()
+	override public function update():Bool
 	{
-		if(skipSprite == null) return;
+		if (alreadyDestroyed) return false;
+		var elapsed:Float = CitroG.deltaTime / 1000.0;
 
-		skipSprite.amount = Math.min(1, Math.max(0, (holdingTime / _timeToSkip) * 1.025));
-		skipSprite.alpha = FlxMath.remapToRange(skipSprite.amount, 0.025, 1, 0, 1);
+		if (loaded && !paused)
+		{
+			frameAcc += elapsed;
+			var step:Float = 1.0 / fps;
+			while (frameAcc >= step)
+			{
+				frameAcc -= step;
+				var next:Int = curFrame + 1;
+				if (next >= totalFrames)
+				{
+					if (loop) next = 0;
+					else { finishVideo(); return false; }
+				}
+				setFrameIndex(next);
+			}
+		}
+
+		if (canSkip && Controls.instance != null)
+		{
+			if (Controls.instance.pressed('accept'))
+				holdingTime = Math.max(0, Math.min(_timeToSkip, holdingTime + elapsed));
+			else if (holdingTime > 0)
+				holdingTime = Math.max(0, holdingTime - elapsed * 3);
+
+			if (skipFill != null)
+			{
+				skipFill.scale.x = holdingTime / _timeToSkip;
+				skipFill.alpha = 0.3 + 0.7 * (holdingTime / _timeToSkip);
+			}
+
+			if (holdingTime >= _timeToSkip)
+			{
+				trace('[VideoSprite] Skipped');
+				if (onSkip != null) onSkip();
+				finishCallback = null;
+				destroy();
+				return false;
+			}
+		}
+
+		return super.update();
 	}
 
-	public function play() videoSprite?.play();
-	public function resume() videoSprite?.resume();
-	public function pause() videoSprite?.pause();
-	#end
+	function finishVideo():Void
+	{
+		if (alreadyDestroyed) return;
+		var cb = finishCallback;
+		finishCallback = null;
+		destroy();
+		if (cb != null) cb();
+	}
+
+	public function play():Void paused = false;
+	public function resume():Void paused = false;
+	public function pause():Void paused = true;
+
+	override public function destroy():Void
+	{
+		if (alreadyDestroyed) return;
+		alreadyDestroyed = true;
+		finishCallback = null;
+		onSkip = null;
+		if (screen != null) { screen.destroy(); screen = null; }
+		if (skipBG != null) { skipBG.destroy(); skipBG = null; }
+		if (skipFill != null) { skipFill.destroy(); skipFill = null; }
+		if (skipLabel != null) { skipLabel.destroy(); skipLabel = null; }
+		super.destroy();
+	}
 }

@@ -1,214 +1,138 @@
 package states.menus;
 
-import states.MenuState;
-import substates.GameplaySettingsSubState;
-import flixel.FlxG;
-import flixel.FlxSprite;
-import flixel.text.FlxText;
-import flixel.util.FlxColor;
-import flixel.util.FlxTimer;
-import flixel.util.FlxSave;
+import citro.CitroG;
+import citro.object.CitroText;
+import citro.object.Align;
+import haxe3ds.services.HID;
+import haxe3ds.services.HID.HIDKey;
+import data.backend.GameState;
+import data.backend.Paths;
 import states.PlayState;
-import states.menus.CharacterState;
 
 class SelectState extends GameState
 {
 	private var selected:Int = 0;
 	private var deleting:Bool = false;
 	private var saveStatus:String = "";
-	private var staticSave:FlxSave;
 
 	private final saves:Array<String> = [
-		'NO SAVE',
-        'NEW GAME 1',
-        'NEW GAME 2',
-        'NEW GAME 3',
-        'NEW GAME 4',
-        'NEW GAME 5',
-        'NEW GAME 6',
-        'NEW GAME 7',
-        'NEW GAME 8',
-		'DELETE'
-    ];
+		'NO SAVE', 'NEW GAME 1', 'NEW GAME 2', 'NEW GAME 3', 'NEW GAME 4',
+		'NEW GAME 5', 'NEW GAME 6', 'NEW GAME 7', 'NEW GAME 8', 'DELETE'
+	];
 
-	private var t:FlxText;
+	private var t:CitroText;
+	private var statusTxt:CitroText;
 
-    #if mobile
-    public var manager:MobileInputManager;
-    #end
+	public function new() super();
 
-    public function new():Void
-    {
-        super();
-        #if mobile
-        manager = new MobileInputManager();
-        #end
-    }
-
-    override public function create()
+	override public function create()
 	{
-		var bg:FlxSprite = new FlxSprite(0, 0).loadGraphic(Paths.image('menus/background'));
-		add(bg);
+		super.create();
 
-        t = new FlxText(0, 0, 0, "", 24);
-        t.setFormat(null, 24, FlxColor.WHITE, CENTER);
-        add(t);
+		if (CitroG.sound.currentMusic == null || !CitroG.sound.currentMusic.isPlaying)
+			CitroG.sound.playMusic(Paths.music('menus/menu'), 1.0, true);
+
+		t = new CitroText(0, 14, "");
+		t.alignment = Align.CENTER;
+		t.scale.set(0.5, 0.5);
+		t.color = 0xFFFFFFFF;
+		t.bottom = false;
+		add(t);
+
+		statusTxt = new CitroText(0, 220, "");
+		statusTxt.alignment = Align.CENTER;
+		statusTxt.scale.set(0.35, 0.35);
+		statusTxt.color = 0xFFFFFF00;
+		statusTxt.bottom = false;
+		add(statusTxt);
 
 		refresh();
-		staticSave = new FlxSave();
-
-		if (FlxG.sound.music == null || !FlxG.sound.music.playing)
-		{
-		    FlxG.sound.playMusic(Paths.music('menus/menu'), 1, true);
-		} else if (FlxG.sound.music != null || !FlxG.sound.music.playing) {
-			FlxG.sound.music.resume();
-		}
-
-        #if mobile
-		if (ClientPrefs.data.debugSecret) {
-			addCustomDPad('EXITE', 'E-MENU');
-		} else {
-			addCustomDPad('EXITE', 'MENU');
-		}
-		addCustomDPadCam();
-		#end
-    }
-
-    override public function update(elapsed:Float)
-	{
-        super.update(elapsed);
-
-		/*if (FlxG.sound.music == null || !FlxG.sound.music.playing)
-		{
-		    FlxG.sound.playMusic(Paths.music('menus/menu'), 1, true);
-		} else if (FlxG.sound.music != null || !FlxG.sound.music.playing) {
-			FlxG.sound.music.resume();
-		}*/
-
-		if (controls.UI_UP_P)
-		{
-			selected--;
-
-			if (selected < 0)
-				selected = saves.length - 1;
-
-			FlxG.sound.play(Paths.sound('scroll_sound'));
-
-			refresh();
-		}
-
-		if (controls.UI_DOWN_P)
-		{
-			selected++;
-
-			if (selected >= saves.length)
-				selected = 0;
-
-			FlxG.sound.play(Paths.sound('scroll_sound'));
-
-			refresh();
-		}
-
-        if (controls.ACCEPT) openSelectedSave();
-
-        if (controls.BACK) {
-			// FlxG.sound.music.pause();
-			FlxG.sound.play(Paths.sound('cancel_sound'));
-            GameState.switchState(new MenuState());
-        }
-
-		if (ClientPrefs.data.debugSecret) {
-			if (FlxG.keys.justPressed.E #if mobile || customDPad.powerButton.justPressed #end)
-			{
-				openSubState(new GameplaySettingsSubState());
-			}
-		}
-    }
-
-
-	private function slotName(slot:Int):String
-	{
-		return 'Save Game' + slot;
 	}
 
-	private function bindSlot(slot:Int):Bool
+	override public function update(delta:Int)
 	{
-		if (staticSave == null) staticSave = new FlxSave();
-		return staticSave.bind(slotName(slot));
+		super.update(delta);
+
+		if (HID.keyPressed(HIDKey.UP))
+		{
+			selected--; if (selected < 0) selected = saves.length - 1;
+			CitroG.sound.play(Paths.sound('scroll_sound'));
+			refresh();
+		}
+		if (HID.keyPressed(HIDKey.DOWN))
+		{
+			selected++; if (selected >= saves.length) selected = 0;
+			CitroG.sound.play(Paths.sound('scroll_sound'));
+			refresh();
+		}
+		if (HID.keyPressed(HIDKey.A)) openSelectedSave();
+		if (HID.keyPressed(HIDKey.B))
+		{
+			CitroG.sound.play(Paths.sound('cancel_sound'));
+			GameState.switchState(new MenuState());
+		}
+	}
+	private function slotKey(slot:Int):String return 'slot$slot';
+
+	private function getSlots():Dynamic
+	{
+		if (CitroG.save.data.slots == null) CitroG.save.data.slots = {};
+		return CitroG.save.data.slots;
 	}
 
-	private function openSelectedSave():Void
+	private function openSelectedSave()
 	{
-		FlxG.sound.play(Paths.sound('confirm_sound'));
+		CitroG.sound.play(Paths.sound('confirm_sound'));
 
-		// NO SAVE always starts a fresh, non-persistent session.
 		if (selected == 0)
 		{
 			PlayState.saveSlot = 0;
 			PlayState.noSave = true;
-			new FlxTimer().start(0.15, function(tmr:FlxTimer) GameState.switchState(new CharacterState()));
+			GameState.switchState(new CharacterState());
 			return;
 		}
 
-		// DELETE enters deletion mode. Pick one of the eight slots to erase.
 		if (selected == saves.length - 1)
 		{
 			deleting = !deleting;
-			saveStatus = deleting ? 'DELETE MODE: choose slot 1-8, then OPEN' : 'Delete mode cancelled';
+			saveStatus = deleting ? 'DELETE MODE: pick slot 1-8, press A' : 'Delete mode cancelled';
 			refresh();
 			return;
 		}
 
 		var slot = selected;
+		var slots = getSlots();
+
 		if (deleting)
 		{
-			if (bindSlot(slot))
-			{
-				staticSave.erase();
-				staticSave.close();
-			}
+			Reflect.deleteField(slots, slotKey(slot));
+			CitroG.save.flush();
 			deleting = false;
-			saveStatus = 'SAVE SLOT $slot deleted. Choose NO SAVE or a slot to start.';
+			saveStatus = 'SAVE SLOT $slot deleted.';
 			refresh();
 			return;
 		}
 
-		// Selecting a slot stores the current character and launches directly.
-		// It deliberately does not open CharacterState.
-		if (!bindSlot(slot))
-		{
-			saveStatus = 'Could not open SAVE SLOT $slot';
-			refresh();
-			return;
-		}
-		staticSave.data.character = CharacterState.selectedCharacter;
-		staticSave.data.characterIndex = CharacterState.selectedCharacterIndex;
-		staticSave.data.stage = PlayState.curStage;
-		staticSave.data.flashCount = 0;
-		staticSave.data.elapsedTime = 0.0;
-		staticSave.data.exists = true;
-		staticSave.flush();
-		staticSave.close();
+		Reflect.setField(slots, slotKey(slot), {
+			character: CharacterState.selectedCharacter,
+			characterIndex: CharacterState.selectedCharacterIndex,
+			stage: PlayState.curStage,
+			flashCount: 0,
+			elapsedTime: 0.0
+		});
+		CitroG.save.flush();
 
 		PlayState.saveSlot = slot;
 		PlayState.noSave = false;
-		new FlxTimer().start(0.15, function(tmr:FlxTimer) GameState.switchState(new PlayState()));
+		GameState.switchState(new PlayState());
 	}
 
-	private function refresh():Void
-    {
-        var output:String = 'SELECT SAVE\n\n';
-
-        for (i in 0...saves.length)
-        {
-            var prefix:String = i == selected ? '> ' : '';
-			var prefix2:String = i == selected ? ' <' : '';
-            output += prefix + saves[i] + prefix2 + '\n';
-        }
-
-        // output += '\nUP / DOWN - Select\nENTER - Open\nESC - Back';
-
-        t.text = output;
-        t.screenCenter();
+	private function refresh()
+	{
+		var output = "SELECT SAVE\n\n";
+		for (i in 0...saves.length)
+			output += (i == selected ? "> " : "  ") + saves[i] + "\n";
+		t.text = output;
+		statusTxt.text = saveStatus;
 	}
 }

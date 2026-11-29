@@ -1,54 +1,57 @@
 package states.editors;
 
-import flixel.FlxG;
-import flixel.FlxSprite;
-import flixel.text.FlxText;
-import flixel.util.FlxColor;
-import flixel.group.FlxGroup.FlxTypedGroup;
-import data.backend.StageData.LevelBin;
-import data.backend.StageData;
-import flixel.ui.AUIBox;
-import flixel.ui.AUIButton;
-import flixel.ui.AUILabel;
-import mobile.TouchUtil;
-import haxe.io.Bytes;
-import lime.utils.Resource;
-
-#if sys
+import haxe.Json;
 import sys.FileSystem;
-#end
+import sys.io.File;
 
-#if ios
-import lime.ui.FileDialog;
-import lime.system.System;
-#end
+import citro.CitroG;
+import citro.object.CitroGroup;
+import citro.object.CitroSprite;
+import citro.object.CitroText;
+import citro.object.Align;
+import haxe3ds.services.HID;
+import haxe3ds.services.HID.HIDKey;
 
+import data.backend.GameState;
+import data.backend.StageData;
+import data.backend.StageData.LevelBin;
+import data.controls.Controls;
+
+using StringTools;
 
 /**
- * Visual level editor.
- * Level data is edited through scene objects and property controls.
- * <LevelName>.ellawy is the editable source of truth. Images stay in separate files.
+ * 3DS Level editor. Top screen = scaled preview canvas, bottom screen = inspector + touch buttons.
+ * romfs is READ-ONLY, so levels save to sdmc:/AliA-Game/levels/<name>/<name>.ellawy.
+ * Controls: D-Pad move object | L+UP/DOWN cycle objects | R+D-Pad world/ground |
+ *           X add item | Y add background | SELECT toggle ground | START save | B back.
  */
 class LevelEditorState extends GameState
 {
-	private var levelName:String = "NewLevel";
-	private var level:LevelBin;
-	private var title:FlxText;
-	private var status:FlxText;
-	private var objectList:FlxText;
-	private var properties:FlxText;
-	private var preview:FlxTypedGroup<FlxSprite>;
-	private var selectedKind:Int = 0;
-	private var selectedIndex:Int = 0;
-	private var playerMarker:FlxSprite;
-	private var groundMarker:FlxSprite;
-	private var backgroundMarkers:Array<FlxSprite> = [];
-	private var flashMarkers:Array<FlxSprite> = [];
-	private var canvasX:Float = 12;
-	private var canvasY:Float = 62;
-	private var canvasScale:Float = 0.35;
+	var controls(get, never):Controls;
+	inline function get_controls() return Controls.instance;
 
-	public function new(?name:String = "NewLevel", ?c:Int = 40, ?r:Int = 24)
+	static inline var SD_LEVELS:String = "sdmc:/AliA-Game/levels";
+
+	var levelName:String;
+	var level:LevelBin;
+	var selection:Int = 0; // 0 = player, 1..bgLen = backgrounds, rest = flashes
+
+	var preview:CitroGroup;
+	var playerMarker:CitroSprite;
+	var groundMarker:CitroSprite;
+	var backgroundMarkers:Array<CitroSprite> = [];
+	var flashMarkers:Array<CitroSprite> = [];
+
+	var inspector:CitroText;
+	var status:CitroText;
+	var title:CitroText;
+	var buttons:Array<{spr:CitroSprite, cb:Void->Void}> = [];
+
+	var canvasX:Float = 8;
+	var canvasY:Float = 26;
+	var canvasScale:Float = 0.2;
+
+	public function new(?name:String = "NewLevel")
 	{
 		super();
 		levelName = name;
@@ -57,8 +60,7 @@ class LevelEditorState extends GameState
 	override public function create():Void
 	{
 		super.create();
-		FlxG.camera.bgColor = 0xFF101722;
-		level = LevelBin.load(levelName);
+		level = loadLevelData(levelName);
 		if (level == null)
 		{
 			level = new LevelBin();
@@ -68,283 +70,245 @@ class LevelEditorState extends GameState
 			level.worldWidth = 1920;
 			level.playerX = 160;
 			level.playerY = 460;
-			level.music = "";
-			// Empty black/gray template. Add image layers when designing a stage.
 		}
 		levelName = level.name;
 
-		var top = new FlxSprite(0, 0).makeGraphic(FlxG.width, 48, 0xFF263449);
-		add(top);
-		title = new FlxText(12, 12, FlxG.width - 24, "LEVEL EDITOR  /  " + levelName, 20);
-		title.setFormat(null, 20, FlxColor.WHITE, LEFT);
+		var canvasBg = new CitroSprite(0, 0);
+		canvasBg.makeGraphic(CitroG.WIDTH, CitroG.HEIGHT, 0xFF000000);
+		canvasBg.bottom = false;
+		add(canvasBg);
+
+		var header = new CitroSprite(0, 0);
+		header.makeGraphic(CitroG.WIDTH, 22, 0xFF263449);
+		header.bottom = false;
+		add(header);
+
+		title = new CitroText(8, 3, "LEVEL / " + levelName);
+		title.scale.set(0.45, 0.45);
+		title.color = 0xFFFFFFFF;
+		title.bottom = false;
 		add(title);
 
-
-		var canvasX = 12;
-		var canvasY = 62;
-		this.canvasX = canvasX;
-		this.canvasY = canvasY;
-		var canvasW = Std.int(FlxG.width * 0.62);
-		var canvasH = FlxG.height - 160;
-		var canvas = new FlxSprite(canvasX, canvasY).makeGraphic(canvasW, canvasH, FlxColor.BLACK);
-		add(canvas);
-		preview = new FlxTypedGroup<FlxSprite>();
+		preview = new CitroGroup();
+		preview.bottom = false;
 		add(preview);
 
-		var inspectorX = canvasX + canvasW + 12;
-		var inspectorW = Std.int(FlxG.width - inspectorX - 12);
-		var objectsPanel = new AUIBox(inspectorX, canvasY, inspectorW, 138, "OBJECTS");
-		add(objectsPanel);
-		objectList = new AUILabel(inspectorX + 10, canvasY + 38, inspectorW - 20, "", 11);
-		add(objectList);
-		var propertiesPanel = new AUIBox(inspectorX, canvasY + 148, inspectorW, 150, "INSPECTOR");
-		add(propertiesPanel);
-		properties = new AUILabel(inspectorX + 10, canvasY + 184, inspectorW - 20, "", 11, FlxColor.CYAN);
-		add(properties);
+		var bottomBg = new CitroSprite(0, 0);
+		bottomBg.makeGraphic(CitroG.BOTTOM_WIDTH, CitroG.HEIGHT, 0xFF101722);
+		bottomBg.bottom = true;
+		add(bottomBg);
 
-		status = new FlxText(12, FlxG.height - 20, FlxG.width - 24, "", 10);
-		status.setFormat(null, 12, FlxColor.LIME, LEFT);
+		inspector = new CitroText(8, 6, "");
+		inspector.scale.set(0.38, 0.38);
+		inspector.color = 0xFF00FFFF;
+		inspector.bottom = true;
+		add(inspector);
+
+		status = new CitroText(8, 168, "");
+		status.scale.set(0.32, 0.32);
+		status.color = 0xFF00FF00;
+		status.bottom = true;
 		add(status);
 
-		addButton(11, "PLAYER", function() { selectedKind = 0; selectedIndex = 0; refreshUI(); });
-		addButton(1, "BACK", leaveEditor);
-		addButton(2, "ADD BG", addBackground);
-		addButton(3, "ADD ITEM", addFlash);
-		addButton(4, "REMOVE", removeSelected);
-		addButton(5, "X-", function() adjust(-16, 0));
-		addButton(6, "X+", function() adjust(16, 0));
-		addButton(7, "Y-", function() adjust(0, -16));
-		addButton(8, "Y+", function() adjust(0, 16));
-		addButton(9, "SAVE ELLAWY", saveLevel);
-		addButton(10, "LOAD ELLAWY", loadLevel);
-		addButton(12, "CAM +", function() { level.cameraZoom += 100; refreshUI(); });
-		addButton(13, "CAM -", function() { level.cameraZoom = Std.int(Math.max(100, level.cameraZoom - 100)); refreshUI(); });
-		addButton(14, "WIDTH +", function() { level.worldWidth += 320; refreshUI(); });
-		addButton(15, "WIDTH -", function() { level.worldWidth = Std.int(Math.max(640, level.worldWidth - 320)); refreshUI(); });
-		addButton(16, "DZ +", function() { level.cameraDeadzoneWidth += 20; level.cameraDeadzoneHeight += 20; refreshUI(); });
-		addButton(17, "DZ -", function() { level.cameraDeadzoneWidth = Std.int(Math.max(40, level.cameraDeadzoneWidth - 20)); level.cameraDeadzoneHeight = Std.int(Math.max(40, level.cameraDeadzoneHeight - 20)); refreshUI(); });
-		addButton(18, "GROUND +", function() { level.groundY += 16; refreshUI(); });
-		addButton(19, "GROUND -", function() { level.groundY = Std.int(Math.max(0, level.groundY - 16)); refreshUI(); });
-		addButton(20, "TOGGLE GROUND", toggleGroundLayer);
-		addButton(21, "SCALE +", function() { adjustLayerScale(100); });
-		addButton(22, "SCALE -", function() { adjustLayerScale(-100); });
+		addButton(0, "SAVE", saveLevel);
+		addButton(1, "ADD BG", addBackground);
+		addButton(2, "ADD ITEM", addFlash);
+		addButton(3, "DEL", removeSelected);
+		addButton(4, "GROUND", toggleGroundLayer);
+		addButton(5, "BACK", leaveEditor);
+
 		rebuildPreview();
 		refreshUI();
-
-		#if mobile
-		addCustomDPad('NONE', 'BACK');
-		addCustomDPadCam();
-		#end
 	}
 
-	private function addButton(slot:Int, label:String, callback:Void->Void):Void
+	function addButton(slot:Int, label:String, cb:Void->Void):Void
 	{
-		var columns = 8;
-		var row = Std.int((slot - 1) / columns);
-		var col = (slot - 1) % columns;
-		var w = Std.int((FlxG.width - 16) / columns);
-		var x = 8 + col * w;
-		var y = FlxG.height - 132 + row * 34;
-		var button = new AUIButton(x, y, w - 3, 29, label, callback);
-		add(button);
+		var w:Float = 52;
+		var x:Float = 2 + slot * (w + 1);
+		var spr = new CitroSprite(x, 196);
+		spr.makeGraphic(w, 36, 0xFF30445B);
+		spr.bottom = true;
+		add(spr);
+		var txt = new CitroText(x + 4, 206, label);
+		txt.scale.set(0.3, 0.3);
+		txt.color = 0xFFFFFFFF;
+		txt.bottom = true;
+		add(txt);
+		buttons.push({spr: spr, cb: cb});
 	}
-	private function addBackground():Void
+
+	function totalObjects():Int return 1 + level.backgrounds.length + level.flashes.length;
+	function selKind():Int return selection == 0 ? 0 : (selection <= level.backgrounds.length ? 1 : 2);
+	function selIndex():Int return selKind() == 1 ? selection - 1 : selKind() == 2 ? selection - 1 - level.backgrounds.length : 0;
+
+	function cycleSelection(dir:Int):Void
+	{
+		selection = (selection + dir + totalObjects()) % totalObjects();
+		refreshUI();
+	}
+
+	function addBackground():Void
 	{
 		level.backgrounds.push({image: "levels/" + levelName + "/background", x: 0, y: level.groundY, scrollX: 1000, scrollY: 1000, scaleX: 1000, scaleY: 1000, isGround: false, isMultiple: false, multipleCount: 0});
-		selectedKind = 1;
-		selectedIndex = level.backgrounds.length - 1;
+		selection = level.backgrounds.length;
 		rebuildPreview();
 		refreshUI();
-		status.text = "Background layer added. Select it and adjust its position.";
+		status.text = "Background layer added.";
 	}
 
-	private function addFlash():Void
+	function addFlash():Void
 	{
 		level.flashes.push({x: level.playerX + 96, y: level.playerY, value: 1});
-		selectedKind = 2;
-		selectedIndex = level.flashes.length - 1;
+		selection = 1 + level.backgrounds.length + level.flashes.length - 1;
 		rebuildPreview();
 		refreshUI();
-		status.text = "Collectible added to the level.";
+		status.text = "Collectible added.";
 	}
 
-	private function toggleGroundLayer():Void
+	function removeSelected():Void
 	{
-		if (selectedKind != 1 || selectedIndex < 0 || selectedIndex >= level.backgrounds.length)
-		{
-			status.text = "Select a background layer before toggling its ground collider.";
-			return;
-		}
-		var selected = level.backgrounds[selectedIndex];
-		selected.isGround = !selected.isGround;
-		if (selected.isGround)
-			for (i in 0...level.backgrounds.length)
-				if (i != selectedIndex) level.backgrounds[i].isGround = false;
-		refreshUI();
-		status.text = selected.isGround ? "This layer is the level's only ground collider." : "Ground collider disabled for this layer.";
-	}
-
-	private function adjustLayerScale(amount:Int):Void
-	{
-		if (selectedKind != 1 || selectedIndex < 0 || selectedIndex >= level.backgrounds.length)
-		{
-			status.text = "Select a background layer to scale it.";
-			return;
-		}
-		var layer = level.backgrounds[selectedIndex];
-		layer.scaleX = Std.int(Math.max(100, Math.min(5000, layer.scaleX + amount)));
-		layer.scaleY = Std.int(Math.max(100, Math.min(5000, layer.scaleY + amount)));
-		updatePreview();
-		refreshUI();
-	}
-	private function removeSelected():Void
-	{
-		if (selectedKind == 1 && level.backgrounds.length > 0)
-			level.backgrounds.splice(selectedIndex, 1);
-		else if (selectedKind == 2 && level.flashes.length > 0)
-			level.flashes.splice(selectedIndex, 1);
-		selectedIndex = 0;
+		if (selKind() == 1 && level.backgrounds.length > 0) level.backgrounds.splice(selIndex(), 1);
+		else if (selKind() == 2 && level.flashes.length > 0) level.flashes.splice(selIndex(), 1);
+		else { status.text = "Player spawn cannot be removed."; return; }
+		selection = Std.int(Math.max(0, Math.min(selection, totalObjects() - 1)));
 		rebuildPreview();
 		refreshUI();
 	}
 
-	private function adjust(dx:Int, dy:Int):Void
+	function toggleGroundLayer():Void
 	{
-		switch (selectedKind)
+		if (selKind() != 1) { status.text = "Select a background layer first."; return; }
+		var layer = level.backgrounds[selIndex()];
+		layer.isGround = !layer.isGround;
+		if (layer.isGround)
+			for (i in 0...level.backgrounds.length) if (i != selIndex()) level.backgrounds[i].isGround = false;
+		refreshUI();
+	}
+
+	function adjust(dx:Int, dy:Int):Void
+	{
+		switch (selKind())
 		{
-			case 0: level.playerX += dx; if (level.playerY < 0) level.playerY = level.groundY - 24; level.playerY += dy;
+			case 0:
+				level.playerX += dx;
+				if (level.playerY < 0) level.playerY = level.groundY - 24;
+				level.playerY += dy;
 			case 1:
-				if (selectedIndex >= 0 && selectedIndex < level.backgrounds.length)
-				{
-					level.backgrounds[selectedIndex].x += dx;
-					level.backgrounds[selectedIndex].y += dy;
-				}
+				if (selIndex() < level.backgrounds.length) { level.backgrounds[selIndex()].x += dx; level.backgrounds[selIndex()].y += dy; }
 			case 2:
-				if (selectedIndex >= 0 && selectedIndex < level.flashes.length)
-				{
-					level.flashes[selectedIndex].x += dx;
-					level.flashes[selectedIndex].y += dy;
-				}
+				if (selIndex() < level.flashes.length) { level.flashes[selIndex()].x += dx; level.flashes[selIndex()].y += dy; }
 		}
 		refreshUI();
 	}
 
-	private function refreshUI():Void
+	function refreshUI():Void
 	{
 		if (level == null) return;
-		title.text = "LEVEL EDITOR  /  " + level.name;
-		var lines = ["OBJECTS", "----------------", "PLAYER  " + (selectedKind == 0 ? "<" : ""), "BACKGROUNDS (" + level.backgrounds.length + ")"];
-		for (i in 0...level.backgrounds.length) lines.push("  BG " + i + (selectedKind == 1 && selectedIndex == i ? "  <" : ""));
-		lines.push("ITEMS (" + level.flashes.length + ")");
-		for (i in 0...level.flashes.length) lines.push("  FLASH " + i + (selectedKind == 2 && selectedIndex == i ? "  <" : ""));
-		objectList.text = lines.join("\n");
+		title.text = "LEVEL / " + level.name;
+		canvasScale = 384.0 / Math.max(640, level.worldWidth);
 
-		var px = selectedKind == 0 ? level.playerX : selectedKind == 1 && selectedIndex < level.backgrounds.length ? level.backgrounds[selectedIndex].x : selectedKind == 2 && selectedIndex < level.flashes.length ? level.flashes[selectedIndex].x : 0;
-		var py = selectedKind == 0 ? (level.playerY >= 0 ? level.playerY : level.groundY - 24) : selectedKind == 1 && selectedIndex < level.backgrounds.length ? level.backgrounds[selectedIndex].y : selectedKind == 2 && selectedIndex < level.flashes.length ? level.flashes[selectedIndex].y : 0;
-		var layerInfo = selectedKind == 1 && selectedIndex >= 0 && selectedIndex < level.backgrounds.length ? "\nScale: " + (level.backgrounds[selectedIndex].scaleX / 1000) + " x " + (level.backgrounds[selectedIndex].scaleY / 1000) + "\nGround collider: " + (level.backgrounds[selectedIndex].isGround ? "ON" : "OFF") : "";
-		properties.text = "PROPERTIES\n----------------\nType: " + (selectedKind == 0 ? "Player Spawn" : selectedKind == 1 ? "Background Layer" : "Flash Item") + "\nX: " + px + "\nY: " + py + layerInfo + "\n\nWorld Width: " + level.worldWidth + "\nGround Y: " + level.groundY + "\nCamera Zoom: " + (level.cameraZoom / 1000) + "\nDeadzone: " + level.cameraDeadzoneWidth + " x " + level.cameraDeadzoneHeight + "\nMusic: " + level.music;
+		var kind = selKind();
+		var idx = selIndex();
+		var typeName = kind == 0 ? "Player Spawn" : kind == 1 ? "BG Layer " + idx : "Flash Item " + idx;
+		var px:Int = kind == 0 ? level.playerX : kind == 1 && idx < level.backgrounds.length ? level.backgrounds[idx].x : kind == 2 && idx < level.flashes.length ? level.flashes[idx].x : 0;
+		var py:Int = kind == 0 ? (level.playerY >= 0 ? level.playerY : level.groundY - 24) : kind == 1 && idx < level.backgrounds.length ? level.backgrounds[idx].y : kind == 2 && idx < level.flashes.length ? level.flashes[idx].y : 0;
 
+		var out = "Sel: " + typeName + "  X:" + px + " Y:" + py + "\n";
+		out += "Objects: 1 player / " + level.backgrounds.length + " bg / " + level.flashes.length + " items\n";
+		if (kind == 1 && idx < level.backgrounds.length)
+			out += "Scale: " + (level.backgrounds[idx].scaleX / 1000) + "  Ground: " + (level.backgrounds[idx].isGround ? "ON" : "OFF") + "\n";
+		out += "World: " + level.worldWidth + "  GroundY: " + level.groundY + "\n";
+		out += "Zoom: " + (level.cameraZoom / 1000) + "  DZ: " + level.cameraDeadzoneWidth + "x" + level.cameraDeadzoneHeight + "\n";
+		out += "Music: " + (level.music == "" ? "(none)" : level.music) + "\n";
+		out += "Pad:move L+UD:select R+Pad:world\nX:item Y:bg SELECT:ground START:save";
+		inspector.text = out;
 		updatePreview();
-		status.text = "Select objects in the list. Use X/Y controls to position. SAVE ELLAWY writes "+ levelName +".ellawy.";
 	}
 
-	/** Rebuild only when the level's object collections change. */
-	private function rebuildPreview():Void
+	function rebuildPreview():Void
 	{
 		if (preview == null || level == null) return;
-		preview.clear();
+		for (m in preview.members) if (m != null) m.destroy();
+		preview.members.splice(0, preview.members.length);
 		backgroundMarkers = [];
 		flashMarkers = [];
 		groundMarker = null;
+
 		if (level.backgrounds.length == 0)
 		{
-			groundMarker = new FlxSprite(canvasX, canvasY + level.groundY * canvasScale);
-			groundMarker.makeGraphic(Std.int(Math.min(FlxG.width * 0.62, level.worldWidth * canvasScale)), 12, 0xFF777777);
+			groundMarker = new CitroSprite();
+			groundMarker.makeGraphic(64, 4, 0xFF777777);
+			groundMarker.bottom = false;
 			preview.add(groundMarker);
 		}
+
 		for (bg in level.backgrounds)
 		{
-			var layer = new FlxSprite();
-			try
-			{
-				var imageKey = bg.image;
-				if (imageKey.toLowerCase().endsWith(".png")) imageKey = imageKey.substr(0, imageKey.length - 4);
-				layer.loadGraphic(Paths.image(imageKey));
-				layer.scale.set(canvasScale * bg.scaleX / 1000, canvasScale * bg.scaleY / 1000);
-				layer.updateHitbox();
-			}
-			catch (e:Dynamic)
-			{
+			var layer = new CitroSprite();
+			var imageKey = bg.image;
+			if (imageKey.toLowerCase().endsWith(".png")) imageKey = imageKey.substr(0, imageKey.length - 4);
+			if (!layer.loadGraphic("romfs:/assets/images/" + imageKey + ".t3x"))
 				layer.makeGraphic(36, 24, 0xFF704050);
-			}
+			layer.bottom = false;
 			preview.add(layer);
 			backgroundMarkers.push(layer);
 		}
 
-		playerMarker = new FlxSprite().makeGraphic(16, 24, 0xFF55CCFF);
+		playerMarker = new CitroSprite();
+		playerMarker.makeGraphic(6, 9, 0xFF55CCFF);
+		playerMarker.bottom = false;
 		preview.add(playerMarker);
 
 		for (flash in level.flashes)
 		{
-			var marker = new FlxSprite().makeGraphic(12, 12, 0xFFFFD700);
+			var marker = new CitroSprite();
+			marker.makeGraphic(4, 4, 0xFFFFD700);
+			marker.bottom = false;
 			preview.add(marker);
 			flashMarkers.push(marker);
 		}
 		updatePreview();
 	}
 
-	/** Update existing marker transforms and selection styling without reallocating sprites. */
-	private function updatePreview():Void
+	function updatePreview():Void
 	{
-		if (level == null || preview == null) return;
+		if (level == null) return;
 		if (groundMarker != null)
 		{
+			groundMarker.x = canvasX;
 			groundMarker.y = canvasY + level.groundY * canvasScale;
-			groundMarker.makeGraphic(Std.int(Math.min(FlxG.width * 0.62, level.worldWidth * canvasScale)), 12, 0xFF777777);
+			groundMarker.scale.x = Math.min(384, level.worldWidth * canvasScale) / 64;
 		}
 		for (i in 0...backgroundMarkers.length)
 		{
+			if (i >= level.backgrounds.length) break;
 			var bg = level.backgrounds[i];
 			var marker = backgroundMarkers[i];
-			marker.setPosition(canvasX + bg.x * canvasScale, canvasY + bg.y * canvasScale);
+			marker.x = canvasX + bg.x * canvasScale;
+			marker.y = canvasY + bg.y * canvasScale;
 			marker.scale.set(canvasScale * bg.scaleX / 1000, canvasScale * bg.scaleY / 1000);
-			marker.updateHitbox();
-			marker.alpha = selectedKind == 1 && selectedIndex == i ? 0.95 : 0.45;
+			marker.alpha = selKind() == 1 && selIndex() == i ? 0.95 : 0.45;
 		}
 		if (playerMarker != null)
-			playerMarker.setPosition(canvasX + level.playerX * canvasScale, canvasY + (level.playerY >= 0 ? level.playerY : level.groundY - 24) * canvasScale);
+		{
+			playerMarker.x = canvasX + level.playerX * canvasScale;
+			playerMarker.y = canvasY + (level.playerY >= 0 ? level.playerY : level.groundY - 24) * canvasScale;
+			playerMarker.color = selKind() == 0 ? 0xFFFFFFFF : 0xFF55CCFF;
+		}
 		for (i in 0...flashMarkers.length)
 		{
+			if (i >= level.flashes.length) break;
 			var flash = level.flashes[i];
 			var marker = flashMarkers[i];
-			marker.setPosition(canvasX + flash.x * canvasScale, canvasY + flash.y * canvasScale);
-			marker.color = selectedKind == 2 && selectedIndex == i ? FlxColor.YELLOW : 0xFFFFD700;
+			marker.x = canvasX + flash.x * canvasScale;
+			marker.y = canvasY + flash.y * canvasScale;
+			marker.color = selKind() == 2 && selIndex() == i ? 0xFFFFFFFF : 0xFFFFD700;
 		}
 	}
 
-	private function loadLevel():Void
-	{
-		#if ios
-		var dialog = new FileDialog();
-		dialog.onOpen.add(function(res:Resource) {
-			var loaded = StageData.parseEllawyLevel(levelName, (cast res:Bytes).toString());
-			if (loaded != null) applyLoadedLevel(loaded); else status.text = "Invalid .ellawy level file.";
-		});
-		dialog.onCancel.add(function() status.text = "Load cancelled.");
-		dialog.open("ellawy", null, "Load Ellawy Level");
-		#else
-		var loaded = LevelBin.load(levelName);
-		if (loaded == null) { status.text = "Could not load .ellawy level: assets/levels/" + levelName + "/" + levelName + ".ellawy"; return; }
-		applyLoadedLevel(loaded);
-		#end
-	}
+	function quoteEllawy(value:String):String return Json.stringify(value == null ? "" : value);
 
-	private function quoteEllawy(value:String):String
-	{
-		return haxe.Json.stringify(value == null ? "" : value);
-	}
-
-	private function buildEllawySource():String
+	function buildEllawySource():String
 	{
 		var out = new StringBuf();
 		out.add("local level = {\n");
@@ -376,89 +340,77 @@ class LevelEditorState extends GameState
 		return out.toString();
 	}
 
-	private function saveLevel():Void
+	function sdLevelPath():String return SD_LEVELS + "/" + levelName + "/" + levelName + ".ellawy";
+
+	function loadLevelData(name:String):LevelBin
 	{
-		var source = buildEllawySource();
-		#if ios
-		var dialog = new FileDialog();
-		dialog.onSave.add(function(path:String) {
-			if (path != null) { status.text = "Saved Ellawy level: " + path; reloadEditor(); }
-			else status.text = "Save cancelled.";
-		});
-		dialog.onCancel.add(function() status.text = "Save cancelled.");
-		dialog.save(Bytes.ofString(source), "ellawy", System.documentsDirectory + "/" + level.name + ".ellawy", "Save Level");
-		#else
+		var sdPath = SD_LEVELS + "/" + name + "/" + name + ".ellawy";
+		if (FileSystem.exists(sdPath))
+		{
+			var loaded = StageData.parseEllawyLevel(name, File.getContent(sdPath));
+			if (loaded != null) return loaded;
+		}
+		return LevelBin.load(name);
+	}
+
+	function saveLevel():Void
+	{
 		try
 		{
-			var directory = "assets/levels/" + level.name;
-			#if sys
-			if (!FileSystem.exists(directory)) FileSystem.createDirectory(directory);
-			var outputPath = directory + "/" + level.name + ".ellawy";
-			File.saveContent(outputPath, source);
-			status.text = "Saved Ellawy level: " + outputPath;
-			reloadEditor();
-			#else
-			status.text = "This platform requires the level export dialog.";
-			#end
+			var dir = SD_LEVELS + "/" + levelName;
+			if (!FileSystem.exists(dir)) ensureDirectory(dir);
+			File.saveContent(sdLevelPath(), buildEllawySource());
+			status.text = "Saved: " + sdLevelPath();
 		}
-		catch (e:Dynamic) status.text = "Ellawy save failed: " + Std.string(e);
-		#end
-	}
-	private function applyLoadedLevel(loaded:LevelBin):Void
-	{
-		level = loaded;
-		levelName = level.name;
-		selectedKind = 0;
-		selectedIndex = 0;
-		// Recreate the state so preview markers match the newly loaded object arrays.
-		reloadEditor();
+		catch (e:Dynamic) status.text = "Save failed: " + Std.string(e);
 	}
 
-	private function reloadEditor():Void
+	function ensureDirectory(path:String):Void
 	{
-		FlxG.switchState(new LevelEditorState(levelName));
+		if (path == null || path.length == 0 || FileSystem.exists(path)) return;
+		var parent = haxe.io.Path.directory(path);
+		if (parent != null && parent.length > 0 && parent != path) ensureDirectory(parent);
+		try FileSystem.createDirectory(path) catch (e:Dynamic) {}
 	}
 
-	private function leaveEditor():Void
-	{
-		GameState.switchState(new EditorState());
-	}
+	function leaveEditor():Void GameState.switchState(new EditorState());
 
-	override public function update(elapsed:Float):Void
+	override public function update(delta:Int):Void
 	{
-		super.update(elapsed);
+		super.update(delta);
+
+		var lHeld = HID.keyHeld(HIDKey.L);
+		var rHeld = HID.keyHeld(HIDKey.R);
+
+		if (lHeld)
+		{
+			if (controls.GAME_UP_P) cycleSelection(-1);
+			if (controls.GAME_DOWN_P) cycleSelection(1);
+		}
+		else if (rHeld)
+		{
+			if (controls.GAME_LEFT_P) { level.worldWidth = Std.int(Math.max(640, level.worldWidth - 320)); refreshUI(); }
+			if (controls.GAME_RIGHT_P) { level.worldWidth += 320; refreshUI(); }
+			if (controls.GAME_UP_P) { level.groundY = Std.int(Math.max(0, level.groundY - 16)); refreshUI(); }
+			if (controls.GAME_DOWN_P) { level.groundY += 16; refreshUI(); }
+		}
+		else
+		{
+			if (controls.GAME_LEFT_P) adjust(-16, 0);
+			if (controls.GAME_RIGHT_P) adjust(16, 0);
+			if (controls.GAME_UP_P) adjust(0, -16);
+			if (controls.GAME_DOWN_P) adjust(0, 16);
+		}
+
+		if (HID.keyPressed(HIDKey.X)) addFlash();
+		if (HID.keyPressed(HIDKey.Y)) addBackground();
+		if (HID.keyPressed(HIDKey.SELECT)) toggleGroundLayer();
+		if (HID.keyPressed(HIDKey.START)) saveLevel();
+
+		if (HID.keyPressed(HIDKey.TOUCH))
+			for (button in buttons)
+				if (CitroG.isTouching(button.spr)) { button.cb(); return; }
+
 		if (controls.BACK) leaveEditor();
-		if (controls.GAME_LEFT_P) adjust(-16, 0);
-		if (controls.GAME_RIGHT_P) adjust(16, 0);
-		if (controls.GAME_UP_P) adjust(0, -16);
-		if (controls.GAME_DOWN_P) adjust(0, 16);
-		if (playerMarker != null && ((FlxG.mouse.justPressed && FlxG.mouse.overlaps(playerMarker)) || TouchUtil.justPressedOn(playerMarker)))
-		{
-			selectedKind = 0;
-			selectedIndex = 0;
-			refreshUI();
-			return;
-		}
-		for (i in 0...backgroundMarkers.length)
-		{
-			if ((FlxG.mouse.justPressed && FlxG.mouse.overlaps(backgroundMarkers[i])) || TouchUtil.justPressedOn(backgroundMarkers[i]))
-			{
-				selectedKind = 1;
-				selectedIndex = i;
-				refreshUI();
-				return;
-			}
-		}
-		for (i in 0...flashMarkers.length)
-		{
-			if ((FlxG.mouse.justPressed && FlxG.mouse.overlaps(flashMarkers[i])) || TouchUtil.justPressedOn(flashMarkers[i]))
-			{
-				selectedKind = 2;
-				selectedIndex = i;
-				refreshUI();
-				return;
-			}
-		}
-
 	}
 }

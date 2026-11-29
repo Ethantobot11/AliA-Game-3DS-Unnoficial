@@ -69,6 +69,19 @@ class CitroCache {
         meta.remove(key);
     }
 
+    public function getKeys(prefix:String = null):Array<String>
+	{
+		var result:Array<String> = [];
+		for (key in cache.keys())
+			if (prefix == null || StringTools.startsWith(key, prefix)) result.push(key);
+		return result;
+	}
+
+	public function clearPrefix(prefix:String):Void
+	{
+		for (key in getKeys(prefix)) freeMemory(key);
+	}
+
 	
 	public function clear()
 	{

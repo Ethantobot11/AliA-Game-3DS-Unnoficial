@@ -1,49 +1,58 @@
 package flixel.ui;
 
-import flixel.FlxG;
-import flixel.FlxSprite;
-import flixel.group.FlxSpriteGroup;
-import flixel.text.FlxText;
-import flixel.util.FlxColor;
-import mobile.TouchUtil;
+import citro.CitroG;
+import citro.object.CitroGroup;
+import citro.object.CitroSprite;
+import citro.object.CitroText;
+import citro.object.CitroObject;
 
-/** Clickable/touchable editor button with its own background and caption. */
-class AUIButton extends FlxSpriteGroup
+class AUIButton extends CitroGroup
 {
-    public var background:FlxSprite;
-    public var caption:FlxText;
+    public var background:CitroSprite;
+    public var caption:CitroText;
     public var onClick:Void->Void;
     public var enabled:Bool = true;
-    private var hitArea:FlxSprite;
+    private var hitArea:CitroObject;
 
-    public function new(x:Float, y:Float, width:Int, height:Int, text:String, ?callback:Void->Void)
+    public function new(x:Float, y:Float, width:Float, height:Float, text:String, ?callback:Void->Void)
     {
-        super(x, y);
+        super();
+        this.x = x;
+        this.y = y;
         onClick = callback;
-        // Input hit testing uses screen-space bounds, not the group's local children.
-        hitArea = new FlxSprite(x, y).makeGraphic(width, height, 0x00000000);
+        hitArea = new CitroObject();
+        hitArea.x = x;
+        hitArea.y = y;
+        hitArea.width = width;
+        hitArea.height = height;
         hitArea.visible = false;
-        background = new FlxSprite().makeGraphic(width, height, 0xFF30445B);
+        hitArea.bottom = true;
+        
+        background = new CitroSprite(x, y);
+        background.makeGraphic(width, height, 0xFF30445B);
         add(background);
-        caption = new FlxText(4, Std.int((height - 12) * 0.5), width - 8, text, 10);
-        caption.setFormat(null, 10, FlxColor.WHITE, CENTER);
+        
+        caption = new CitroText(x + 4, y + (height - 12) * 0.5, width - 8, text);
+        caption.alignment = CENTER;
         add(caption);
     }
 
-    override public function update(elapsed:Float):Void
+    override public function update():Bool
     {
-        super.update(elapsed);
-        if (!enabled || onClick == null) return;
-        var pressed = (FlxG.mouse.justPressed && FlxG.mouse.overlaps(hitArea))
-            || TouchUtil.justPressedOn(hitArea);
-        if (pressed)
+        if (!enabled || onClick == null) return super.update();
+        if (hitArea.bottom && CitroG.isTouching(hitArea))
         {
-            FlxG.sound.play(Paths.sound("scroll_sound"));
+            CitroG.sound.play("romfs:/assets/sounds/scroll_sound.cwav");
             onClick();
         }
+        
+        return super.update();
     }
 
-    public function setLabel(value:String):Void caption.text = value;
+    public function setLabel(value:String):Void 
+    {
+        caption.text = value;
+    }
 
     override public function destroy():Void
     {
@@ -55,7 +64,7 @@ class AUIButton extends FlxSpriteGroup
     public function setEnabled(value:Bool):Void
     {
         enabled = value;
-        background.alpha = value ? 1 : 0.45;
+        background.alpha = value ? 1.0 : 0.45;
         caption.alpha = background.alpha;
     }
 }

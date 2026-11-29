@@ -1,266 +1,242 @@
 package states.editors;
 
-import flixel.FlxG;
-import flixel.FlxSprite;
-import flixel.text.FlxText;
-import flixel.util.FlxColor;
-import flixel.group.FlxGroup.FlxTypedGroup;
-import mobile.TouchUtil;
-import flixel.ui.AUIBox;
-import flixel.ui.AUIButton;
-#if sys
+import haxe.Json;
 import sys.FileSystem;
 import sys.io.File;
-#end
+
+import citro.CitroG;
+import citro.object.CitroSprite;
+import citro.object.CitroText;
+import citro.object.CitroAnimate;
+import citro.object.Align;
+import haxe3ds.services.HID;
+import haxe3ds.services.HID.HIDKey;
+
+import data.backend.GameState;
+import data.controls.Controls;
+
 using StringTools;
 
 /**
- * Animation workspace. Animation data is edited through a preview, animation
- * selector and frame properties. Character-level settings remain in CharacterEditorState.
+ * Animation workspace. UP/DOWN animation | LEFT/RIGHT fps | L+UP/DOWN character file |
+ * X add anim | Y toggle loop | SELECT remove anim | START save (sdmc) | B back.
  */
 class AnimationEditorState extends GameState
 {
-	private var paths:Array<String> = [];
-	private var selectedFile:Int = 0;
-	private var selectedAnimation:Int = 0;
-	private var characterData:Dynamic;
-	private var animations:Array<Dynamic> = [];
-	private var rows:FlxTypedGroup<FlxSprite>;
-	private var rowLabels:FlxTypedGroup<FlxText>;
-	private var preview:FlxSprite;
-	private var details:FlxText;
-	private var status:FlxText;
-	private var fps:Int = 24;
-	private var loop:Bool = true;
-	private var actionButtons:Array<AUIButton> = [];
+	var controls(get, never):Controls;
+	inline function get_controls() return Controls.instance;
 
-	public function new():Void super();
+	static inline var SD_CHARS:String = "sdmc:/AliA-Game/characters";
+
+	var paths:Array<String> = [];
+	var selectedFile:Int = 0;
+	var selectedAnimation:Int = 0;
+	var characterData:Dynamic;
+	var animations:Array<Dynamic> = [];
+	var preview:CitroAnimate;
+	var fps:Int = 24;
+	var loop:Bool = true;
+
+	var listText:CitroText;
+	var details:CitroText;
+	var status:CitroText;
+
+	public function new() super();
 
 	override public function create():Void
 	{
 		super.create();
-		FlxG.camera.bgColor = 0xFF101722;
-		add(new FlxSprite().makeGraphic(FlxG.width, FlxG.height, 0xFF101722));
-		add(new FlxSprite(0, 0).makeGraphic(FlxG.width, 54, 0xFF263449));
-		var title = new FlxText(16, 14, FlxG.width - 32, "ANIMATION WORKSPACE", 21);
-		title.setFormat(null, 21, FlxColor.WHITE, LEFT);
+
+		var bg = new CitroSprite(0, 0);
+		bg.makeGraphic(CitroG.WIDTH, CitroG.HEIGHT, 0xFF101722);
+		bg.bottom = false;
+		add(bg);
+
+		var header = new CitroSprite(0, 0);
+		header.makeGraphic(CitroG.WIDTH, 22, 0xFF263449);
+		header.bottom = false;
+		add(header);
+
+		var title = new CitroText(8, 3, "ANIMATION WORKSPACE");
+		title.scale.set(0.45, 0.45);
+		title.color = 0xFFFFFFFF;
+		title.bottom = false;
 		add(title);
 
-		var leftW = Std.int(FlxG.width * 0.36);
-		add(new FlxSprite(10, 64).makeGraphic(leftW, FlxG.height - 120, 0xFF1B2736));
-		add(new AUIBox(10, 64, leftW, FlxG.height - 120, "ANIMATIONS"));
-		add(new AUIBox(leftW + 20, 64, FlxG.width - leftW - 30, FlxG.height - 120, "FRAME PREVIEW"));
-		addAction("ADD", addAnimation, 0);
-		addAction("REMOVE", removeAnimation, 1);
-		addAction("SAVE", save, 2);
-		rows = new FlxTypedGroup<FlxSprite>();
-		rowLabels = new FlxTypedGroup<FlxText>();
-		add(rows);
-		add(rowLabels);
-
-		preview = new FlxSprite();
-		add(preview);
-		details = new FlxText(leftW + 34, FlxG.height - 145, FlxG.width - leftW - 50, "", 13);
-		details.setFormat(null, 13, FlxColor.WHITE, LEFT);
+		details = new CitroText(8, 176, "");
+		details.scale.set(0.35, 0.35);
+		details.color = 0xFFFFFFFF;
+		details.bottom = false;
 		add(details);
-		status = new FlxText(14, FlxG.height - 28, FlxG.width - 28, "UP/DOWN Animation  |  LEFT/RIGHT FPS  |  L Loop  |  S Save  |  BACK Return", 11);
-		status.setFormat(null, 11, 0xFF9EADC2, CENTER);
+
+		var bottomBg = new CitroSprite(0, 0);
+		bottomBg.makeGraphic(CitroG.BOTTOM_WIDTH, CitroG.HEIGHT, 0xFF101722);
+		bottomBg.bottom = true;
+		add(bottomBg);
+
+		listText = new CitroText(8, 8, "");
+		listText.scale.set(0.4, 0.4);
+		listText.color = 0xFFFFFFFF;
+		listText.bottom = true;
+		add(listText);
+
+		status = new CitroText(8, 196, "UD Anim LR Fps L+UD File X Add Y Loop\nSELECT Del START Save B Back");
+		status.scale.set(0.3, 0.3);
+		status.color = 0xFF9EADC2;
+		status.bottom = true;
 		add(status);
 
 		scan();
 		if (paths.length > 0) loadCharacter(0);
 		else status.text = "No character definition files found.";
-		#if mobile
-		addCustomDPad('NONE', 'BACK');
-		addCustomDPadCam();
-		#end
 	}
 
-	private function addAction(label:String, callback:Void->Void, index:Int):Void
+	function scan():Void
 	{
-		var x = 18 + index * 92;
-		var y = FlxG.height - 66;
-		var button = new AUIButton(x, y, 84, 28, label, callback);
-		actionButtons.push(button);
-		add(button);
+		paths = [];
+		scanDirectory("romfs:/assets/characters");
+		scanDirectory(SD_CHARS);
+		var modsRoot = "sdmc:/AliA-Game/mods";
+		if (FileSystem.exists(modsRoot))
+			for (mod in FileSystem.readDirectory(modsRoot))
+			{
+				var folder = modsRoot + "/" + mod + "/characters";
+				if (FileSystem.exists(folder) && FileSystem.isDirectory(folder)) scanDirectory(folder);
+			}
+		paths.sort(Reflect.compare);
 	}
 
-	private function addAnimation():Void
+	function scanDirectory(folder:String):Void
+	{
+		if (!FileSystem.exists(folder)) return;
+		try
+			for (entry in FileSystem.readDirectory(folder))
+			{
+				var full = folder + "/" + entry;
+				if (FileSystem.isDirectory(full)) scanDirectory(full);
+				else if (entry.toLowerCase().endsWith(".json") && !paths.contains(full)) paths.push(full);
+			}
+		catch (e:Dynamic) {}
+	}
+
+	function loadCharacter(index:Int):Void
+	{
+		if (paths.length == 0) return;
+		selectedFile = (index + paths.length) % paths.length;
+		try
+		{
+			characterData = Json.parse(File.getContent(paths[selectedFile]));
+			var raw:Dynamic = Reflect.field(characterData, "anim");
+			animations = raw == null ? [] : cast raw;
+			selectedAnimation = 0;
+			refreshAnimations();
+			status.text = "Loaded " + paths[selectedFile].split("/").pop();
+		}
+		catch (e:Dynamic) status.text = "Load failed: " + Std.string(e);
+	}
+
+	function addAnimation():Void
 	{
 		if (characterData == null) return;
-		var image = "character";
-		if (animations.length > 0) image = fieldString(animations[0], "image", image);
+		var image = animations.length > 0 ? fieldString(animations[0], "image", "character") : "character";
 		var name = "newAnimation" + animations.length;
-		animations.push({
-			name: name,
-			image: image,
-			prefix: name,
-			offsets: [0, 0],
-			loop: true,
-			scale: 1,
-			fps: 24,
-			indices: []
-		});
+		animations.push({name: name, image: image, prefix: name, offsets: [0, 0], loop: true, scale: 1, fps: 24, indices: []});
 		selectedAnimation = animations.length - 1;
 		refreshAnimations();
-		status.text = "Created " + name + ". Set its prefix and frame data in the character definition.";
+		status.text = "Created " + name;
 	}
 
-	private function removeAnimation():Void
+	function removeAnimation():Void
 	{
 		if (selectedAnimation < 0 || selectedAnimation >= animations.length) return;
 		var removed = fieldString(animations[selectedAnimation], "name", "animation");
 		animations.splice(selectedAnimation, 1);
 		selectedAnimation = Std.int(Math.max(0, Math.min(selectedAnimation, animations.length - 1)));
 		refreshAnimations();
-		status.text = "Removed " + removed + ". Press SAVE to keep the change.";
+		status.text = "Removed " + removed + ". START to keep.";
 	}
 
-	private function scan():Void
+	function refreshAnimations():Void
 	{
-		paths = [];
-		#if sys
-		#if MODS_ALLOWED
-		var root = Paths.mods();
-		if (FileSystem.exists(root))
-			for (mod in FileSystem.readDirectory(root))
-			{
-				var folder = haxe.io.Path.join([root, mod, "characters"]);
-				if (FileSystem.exists(folder) && FileSystem.isDirectory(folder)) scanDirectory(folder);
-			}
-		#end
-		var shared = Paths.getSharedPath() + "characters/";
-		if (FileSystem.exists(shared) && FileSystem.isDirectory(shared)) scanDirectory(shared);
-		#end
-		paths.sort(Reflect.compare);
-	}
-
-	private function scanDirectory(folder:String):Void
-	{
-		#if sys
-		for (entry in FileSystem.readDirectory(folder))
+		if (animations.length == 0)
 		{
-			var full = haxe.io.Path.join([folder, entry]);
-			if (FileSystem.isDirectory(full)) scanDirectory(full);
-			else if (entry.toLowerCase().endsWith(".json") && !paths.contains(full)) paths.push(full);
+			listText.text = "No animations.\nPress X to add one.";
+			details.text = "";
+			if (preview != null) { preview.destroy(); preview = null; }
+			return;
 		}
-		#end
-	}
-
-	private function loadCharacter(index:Int):Void
-	{
-		if (paths.length == 0) return;
-		selectedFile = FlxMath.wrap(index, 0, paths.length - 1);
-		#if sys
-		try
+		var lines:Array<String> = [];
+		var start:Int = Std.int(Math.max(0, Math.min(selectedAnimation - 10, animations.length - 11)));
+		for (i in start...Std.int(Math.min(animations.length, start + 11)))
 		{
-			characterData = haxe.Json.parse(File.getContent(paths[selectedFile]));
-			var raw:Dynamic = Reflect.field(characterData, "anim");
-			animations = raw == null ? [] : cast raw;
-			selectedAnimation = 0;
-			refreshAnimations();
-			status.text = "Loaded animation data from " + paths[selectedFile];
-		}
-		catch (e:Dynamic) status.text = "Could not load animation definitions: " + Std.string(e);
-		#end
-	}
-
-	private function refreshAnimations():Void
-	{
-		rows.clear();
-		rowLabels.clear();
-		var leftW = Std.int(FlxG.width * 0.36);
-		var rowH = 32;
-		var maxRows = Std.int((FlxG.height - 158) / rowH);
-		var start = Std.int(Math.max(0, Math.min(selectedAnimation - maxRows + 1, animations.length - maxRows)));
-		for (i in start...Std.int(Math.min(animations.length, start + maxRows)))
-		{
-			var y = 102 + (i - start) * rowH;
 			var name = fieldString(animations[i], "name", "Animation " + i);
-			rows.add(new FlxSprite(16, y).makeGraphic(leftW - 12, 28, i == selectedAnimation ? 0xFF315A7C : 0xFF243244));
-			var label = new FlxText(25, y + 6, leftW - 30, name, 11);
-			label.setFormat(null, 11, FlxColor.WHITE, LEFT);
-			rowLabels.add(label);
+			if (name.length > 28) name = name.substr(0, 28);
+			lines.push((i == selectedAnimation ? "> " : "  ") + name);
 		}
+		listText.text = lines.join("\n");
 		refreshPreview();
 	}
 
-	private function refreshPreview():Void
+	function refreshPreview():Void
 	{
-		if (preview != null) preview.destroy();
-		preview = new FlxSprite();
-		if (selectedAnimation >= 0 && selectedAnimation < animations.length)
-		{
-			var data = animations[selectedAnimation];
-			var image = fieldString(data, "image", "");
-			var prefix = fieldString(data, "prefix", "");
-			var folder = haxe.io.Path.directory(paths[selectedFile]);
-			var charFolder = haxe.io.Path.withoutDirectory(folder);
-			var asset = "characters/" + charFolder + "/" + image;
-			try
-			{
-				preview.frames = Paths.getSparrowAtlas(asset);
-				var indices:Dynamic = Reflect.field(data, "indices");
-				if (indices != null && Std.isOfType(indices, Array) && (cast indices:Array<Dynamic>).length > 0)
-				{
-					var frames:Array<Int> = [];
-					for (value in (cast indices:Array<Dynamic>)) frames.push(Std.int(value));
-					preview.animation.addByIndices("selected", prefix, frames, "", fps, loop);
-				}
-				else preview.animation.addByPrefix("selected", prefix, fps, loop);
-				preview.animation.play("selected");
-			}
-			catch (e:Dynamic)
-			{
-				preview.makeGraphic(72, 96, 0xFF55CCFF);
-				status.text = "Atlas/prefix unavailable: " + asset + " / " + prefix;
-			}
-			var scaleValue = fieldFloat(data, "scale", 1);
-			preview.scale.set(scaleValue, scaleValue);
-			fps = fieldInt(data, "fps", 24);
-			loop = fieldBool(data, "loop", true);
-			details.text = "Name: " + fieldString(data, "name", "") + "\nAtlas: " + image + "\nPrefix: " + prefix
-				+ "\nFPS: " + fps + "     Loop: " + (loop ? "ON" : "OFF")
-				+ "\nOffset: " + arrayValue(data, "offsets", 0) + ", " + arrayValue(data, "offsets", 1)
-				+ "\nScale: " + scaleValue;
-		}
-		else details.text = "No animations in this character definition.";
-		preview.x = (FlxG.width + Std.int(FlxG.width * 0.36)) * 0.5 - preview.width * 0.5;
-		preview.y = FlxG.height * 0.32 - preview.height * 0.5;
+		if (preview != null) { preview.destroy(); preview = null; }
+		if (selectedAnimation < 0 || selectedAnimation >= animations.length) return;
+
+		var data = animations[selectedAnimation];
+		var image = fieldString(data, "image", "");
+		var prefix = fieldString(data, "prefix", "");
+		var folder = haxe.io.Path.directory(paths[selectedFile]);
+		var ceaPath = folder + "/" + image + ".cea";
+
+		fps = fieldInt(data, "fps", 24);
+		loop = fieldBool(data, "loop", true);
+
+		preview = new CitroAnimate(ceaPath, prefix);
+		preview.framerate = fps;
+		preview.looped = loop;
+		var scaleValue = fieldFloat(data, "scale", 1);
+		preview.scale.set(scaleValue, scaleValue);
+		preview.bottom = false;
+		preview.x = CitroG.WIDTH * 0.5 - preview.width * scaleValue * 0.5;
+		preview.y = 96 - preview.height * scaleValue * 0.5;
 		add(preview);
+
+		details.text = "Name: " + fieldString(data, "name", "") + "  Atlas: " + image
+			+ "\nPrefix: " + prefix + "  FPS: " + fps + "  Loop: " + (loop ? "ON" : "OFF")
+			+ "\nOffset: " + arrayValue(data, "offsets", 0) + "," + arrayValue(data, "offsets", 1) + "  Scale: " + scaleValue;
 	}
 
-	private function fieldString(data:Dynamic, key:String, fallback:String):String
+	function fieldString(data:Dynamic, key:String, fallback:String):String
 	{
 		var value = Reflect.field(data, key);
 		return value == null ? fallback : Std.string(value);
 	}
 
-	private function fieldInt(data:Dynamic, key:String, fallback:Int):Int
+	function fieldInt(data:Dynamic, key:String, fallback:Int):Int
 	{
 		var value = Reflect.field(data, key);
 		return value == null ? fallback : Std.int(Std.parseFloat(Std.string(value)));
 	}
 
-	private function fieldFloat(data:Dynamic, key:String, fallback:Float):Float
+	function fieldFloat(data:Dynamic, key:String, fallback:Float):Float
 	{
 		var value = Reflect.field(data, key);
 		return value == null ? fallback : Std.parseFloat(Std.string(value));
 	}
 
-	private function fieldBool(data:Dynamic, key:String, fallback:Bool):Bool
+	function fieldBool(data:Dynamic, key:String, fallback:Bool):Bool
 	{
 		var value = Reflect.field(data, key);
 		return value == null ? fallback : value == true || Std.string(value) == "true";
 	}
 
-	private function arrayValue(data:Dynamic, key:String, index:Int):String
+	function arrayValue(data:Dynamic, key:String, index:Int):String
 	{
 		var value:Dynamic = Reflect.field(data, key);
 		return value != null && (cast value:Array<Dynamic>).length > index ? Std.string((cast value:Array<Dynamic>)[index]) : "0";
 	}
 
-	private function changeFPS(amount:Int):Void
+	function changeFPS(amount:Int):Void
 	{
 		if (animations.length == 0) return;
 		fps = Std.int(Math.max(1, Math.min(120, fps + amount)));
@@ -268,7 +244,7 @@ class AnimationEditorState extends GameState
 		refreshPreview();
 	}
 
-	private function toggleLoop():Void
+	function toggleLoop():Void
 	{
 		if (animations.length == 0) return;
 		loop = !loop;
@@ -276,50 +252,49 @@ class AnimationEditorState extends GameState
 		refreshPreview();
 	}
 
-	private function save():Void
+	function save():Void
 	{
-		#if sys
 		if (characterData == null || paths.length == 0) return;
 		try
 		{
 			Reflect.setField(characterData, "anim", animations);
-			File.saveContent(paths[selectedFile], haxe.Json.stringify(characterData, null, "\t"));
-			status.text = "Saved animation data: " + paths[selectedFile];
+			if (!FileSystem.exists(SD_CHARS)) FileSystem.createDirectory(SD_CHARS);
+			var outPath = SD_CHARS + "/" + paths[selectedFile].split("/").pop();
+			File.saveContent(outPath, Json.stringify(characterData, null, "\t"));
+			status.text = "Saved: " + outPath;
 		}
 		catch (e:Dynamic) status.text = "Save failed: " + Std.string(e);
-		#end
 	}
 
-	override public function update(elapsed:Float):Void
+	override public function update(delta:Int):Void
 	{
-		super.update(elapsed);
-		#if mobile
-		for (i in 0...rows.members.length)
-			if (TouchUtil.justPressedOn(rows.members[i]) || TouchUtil.justPressedOn(rowLabels.members[i]))
+		super.update(delta);
+
+		if (HID.keyHeld(HIDKey.L))
+		{
+			if (controls.GAME_UP_P) loadCharacter(selectedFile - 1);
+			if (controls.GAME_DOWN_P) loadCharacter(selectedFile + 1);
+		}
+		else
+		{
+			if (controls.GAME_UP_P && animations.length > 0)
 			{
-				var maxRows = rows.members.length;
-				var start = Std.int(Math.max(0, Math.min(selectedAnimation - maxRows + 1, animations.length - maxRows)));
-				selectedAnimation = start + i;
+				selectedAnimation = (selectedAnimation - 1 + animations.length) % animations.length;
 				refreshAnimations();
-				return;
 			}
-		#end
-		if (controls.GAME_UP_P && animations.length > 0)
-		{
-			selectedAnimation = FlxMath.wrap(selectedAnimation - 1, 0, animations.length - 1);
-			refreshAnimations();
+			if (controls.GAME_DOWN_P && animations.length > 0)
+			{
+				selectedAnimation = (selectedAnimation + 1) % animations.length;
+				refreshAnimations();
+			}
 		}
-		else if (controls.GAME_DOWN_P && animations.length > 0)
-		{
-			selectedAnimation = FlxMath.wrap(selectedAnimation + 1, 0, animations.length - 1);
-			refreshAnimations();
-		}
+
 		if (controls.GAME_LEFT_P) changeFPS(-1);
 		else if (controls.GAME_RIGHT_P) changeFPS(1);
-		if (FlxG.keys.justPressed.L) toggleLoop();
-		if (FlxG.keys.justPressed.N) addAnimation();
-		if (FlxG.keys.justPressed.DELETE || FlxG.keys.justPressed.BACKSPACE) removeAnimation();
-		if (FlxG.keys.justPressed.S) save();
+		if (HID.keyPressed(HIDKey.X)) addAnimation();
+		if (HID.keyPressed(HIDKey.Y)) toggleLoop();
+		if (HID.keyPressed(HIDKey.SELECT)) removeAnimation();
+		if (HID.keyPressed(HIDKey.START)) save();
 		if (controls.BACK) GameState.switchState(new EditorState());
 	}
 }

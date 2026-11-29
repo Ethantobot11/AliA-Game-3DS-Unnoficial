@@ -1,319 +1,150 @@
 package states.menus;
 
-import flixel.FlxG;
-import flixel.FlxSprite;
-import flixel.group.FlxGroup.FlxTypedGroup;
-import flixel.text.FlxText;
-import flixel.util.FlxColor;
-import flixel.util.FlxAxes;
-import flixel.graphics.frames.FlxAtlasFrames;
-
-#if MODS_ALLOWED
-import sys.FileSystem;
-#end
-
+import citro.CitroG;
+import citro.backend.CitroTimer;
+import citro.object.CitroGroup;
+import citro.object.CitroSprite;
+import citro.object.CitroText;
+import citro.object.CitroAnimate;
+import citro.object.Align;
+import haxe3ds.services.HID;
+import haxe3ds.services.HID.HIDKey;
+import data.backend.GameState;
 import data.backend.Paths;
-
-#if ELLAWY_ALLOWED
-import data.scripts.GameEllawyScript;
-#end
+import states.PlayState;
 
 class CharacterState extends GameState
 {
 	public static var selectedCharacter:String = "Ellawy";
 	public static var selectedCharacterIndex:Int = 0;
-	public static var charOpen:Bool = false;
 
 	var index:Int = 0;
 	var confirmingSelection:Bool = false;
-	var defaultChars:Array<String> = [
-		"Ellawy",
-		"Hamedo",
-		"Zezo",
-		"Shaaban",
-		"Ellawy+"
-	];
-	var chars:Array<String> = [];
+	var chars:Array<String> = ["Ellawy", "Hamedo", "Zezo", "Shaaban", "Ellawy+"];
 
-	var gridGroup:FlxTypedGroup<FlxSprite>;
-	var iconGroup:FlxTypedGroup<FlxSprite>;
-	var nameTxt:FlxText;
-	var selectors:Array<FlxSprite> = [];
-	var characterBoxes:Array<FlxSprite> = [];
-
+	var gridGroup:CitroGroup;
+	var nameTxt:CitroText;
+	var selectors:Array<CitroAnimate> = [];
+	var characterBoxes:Array<CitroAnimate> = [];
 	static inline var SLOTS:Int = 5;
-	static inline var BOX_SIZE:Float = 125;
-	static inline var SPACING_X:Float = 70;
-	static inline var SPACING_Y:Float = 30;
+	static inline var BOX_SIZE:Float = 64;
+	static inline var SPACING_X:Float = 12;
 
-	#if mobile
-	public var manager:MobileInputManager;
-	#end
-
-	public function new():Void
-	{
-		super();
-		// FlxG.sound.music.stop();
-		#if mobile
-		manager = new MobileInputManager();
-		#end
-	}
+	public function new() super();
 
 	override public function create()
 	{
-		var selectMusic = Paths.music('menus/select_character');
-		// if (FlxG.sound.music == null || !FlxG.sound.music.playing) {
-			// if (selectMusic != null) {
-				FlxG.sound.playMusic(selectMusic, 1, true);
-			// }
-		// }
+		super.create();
+		CitroG.sound.playMusic(Paths.music('menus/select_character'), 1.0, true);
 
-		var bg:FlxSprite = new FlxSprite(0, 0).loadGraphic(Paths.image('menus/background'));
+		var bg = new CitroSprite(0, 0);
+		if (!bg.loadGraphic(Paths.imagePath('menus/background')))
+			bg.makeGraphic(CitroG.WIDTH, CitroG.HEIGHT, 0xFF101722);
+		bg.bottom = false;
 		add(bg);
 
-		loadCharactersList();
-
-		gridGroup = new FlxTypedGroup<FlxSprite>();
-		iconGroup = new FlxTypedGroup<FlxSprite>();
-		add(gridGroup);
-		add(iconGroup);
-
-		createGrid();
-
-		nameTxt = new FlxText(0, 60, FlxG.width, "Select Character", 22);
-		nameTxt.setFormat(null, 22, FlxColor.WHITE, CENTER, OUTLINE, FlxColor.BLACK);
+		nameTxt = new CitroText(0, 40, "Select Character");
+		nameTxt.alignment = Align.CENTER;
+		nameTxt.scale.set(0.6, 0.6);
+		nameTxt.color = 0xFFFFFFFF;
+		nameTxt.bottom = false;
 		add(nameTxt);
 
+		gridGroup = new CitroGroup();
+		gridGroup.bottom = false;
+		add(gridGroup);
+
+		createGrid();
 		updateSelection();
-
-		#if mobile
-		addCustomDPad('NONE', 'BACK');
-		addCustomDPadCam();
-		#end
 	}
 
-
-	private function confirmCharacter():Void
+	private function fitTo(obj:CitroAnimate, size:Float):Void
 	{
-		if (confirmingSelection || chars.length == 0) return;
-		confirmingSelection = true;
-		selectedCharacter = chars[index];
-		selectedCharacterIndex = index;
-		charOpen = false;
-		var activeBox = characterBoxes[index];
-		if (activeBox != null && activeBox.animation.exists('press')) activeBox.animation.play('press');
-		new FlxTimer().start(1, function(tmr:FlxTimer) { FlxG.sound.music.stop(); GameState.switchState(new PlayState()); });
-		FlxG.sound.play(Paths.sound('confirm_sound'));
+		if (obj.width > 0) obj.scale.set(size / obj.width, size / obj.width);
 	}
 
-	private function loadCharactersList():Void
+	private function createGrid()
 	{
-		chars = defaultChars.copy();
-		#if ELLAWY_ALLOWED
-		loadEllawyCharacters();
-		#end
-
-		#if MODS_ALLOWED
-		var charactersDir:String = Mods.getModDirectories() + "/characters";
-		if (FileSystem.exists(charactersDir)) {
-			for (folder in FileSystem.readDirectory(charactersDir)) {
-				if (FileSystem.isDirectory(charactersDir + "/" + folder)) {
-					if (!chars.contains(folder)) {
-						chars.push(folder);
-					}
-				}
-			}
-		}
-		#end
-	}
-
-	#if ELLAWY_ALLOWED
-	/**
-	 * Reads character definitions from mod scripts before building the grid.
-	 * Each script can return a config from onLoadGame(), for example:
-	 * { "charLoad": "characters/MyCharacter", "charNum": 5, "charOpen": true }
-	 */
-	private function loadEllawyCharacters():Void
-	{
-		var scriptFiles:Array<String> = [];
-		for (folder in Mods.directoriesWithFile(Paths.getSharedPath(), 'scripts/'))
-		{
-			for (file in Paths.readDirectory(folder))
-			{
-				if (file.toLowerCase().endsWith('.ellawy'))
-				{
-					var fullPath:String = folder + file;
-					if (!scriptFiles.contains(fullPath)) scriptFiles.push(fullPath);
-				}
-			}
-		}
-
-		for (file in scriptFiles)
-		{
-			var source:String = null;
-			#if sys
-			if (sys.FileSystem.exists(file)) source = sys.io.File.getContent(file);
-			#end
-			if (source == null) source = Paths.getTextFromFile(file);
-			if (source == null) continue;
-
-			var script = new GameEllawyScript(file, source);
-			script.set("CharacterState", CharacterState);
-			script.set("isPartner", false);
-			var config:Dynamic = script.call("onLoadGame", []);
-			if (config == null) continue;
-
-			var charPath:Dynamic = Reflect.field(config, "charLoad");
-			if (charPath == null) continue;
-
-			var charName:String = Std.string(charPath).split("/").pop();
-			if (charName == null || charName.length == 0 || chars.contains(charName)) continue;
-
-			var charNum:Dynamic = Reflect.field(config, "charNum");
-			var insertAt:Int = charNum == null ? chars.length : Std.int(Std.parseFloat(Std.string(charNum)));
-			if (insertAt < 0 || Math.isNaN(insertAt)) insertAt = chars.length;
-			if (insertAt > chars.length) insertAt = chars.length;
-			chars.insert(insertAt, charName);
-		}
-	}
-	#end
-
-	private function createGrid():Void
-	{
-		gridGroup.clear();
-		iconGroup.clear();
-
 		selectors = [];
 		characterBoxes = [];
 
-		var totalSLOTS:Int = SLOTS;
-		var gridWidth:Float = (totalSLOTS * BOX_SIZE) + ((totalSLOTS - 1) * SPACING_X);
-		var startX:Float = (FlxG.width - gridWidth) / 2;
-		var startY:Float = 140;
+		var gridWidth:Float = SLOTS * BOX_SIZE + (SLOTS - 1) * SPACING_X;
+		var startX:Float = (CitroG.WIDTH - gridWidth) / 2;
+		var startY:Float = 96;
+		var ceaPath:String = Paths.getPath('menus/Selects/char_place.cea');
 
-		for (i in 0...chars.length) {
-			var col:Int = i % SLOTS;
-			var row:Int = Std.int(i / SLOTS);
+		for (i in 0...chars.length)
+		{
+			var posX:Float = startX + (i % SLOTS) * (BOX_SIZE + SPACING_X);
+			var posY:Float = startY + Std.int(i / SLOTS) * (BOX_SIZE + 16);
 
-			var posX:Float = startX + col * (BOX_SIZE + SPACING_X);
-			var posY:Float = startY + row * (BOX_SIZE + SPACING_Y);
-
-			var box:FlxSprite = new FlxSprite(posX, posY);
-			var atlas:FlxAtlasFrames = Paths.getSparrowAtlas('menus/Selects/char_place');
-			// box.loadGraphic(Paths.image('menus/Selects/char_place_old'));
-
-			box.frames = atlas;
-			box.animation.addByPrefix('idle', 'Idle0000', 24, true);
-			box.animation.addByPrefix('press', 'Press', 24, false);
-			box.animation.play('idle');
-
-			box.setGraphicSize(Std.int(BOX_SIZE), Std.int(BOX_SIZE));
-			box.updateHitbox();
-			box.ID = i;
+			var box = new CitroAnimate(ceaPath, "Idle");
+			box.looped = true;
+			box.x = posX; box.y = posY;
+			box.bottom = false;
+			fitTo(box, BOX_SIZE);
 			gridGroup.add(box);
 			characterBoxes.push(box);
-			
-			var charName:String = chars[i];
-			var iconPath:String = (charName == "Ellawy+") ? 'characters/Ellawy/icon-partner' : 'characters/$charName/icon';
 
-			var icon:FlxSprite = new FlxSprite(posX, posY);
-			try {
-				icon.loadGraphic(Paths.image(iconPath));
-			} catch (e:Dynamic) {
-				icon.loadGraphic(Paths.image('characters/unknown/icon'));
-			}
-			icon.setGraphicSize(Std.int(BOX_SIZE), Std.int(BOX_SIZE)); // * 0.7
-			icon.updateHitbox();
-			icon.setPosition(
-				posX + (BOX_SIZE - icon.width) / 2,
-				posY + (BOX_SIZE - icon.height) / 2
-			);
-			icon.ID = i;
-			iconGroup.add(icon);
+			var charName = chars[i];
+			var iconKey = charName == "Ellawy+" ? 'characters/Ellawy/icon-partner' : 'characters/$charName/icon';
+			var icon = new CitroSprite(posX, posY);
+			if (!icon.loadGraphic(Paths.imagePath(iconKey)))
+				icon.makeGraphic(32, 32, 0xFF55CCFF);
+			icon.bottom = false;
+			if (icon.width > 0) icon.scale.set(BOX_SIZE / icon.width, BOX_SIZE / icon.height);
+			gridGroup.add(icon);
 
-			var selector:FlxSprite = new FlxSprite(box.x, box.y);
-			selector.frames = atlas;
-			selector.animation.addByPrefix('select', 'Select0000', 24, true);
-			selector.animation.play('select');
+			var selector = new CitroAnimate(ceaPath, "Select");
+			selector.looped = true;
+			selector.x = posX; selector.y = posY;
+			selector.bottom = false;
 			selector.visible = false;
-			selector.setGraphicSize(Std.int(BOX_SIZE), Std.int(BOX_SIZE));
-			selector.updateHitbox();
-			selector.ID = i;
+			fitTo(selector, BOX_SIZE);
 			gridGroup.add(selector);
 			selectors.push(selector);
 		}
 	}
 
-	private function updateSelection():Void
+	private function updateSelection()
 	{
-		for (i in 0...characterBoxes.length)
-		{
-			var box:FlxSprite = characterBoxes[i];
-			var selector:FlxSprite = selectors[i];
-
-			if (i == index) {
-				if (selector != null) selector.visible = true;
-			} else {
-				if (box != null && box.animation.exists("idle"))
-					box.animation.play("idle");
-				if (selector != null) selector.visible = false;
-			}
-		}
+		for (i in 0...selectors.length)
+			selectors[i].visible = (i == index);
+		nameTxt.text = chars[index];
 	}
 
-	override public function update(elapsed:Float)
+	override public function update(delta:Int)
 	{
-		super.update(elapsed);
+		super.update(delta);
+		if (confirmingSelection) return;
 
-		/*var selectMusic = Paths.music('menus/select_character');
-		if (FlxG.sound.music == null || !FlxG.sound.music.playing) {
-			if (selectMusic != null) {
-				FlxG.sound.playMusic(selectMusic, 1, true);
-			}
-		}*/
-
-		var oldIndex:Int = index;
-
-		#if mobile
-		if (!confirmingSelection)
+		if (HID.keyPressed(HIDKey.LEFT))
 		{
-			for (i in 0...characterBoxes.length)
-			{
-				if (TouchUtil.justPressedOn(characterBoxes[i]))
-				{
-					if (index == i) confirmCharacter();
-					else index = i;
-					break;
-				}
-			}
-		}
-		#end
-
-		if (controls.UI_LEFT_P) {
-			index--;
-			if (index < 0) index = chars.length - 1;
-		}
-		if (controls.UI_RIGHT_P) {
-			index++;
-			if (index >= chars.length) index = 0;
-		}
-		if (controls.UI_UP_P) {
-			if (index - SLOTS >= 0) index -= SLOTS;
-		}
-		if (controls.UI_DOWN_P) {
-			if (index + SLOTS < chars.length) index += SLOTS;
-		}
-
-		if (oldIndex != index) {
-			FlxG.sound.play(Paths.sound('scrollMenu'));
+			index--; if (index < 0) index = chars.length - 1;
+			CitroG.sound.play(Paths.sound('scroll_sound'));
 			updateSelection();
 		}
-
-		if (controls.ACCEPT) confirmCharacter();
-
-		if (controls.BACK && !confirmingSelection) {
-			FlxG.sound.music.stop();
-			FlxG.sound.play(Paths.sound('cancel_sound'));
+		if (HID.keyPressed(HIDKey.RIGHT))
+		{
+			index++; if (index >= chars.length) index = 0;
+			CitroG.sound.play(Paths.sound('scroll_sound'));
+			updateSelection();
+		}
+		if (HID.keyPressed(HIDKey.A))
+		{
+			confirmingSelection = true;
+			selectedCharacter = chars[index];
+			selectedCharacterIndex = index;
+			CitroG.sound.play(Paths.sound('confirm_sound'));
+			CitroTimer.start(1.0, function()
+			{
+				CitroG.sound.stopMusic();
+				GameState.switchState(new PlayState());
+			}, 1);
+		}
+		if (HID.keyPressed(HIDKey.B))
+		{
+			CitroG.sound.play(Paths.sound('cancel_sound'));
 			GameState.switchState(new SelectState());
 		}
 	}

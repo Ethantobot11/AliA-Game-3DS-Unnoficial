@@ -1,60 +1,44 @@
 package states;
 
-import flixel.FlxG;
-import flixel.FlxObject;
-import flixel.util.FlxDirectionFlags;
-import flixel.util.FlxSave;
-import flixel.FlxSprite;
-import flixel.text.FlxText;
-import flixel.util.FlxColor;
-import flixel.group.FlxGroup;
-import flixel.group.FlxGroup.FlxTypedGroup;
-
+import citro.CitroG;
+import citro.object.CitroCamera;
+import citro.object.CitroGroup;
+import citro.object.CitroSprite;
+import citro.object.CitroText;
+import citro.object.Align;
+import data.backend.GameState;
+import data.controls.Controls;
 import data.objects.Player;
+import data.objects.BGSprite;
 import states.menus.CharacterState;
-
 import data.backend.StageData;
 import data.backend.StageData.LevelBin;
-
-import states.online.MultiPlayer;
-import states.online.MultiPlayer.RemotePlayer;
-
 import substates.PauseSubState;
-
-#if mobile
-import mobile.data.MobileInputManager;
-#end
-
-#if DISCORD_ALLOWED
-import data.debug.DiscordRPC;
-#end
-
-#if ELLAWY_ALLOWED
-import data.scripts.GameEllawyScript;
-#end
 
 class RemotePlayerGhost extends Player
 {
 	public var netId:String;
-	public var nameTag:FlxText;
+	public var nameTag:CitroText;
 
 	public function new(netId:String, name:String)
 	{
 		super(0, 0, 'Ellawy', false);
 		this.netId = netId;
-
-		nameTag = new FlxText(0, 0, 120, name, 12);
-		nameTag.setFormat(null, 12, FlxColor.CYAN, CENTER, OUTLINE, FlxColor.BLACK);
+		nameTag = new CitroText(0, 0, name);
+		nameTag.scale.set(0.4, 0.4);
+		nameTag.color = 0xFF00FFFF;
+		nameTag.bottom = false;
 	}
 
-	override public function update(elapsed:Float):Void
+	override public function update():Bool
 	{
-		super.update(elapsed);
-
+		var r = super.update();
 		if (nameTag != null)
 		{
-			nameTag.setPosition(x + (width / 2) - (nameTag.width / 2), y - 20);
+			nameTag.x = x + (width / 2) - (nameTag.width * nameTag.scale.x / 2);
+			nameTag.y = y - 14;
 		}
+		return r;
 	}
 }
 
@@ -62,320 +46,229 @@ class PlayState extends GameState
 {
 	public var player:Player;
 	public var partner:Player;
-	public var variables:Map<String, Dynamic> = new Map<String, Dynamic>();
 	public static var curStage:String = 'ATown';
 	public static var saveSlot:Int = 0;
 	public static var noSave:Bool = true;
+	public static var instance:PlayState;
+
+	public var camera:CitroCamera;
+	private var backgroundLayers:Array<BGSprite> = [];
+	private var groundSegments:CitroGroup;
+	private var flashGroup:CitroGroup;
+	private var flashValues:Map<CitroSprite, Int> = new Map();
+	private var levelData:LevelBin;
 
 	private var elapsedTime:Float = 0;
-	private var rpcTimer:Float = 0;
-	private var netUpdateTimer:Float = 0;
-
-	private static inline var NET_UPDATE_INTERVAL:Float = 0.05;
-	private static inline var CHAT_LOG_MAX:Int = 6;
-	private static inline var CHAT_LOG_DURATION:Float = 6;
-
-	public static var isOnlineMode:Bool = false;
-	private var remoteGhosts:Map<String, RemotePlayerGhost> = new Map();
-	private var ghostGroup:FlxTypedGroup<RemotePlayerGhost>;
-	private var nameTagGroup:FlxTypedGroup<FlxText>;
-	private var chatOverlay:FlxText;
-	private var chatLog:Array<String> = [];
-	private var chatInputActive:Bool =false;
-	private var chatBuffer:String = "";
-
-	private var paused:Bool = false;
-	private var testGround:FlxSprite;
-	private var groundSegments:FlxTypedGroup<FlxSprite>;
-	private var grassTop:FlxSprite;
-	private var backgroundLayers:FlxTypedGroup<FlxSprite>;
-	private var flashGroup:FlxTypedGroup<FlxSprite>;
-	private var levelData:LevelBin;
+	private var worldWidth:Float = 1920;
 	private var flashCount:Int = 0;
 	private var scoreValue:Int = 0;
 	public var lives:Int = 3;
-	private var livesHud:FlxText;
+	private var paused:Bool = false;
 	private var stageCompletionStarted:Bool = false;
-	private var worldWidth:Float = 1920;
 
-	public var timer:FlxText;
-	public var score:FlxText;
-	public var flash:FlxText;
-	private var boostBarBack:FlxSprite;
-	private var boostBarFill:FlxSprite;
-	private var boostLabel:FlxText;
+	public var timer:CitroText;
+	public var score:CitroText;
+	public var flash:CitroText;
+	public var livesHud:CitroText;
+	private var boostBarBack:CitroSprite;
+	private var boostBarFill:CitroSprite;
+	private var boostLabel:CitroText;
 
-	#if mobile
-	public var manager:MobileInputManager;
-	#end
+	var controls(get, never):Controls;
+	inline function get_controls() return Controls.instance;
 
-	#if ELLAWY_ALLOWED
-	public var ellawyScripts:Array<GameEllawyScript> = [];
-	#end
+	public function new() { super(); instance = this; }
 
-	public var debugGroup:FlxTypedGroup<FlxText>;
-	public static var instance:PlayState;
-
-	public function new():Void
-	{
-		super();
-		instance = this;
-
-		#if mobile
-		manager = new MobileInputManager();
-		#end
-	}
-
-	override public function create():Void
+	override public function create()
 	{
 		super.create();
 
-		debugGroup = new FlxTypedGroup<FlxText>();
-		add(debugGroup);
-
-		#if ELLAWY_ALLOWED
-		for (folder in Mods.directoriesWithFile(Paths.getSharedPath(), 'scripts/'))
-        {
-            for (file in Paths.readDirectory(folder))
-            {
-                if (file.toLowerCase().endsWith('.ellawy'))
-                {
-                    initEllawyScript(folder + file);
-                }
-            }
-        }
-		#end
-
 		levelData = LevelBin.load(curStage);
-
-		// Load the selected level from .ellawy; .bin is only a legacy fallback.
-		FlxG.camera.bgColor = FlxColor.BLACK;
-		backgroundLayers = new FlxTypedGroup<FlxSprite>();
-		add(backgroundLayers);
-
-		if (levelData == null) {
-			trace("[PlayState] Missing level file: levels/" + curStage + "/" + curStage + ".ellawy (or legacy .bin). Returning to menu.");
+		if (levelData == null)
+		{
+			trace('[PlayState] Missing level: $curStage');
 			GameState.switchState(new MenuState());
 			return;
 		}
-
-		// Load external image files referenced by the selected Ellawy level.
-		var packedFloor = StageData.addLevelImages(curStage, backgroundLayers, levelData);
 		worldWidth = levelData.worldWidth > 0 ? levelData.worldWidth : 1920;
 
-		var groundY:Float = packedFloor != null ? packedFloor.y : levelData.groundY;
-		groundSegments = new FlxTypedGroup<FlxSprite>();
-		add(groundSegments);
+		// === CAMERA holds the whole world ===
+		camera = new CitroCamera(false);
+		camera.lerp = 0.05;
+		camera.zoom = levelData.cameraZoom > 0 ? levelData.cameraZoom / 1000 : 1;
+		add(camera);
 
-		if (packedFloor != null) {
-			packedFloor.immovable = true;
-			packedFloor.allowCollisions = FlxDirectionFlags.UP; 
-			
-			groundSegments.add(packedFloor);
-			testGround = packedFloor;
-			worldWidth = Math.max(worldWidth, packedFloor.width);
-		} else if (!StageData.loadedFromEllawy) {
-			// Legacy BIN levels without an explicit ground layer retain their old floor.
-			var floor = new FlxSprite(0, groundY);
-			floor.makeGraphic(Std.int(worldWidth), 24, FlxColor.TRANSPARENT);
-			floor.immovable = true;
-			floor.allowCollisions = FlxDirectionFlags.UP;
-			groundSegments.add(floor);
-			testGround = floor;
-		}
-
-		var characterName:String = CharacterState.selectedCharacter;
-		if (characterName == null || characterName.length == 0)
+		// Background layers with parallax.
+		for (bg in levelData.backgrounds)
 		{
-			characterName = Player.DEFAULT_CHARACTER;
+			var key = bg.image;
+			if (key.toLowerCase().endsWith('.png')) key = key.substr(0, key.length - 4);
+			var layer = new BGSprite(key, bg.x, bg.y, bg.scrollX / 1000, bg.scrollY / 1000);
+			layer.attachCamera(camera);
+			camera.add(layer);
+			backgroundLayers.push(layer);
 		}
 
-		var mainChar:String = characterName;
-		var partnerChar:String = "";
+		// Ground.
+		groundSegments = new CitroGroup();
+		camera.add(groundSegments);
+		var groundY:Float = levelData.groundY;
+		var floor = new CitroSprite(0, groundY);
+		floor.makeGraphic(64, 24, 0x00000000);
+		floor.scale.x = worldWidth / 64;
+		floor.bottom = false;
+		groundSegments.add(floor);
 
-		if (characterName == "Ellawy+") {
-			mainChar = "Ellawy";
-			partnerChar = "Hamedo";
-		}
+		// Characters.
+		var characterName = CharacterState.selectedCharacter != null && CharacterState.selectedCharacter.length > 0
+			? CharacterState.selectedCharacter : Player.DEFAULT_CHARACTER;
+		var mainChar = characterName == "Ellawy+" ? "Ellawy" : characterName;
+		var partnerChar = characterName == "Ellawy+" ? "Hamedo" : "";
 
-		var spawnX:Float = levelData != null ? levelData.playerX : 500;
-		var hasCustomSpawn:Bool = levelData != null && levelData.playerY >= 0;
-		var spawnY:Float = hasCustomSpawn ? levelData.playerY : groundY;
-		player = new Player(spawnX, spawnY, mainChar, false);
-		//player.updateHitbox();
-		if (!hasCustomSpawn) player.y = groundY - player.height;
-		player.velocity.set(0, 0);
-		player.grounded = !hasCustomSpawn;
-		if (!hasCustomSpawn) player.touching = FlxDirectionFlags.FLOOR;
-		add(player);
+		var spawnX:Float = levelData.playerX > 0 ? levelData.playerX : 500;
+		player = new Player(spawnX, groundY, mainChar, false);
+		player.y = groundY - player.height;
+		player.grounded = true;
+		camera.add(player);
 
-		if (partnerChar != "") {
-			partner = new Player(450, 130, partnerChar, true);
+		if (partnerChar != "")
+		{
+			partner = new Player(spawnX - 50, groundY, partnerChar, true);
 			partner.followTarget = player;
-			//partner.updateHitbox();
 			partner.y = groundY - partner.height;
-			partner.velocity.set(0, 0);
 			partner.grounded = true;
-			partner.touching = FlxDirectionFlags.FLOOR;
-			
 			partner.moveSpeed *= 0.80;
 			partner.maxMoveSpeed *= 0.80;
-			partner.maxVelocity.x = partner.maxMoveSpeed;
-			
-			add(partner);
+			camera.add(partner);
 		}
 
-		FlxG.camera.follow(player, LOCKON, 0.05);
-		FlxG.camera.setScrollBounds(0, worldWidth, 0, FlxG.height);
-		FlxG.camera.zoom = levelData.cameraZoom / 1000;
+		camera.follow(player, true);
 
-		var deadzoneWidth = levelData.cameraDeadzoneWidth > 0 ? levelData.cameraDeadzoneWidth : 200;
-		var deadzoneHeight = levelData.cameraDeadzoneHeight > 0 ? levelData.cameraDeadzoneHeight : 200;
-		FlxG.camera.deadzone = new flixel.math.FlxRect(
-			(FlxG.width / 2) - (deadzoneWidth / 2),
-			(FlxG.height / 2) - (deadzoneHeight / 2),
-			deadzoneWidth,
-			deadzoneHeight
-		);
-
-		var hudX:Float = 16;
-		var hudY:Float = 12;
-		var hudLineHeight:Float = 19;
-
-		score = new FlxText(hudX, hudY, 150, "SCORE:  0", 16);
-		score.setFormat(null, 16, FlxColor.WHITE, LEFT, OUTLINE, FlxColor.BLACK);
-		score.scrollFactor.set(0, 0);
-		score.cameras = [FlxG.camera];
-		debugGroup.add(score);
-
-		timer = new FlxText(hudX, hudY + hudLineHeight, 150, "TIME:  0'00''00", 16);
-		timer.setFormat(null, 16, FlxColor.WHITE, LEFT, OUTLINE, FlxColor.BLACK);
-		timer.scrollFactor.set(0, 0);
-		timer.cameras = [FlxG.camera];
-		debugGroup.add(timer);
-
-		flash = new FlxText(hudX, hudY + hudLineHeight * 2, 150, "FLASH:  0", 16);
-		flash.setFormat(null, 16, FlxColor.WHITE, LEFT, OUTLINE, FlxColor.BLACK);
-		flash.scrollFactor.set(0, 0);
-		flash.cameras = [FlxG.camera];
-		debugGroup.add(flash);
-
-		livesHud = new FlxText(16, FlxG.height - 28, 150, "LIVES  x 3", 14);
-		livesHud.setFormat(null, 14, FlxColor.WHITE, LEFT, OUTLINE, FlxColor.BLACK);
-		livesHud.scrollFactor.set(0, 0);
-		livesHud.cameras = [FlxG.camera];
-		debugGroup.add(livesHud);
-
-		var boostX:Float = FlxG.width - 154;
-		boostBarBack = new FlxSprite(boostX, 25);
-		boostBarBack.makeGraphic(138, 14, 0xFF101820);
-		boostBarBack.scrollFactor.set(0, 0);
-		boostBarBack.cameras = [FlxG.camera];
-		add(boostBarBack);
-
-		boostBarFill = new FlxSprite(boostX + 2, 27);
-		boostBarFill.makeGraphic(134, 10, 0xFFFFD52A);
-		boostBarFill.scrollFactor.set(0, 0);
-		boostBarFill.cameras = [FlxG.camera];
-		add(boostBarFill);
-
-		boostLabel = new FlxText(boostX, 5, 138, "BOOST", 12);
-		boostLabel.setFormat(null, 12, FlxColor.WHITE, CENTER, OUTLINE, FlxColor.BLACK);
-		boostLabel.scrollFactor.set(0, 0);
-		boostLabel.cameras = [FlxG.camera];
-		debugGroup.add(boostLabel);
-		updateBoostHud();
-
-		flashGroup = new FlxTypedGroup<FlxSprite>();
-		add(flashGroup);
-		if (levelData != null) levelData.addFlashes(flashGroup);
-		flashCount = 0;
-		updateFlashHud();
-
-		if (levelData != null && levelData.music != null && levelData.music.length > 0)
-			FlxG.sound.playMusic(Paths.music(levelData.music), 1, true);
-		else
-			FlxG.sound.music.resume();
-
-		#if mobile
-		addCustomDPad('EXITE', 'PLAY');
-		addCustomDPadCam();
-		#end
-
-		#if DISCORD_ALLOWED
-		DiscordClient.changePresence('Play - Ali Alafandy Game', null);
-		#end
-
-		isOnlineMode = (MultiPlayer.instance != null && MultiPlayer.instance.isConnected());
-		if (isOnlineMode) setupOnlineMode();
-
-		#if ELLAWY_ALLOWED
-		trace('Current mod directory: ${Mods.currentModDirectory}');
-		trace('Global mods: ${Mods.getGlobalMods()}');
-		trace('All mod directories: ${Mods.getModDirectories()}');
-
-		for (script in ellawyScripts) {
-			if (script != null) script.set("isPartner", false);
-		}
-
-		var scriptResult:Dynamic = callOnEllawyScripts('onLoadGame', []);
-		if (scriptResult == null)
-			scriptResult = callOnEllawyScripts('onCreate', []);
-
-		if (scriptResult != null && Reflect.hasField(scriptResult, "charLoad"))
+		// Rings / flashes.
+		flashGroup = new CitroGroup();
+		camera.add(flashGroup);
+		for (data in levelData.flashes)
 		{
-			var charPath:String = Std.string(Reflect.field(scriptResult, "charLoad"));
-			var charName:String = charPath.split("/").pop();
-			if (charName != null && charName.length > 0)
-			{
-				remove(player, true);
-				player.destroy();
-				player = new Player(500, 130, charName, false);
-				player.updateHitbox();
-				player.y = groundY - player.height;
-				player.velocity.set(0, 0);
-				player.grounded = true;
-				player.touching = FlxDirectionFlags.FLOOR;
-				add(player);
-				FlxG.camera.follow(player, LOCKON, 0.05);
-				addTextToDebug("Ellawy selected character: " + charName, FlxColor.GREEN);
-			}
+			var ring = new CitroSprite(data.x, data.y);
+			ring.makeGraphic(12, 12, 0xFFFFD700);
+			ring.bottom = false;
+			flashValues.set(ring, data.value > 0 ? data.value : 1);
+			flashGroup.add(ring);
 		}
 
-		if (partner != null) {
-			for (script in ellawyScripts) {
-				if (script != null) script.set("isPartner", true);
-			}
+		score = new CitroText(16, 12, "SCORE  0");
+		score.scale.set(0.5, 0.5); score.bottom = false; add(score);
 
-			var partnerResult:Dynamic = callOnEllawyScripts('onLoadGame', []);
-			if (partnerResult != null && Reflect.hasField(partnerResult, "partnerLoad"))
+		timer = new CitroText(16, 28, "TIME  0'00\"00");
+		timer.scale.set(0.5, 0.5); timer.bottom = false; add(timer);
+
+		flash = new CitroText(16, 44, "RINGS  0");
+		flash.scale.set(0.5, 0.5); flash.bottom = false; add(flash);
+
+		livesHud = new CitroText(16, CitroG.HEIGHT - 22, "LIVES  x " + lives);
+		livesHud.scale.set(0.45, 0.45); livesHud.bottom = false; add(livesHud);
+
+		var boostX:Float = CitroG.WIDTH - 154;
+		boostBarBack = new CitroSprite(boostX, 25);
+		boostBarBack.makeGraphic(138, 14, 0xFF101820);
+		boostBarBack.bottom = false; add(boostBarBack);
+
+		boostBarFill = new CitroSprite(boostX + 2, 27);
+		boostBarFill.makeGraphic(134, 10, 0xFFFFD52A);
+		boostBarFill.bottom = false; add(boostBarFill);
+
+		boostLabel = new CitroText(boostX + 44, 6, "BOOST");
+		boostLabel.scale.set(0.4, 0.4); boostLabel.bottom = false; add(boostLabel);
+
+		if (levelData.music != null && levelData.music.length > 0)
+			CitroG.sound.playMusic(Paths.music(levelData.music), 1.0, true);
+
+		updateBoostHud();
+	}
+
+	override public function update(delta:Int)
+	{
+		super.update(delta);
+
+		// Resume from pause substate.
+		if (paused && CitroG.substate == null)
+		{
+			paused = false;
+			if (CitroG.sound.currentMusic != null) CitroG.sound.currentMusic.resume();
+		}
+
+		if (player == null) return;
+
+		if (!paused)
+		{
+			elapsedTime += delta / 1000.0;
+			updateTimeHud();
+			clampPlayerToWorld();
+			handleInput(delta);
+
+			// Floor collision (world objects integrate inside camera render).
+			for (floor in groundSegments.members)
 			{
-				var partnerPath:String = Std.string(Reflect.field(partnerResult, "partnerLoad"));
-				var partnerName:String = partnerPath.split("/").pop();
-				if (partnerName != null && partnerName.length > 0)
+				if (floor == null || !floor.exists) continue;
+				var f:CitroSprite = cast floor;
+				player.snapToFloorTop(f);
+				if (partner != null) partner.snapToFloorTop(f);
+			}
+			player.updateGroundState();
+			if (partner != null) partner.updateGroundState();
+
+			// Collect rings.
+			for (item in flashGroup.members)
+			{
+				if (item == null || !item.exists) continue;
+				var ring:CitroSprite = cast item;
+				if (CitroG.overlaps(player, ring))
 				{
-					remove(partner, true);
-					partner.destroy();
-					partner = new Player(450, 130, partnerName, true);
-					partner.followTarget = player;
-					//partner.updateHitbox();
-					partner.y = groundY - partner.height;
-					partner.velocity.set(0, 0);
-					partner.grounded = true;
-					partner.touching = FlxDirectionFlags.FLOOR;
-					partner.moveSpeed *= 0.80;
-					partner.maxMoveSpeed *= 0.80;
-					partner.maxVelocity.x = partner.maxMoveSpeed;
-					add(partner);
-					addTextToDebug("Ellawy selected partner: " + partnerName, FlxColor.GREEN);
+					var value:Int = flashValues.exists(ring) ? flashValues.get(ring) : 1;
+					flashCount += value;
+					scoreValue += value * 100;
+					ring.exists = false;
+					ring.visible = false;
+					updateFlashHud();
+					updateScoreHud();
 				}
 			}
+
+			if (!stageCompletionStarted && player.x >= worldWidth - player.width - 8)
+				completeCurrentAct();
 		}
 
-		for (script in ellawyScripts) {
-			if (script != null) script.set("isPartner", false);
+		updateBoostHud();
+
+		if (!paused && controls.PAUSE)
+		{
+			CitroG.sound.play(Paths.sound('cancel_sound'));
+			openPauseMenu();
 		}
-		#end
+	}
+
+	private function handleInput(delta:Int)
+	{
+		var left = controls.GAME_LEFT;
+		var right = controls.GAME_RIGHT;
+		var jump = controls.justPressed('jump');
+		var power = controls.pressed('power');
+		var up = controls.GAME_UP;
+		var down = controls.GAME_DOWN;
+
+		var direction:Float = 0;
+		if (left) direction -= 1;
+		if (right) direction += 1;
+
+		player.moveCharacter(direction, jump, up, down, power);
+		if (partner != null) partner.updatePartnerAI(delta / 1000.0);
+	}
+
+	private function clampPlayerToWorld():Void
+	{
+		var rightLimit:Float = Math.max(0, worldWidth - player.width);
+		if (player.x < 0) { player.x = 0; if (player.velocity.x < 0) player.velocity.x = 0; }
+		else if (player.x > rightLimit) { player.x = rightLimit; if (player.velocity.x > 0) player.velocity.x = 0; }
 	}
 
 	private function completeCurrentAct():Void
@@ -383,608 +276,61 @@ class PlayState extends GameState
 		stageCompletionStarted = true;
 		if (StageData.currentAct == 1)
 		{
-			// Act 2 is the second half of the same level. If Act2.bin exists,
-			// StageData loads its directory metadata; otherwise the main level
-			// BIN remains the shared visual layout.
 			StageData.currentAct = 2;
 			StageData.loadDirectory(curStage, 2);
-			FlxG.switchState(new PlayState());
+			GameState.switchState(new PlayState());
 			return;
 		}
-		var nextName = levelData != null ? levelData.nextStage : "";
-		if (nextName == null || nextName.length == 0) nextName = StageData.getNextStageName(curStage);
-		if (nextName != null && nextName.length > 0)
+		var nextName = levelData.nextStage != null ? levelData.nextStage : "";
+		if (nextName.length == 0) nextName = StageData.getNextStageName(curStage);
+		if (nextName.length > 0)
 		{
 			curStage = nextName;
 			StageData.currentAct = 1;
 			StageData.loadDirectory(curStage, 1);
-			FlxG.switchState(new PlayState());
+			GameState.switchState(new PlayState());
 		}
 	}
 
-	private function snapToGround(char:Player):Void
-	{
-		if (char == null || groundSegments == null) return;
-		for (floor in groundSegments.members)
-		{
-			if (floor != null && floor.exists) char.snapToFloorTop(floor);
-		}
-	}
+	private function updateFlashHud() { if (flash != null) flash.text = 'RINGS  $flashCount'; }
+	private function updateScoreHud() { if (score != null) score.text = 'SCORE  $scoreValue'; }
 
-	private function collectFlash(playerSprite:FlxObject, flashSprite:FlxObject):Void
-	{
-		var item:FlxSprite = cast flashSprite;
-		if (item == null || !item.exists) return;
-		var collected:Int = item.ID > 0 ? item.ID : 1;
-		flashCount += collected;
-		scoreValue += collected * 100;
-		item.kill();
-		updateFlashHud();
-		updateScoreHud();
-	}
-
-	private function updateFlashHud():Void
-	{
-		if (flash != null) flash.text = 'RINGS  $flashCount';
-	}
-
-	private function updateScoreHud():Void
-	{
-		if (score != null) score.text = 'SCORE  $scoreValue';
-	}
-
-	private function updateTimeHud():Void
+	private function updateTimeHud()
 	{
 		if (timer == null) return;
-		var totalCentiseconds:Int = Std.int(elapsedTime * 100);
-		var minutes:Int = Std.int(totalCentiseconds / 6000);
-		var seconds:Int = Std.int((totalCentiseconds % 6000) / 100);
-		var centiseconds:Int = totalCentiseconds % 100;
-		var secText:String = seconds < 10 ? '0$seconds' : Std.string(seconds);
-		var centiText:String = centiseconds < 10 ? '0$centiseconds' : Std.string(centiseconds);
+		var total:Int = Std.int(elapsedTime * 100);
+		var minutes:Int = Std.int(total / 6000);
+		var seconds:Int = Std.int((total % 6000) / 100);
+		var centi:Int = total % 100;
+		var secText = seconds < 10 ? '0$seconds' : Std.string(seconds);
+		var centiText = centi < 10 ? '0$centi' : Std.string(centi);
 		timer.text = 'TIME  $minutes\'$secText"$centiText';
 	}
 
-	private function updateLivesHud():Void
-	{
-		if (livesHud != null) livesHud.text = 'LIVES  x $lives';
-	}
-
-	private function updateBoostHud():Void
+	private function updateBoostHud()
 	{
 		if (player == null || boostBarFill == null) return;
 		var amount:Float = Math.max(0, Math.min(1, player.boostEnergy / player.maxBoostEnergy));
 		boostBarFill.scale.x = amount;
-		boostBarFill.alpha = amount > 0.25 ? 1 : 0.65;
-		if (boostLabel != null)
-			boostLabel.text = player.isBoosting ? "BOOST!" : "BOOST";
+		boostBarFill.alpha = amount > 0.25 ? 1.0 : 0.65;
+		if (boostLabel != null) boostLabel.text = player.isBoosting ? "BOOST!" : "BOOST";
 	}
-	private function setupOnlineMode():Void
-	{
-		ghostGroup = new FlxTypedGroup<RemotePlayerGhost>();
-		nameTagGroup = new FlxTypedGroup<FlxText>();
-
-		add(ghostGroup);
-		add(nameTagGroup);
-
-		chatOverlay = new FlxText(10, 70, FlxG.width - 20, "", 14);
-		chatOverlay.setFormat(null, 14, FlxColor.WHITE, LEFT, OUTLINE, FlxColor.BLACK);
-		chatOverlay.scrollFactor.set(0, 0);
-		add(chatOverlay);
-
-		for (remote in MultiPlayer.instance.getPlayers())
-		{
-			spawnGhost(remote);
-		}
-
-		MultiPlayer.instance.on("player_joined", onRemotePlayerJoined);
-		MultiPlayer.instance.on("player_left", onRemotePlayerLeft);
-		MultiPlayer.instance.on("chat", onRemoteChat);
-		MultiPlayer.instance.on("connection_lost", onConnectionLost);
-
-		#if (js || sys)
-		openfl.Lib.current.stage.addEventListener(openfl.events.TextEvent.TEXT_INPUT, onChatTextInput);
-		#end
-	}
-
-	private function spawnGhost(remote:RemotePlayer):Void
-	{
-		if (remoteGhosts.exists(remote.id))
-		{
-			return;
-		}
-
-		var ghost = new RemotePlayerGhost(remote.id, remote.name);
-		ghost.x = remote.x;
-		ghost.y = remote.y;
-		remoteGhosts.set(remote.id, ghost);
-		ghostGroup.add(ghost);
-		nameTagGroup.add(ghost.nameTag);
-	}
-
-	private function removeGhost(netId:String):Void
-	{
-		if (!remoteGhosts.exists(netId))
-		{
-			return;
-		}
-
-		var ghost = remoteGhosts.get(netId);
-		ghostGroup.remove(ghost, true);
-		nameTagGroup.remove(ghost.nameTag, true);
-		remoteGhosts.remove(netId);
-		ghost.destroy();
-	}
-
-	private function onRemotePlayerJoined(remote:RemotePlayer):Void
-	{
-		spawnGhost(remote);
-		pushChatLog('* ${remote.name} joined');
-	}
-
-	private function onRemotePlayerLeft(remote:RemotePlayer):Void
-	{
-		removeGhost(remote.id);
-		pushChatLog('* ${remote.name} left');
-	}
-
-	private function onRemoteChat(data:Dynamic):Void
-	{
-		pushChatLog('${data.name}: ${data.message}');
-	}
-
-	private function onConnectionLost(_:Dynamic):Void
-	{
-		pushChatLog('* Connection lost, reconnecting...');
-	}
-
-	private function pushChatLog(line:String):Void
-	{
-		chatLog.push(line);
-
-		if (chatLog.length > CHAT_LOG_MAX)
-		{
-			chatLog.shift();
-		}
-
-		if (chatOverlay != null)
-		{
-			chatOverlay.text = chatLog.join("\n");
-		}
-	}
-
-	override public function update(elapsed:Float):Void
-	{
-		// create() can redirect to the menu when a level is missing or invalid.
-		// Do not run gameplay update on a partially initialized state.
-		if (player == null) return;
-
-		if (!paused) elapsedTime += elapsed;
-		rpcTimer += elapsed;
-		updateTimeHud();
-		updateScoreHud();
-		updateLivesHud();
-
-		// Clamp before input/physics so the player cannot gain momentum outside the level.
-		clampPlayerToWorld();
-
-		if (!paused && player != null)
-		{
-			handleInput();
-			if (partner != null) partner.updatePartnerAI(elapsed);
-		}
-
-		super.update(elapsed);
-
-		// Clamp again after physics to prevent tunnelling through the level edges.
-		clampPlayerToWorld();
-		updateBoostHud();
-
-		if (!paused && player != null && groundSegments != null)
-		{
-			FlxG.collide(player, groundSegments);
-			snapToGround(player);
-			player.updateGroundState();
-
-			if (partner != null)
-			{
-				FlxG.collide(partner, groundSegments);
-				snapToGround(partner);
-				partner.updateGroundState();
-			}
-		}
-
-		if (!paused && player != null && flashGroup != null)
-			FlxG.overlap(player, flashGroup, collectFlash);
-
-		if (!paused && player != null && !stageCompletionStarted && player.x >= (worldWidth - player.width - 8))
-			completeCurrentAct();
-
-		#if DISCORD_ALLOWED
-		if (rpcTimer >= 1)
-		{
-			rpcTimer = 0;
-			DiscordClient.changePresence('Playing Ali-A Game\n' + 'Play - ' + 'Time: ' + Std.int(elapsedTime), null);
-		}
-		#end
-
-		if (isOnlineMode)
-		{
-			updateOnlineMode(elapsed);
-		}
-
-		#if ELLAWY_ALLOWED
-		callOnEllawyScripts('onUpdate', [elapsed]);
-		#end
-
-		if (!paused && (FlxG.keys.justPressed.ESCAPE || FlxG.keys.justPressed.ENTER || FlxG.keys.justPressed.P
-				#if mobile
-				#if android || FlxG.android.justReleased.BACK || customDPad.pauseButton.justPressed
-				#else || customDPad.pauseButton.justPressed #end
-				#end
-			))
-		{
-			FlxG.sound.play(Paths.sound('cancel_sound'));
-			openPauseMenu();
-			return;
-		}
-
-		/*
-		if (FlxG.keys.justPressed.E #if mobile || customDPad.powerButton.justPressed #end)
-		{
-				GameState.switchState(new TestState());
-		}
-		*/
-	}
-
-	private function clampPlayerToWorld():Void
-	{
-		if (player == null) return;
-		var rightLimit:Float = Math.max(0, worldWidth - player.width);
-		if (player.x < 0)
-		{
-			player.x = 0;
-			if (player.velocity.x < 0) player.velocity.x = 0;
-		}
-		else if (player.x > rightLimit)
-		{
-			player.x = rightLimit;
-			if (player.velocity.x > 0) player.velocity.x = 0;
-		}
-	}
-
-	private function handleInput():Void
-	{
-		if (chatInputActive || paused || player == null)
-		{
-			return;
-		}
-
-		var leftPressed:Bool = FlxG.keys.pressed.LEFT || FlxG.keys.pressed.A;
-		var rightPressed:Bool = FlxG.keys.pressed.RIGHT || FlxG.keys.pressed.D;
-		
-		var jumpPressed:Bool = FlxG.keys.justPressed.SPACE || FlxG.keys.justPressed.Z;
-		var powerPressed:Bool = FlxG.keys.pressed.X || FlxG.keys.pressed.SHIFT;
-		
-		var upPressed:Bool = FlxG.keys.pressed.UP || FlxG.keys.pressed.W;
-		var downPressed:Bool = FlxG.keys.pressed.DOWN || FlxG.keys.pressed.S;
-
-		#if mobile
-		if (customDPad != null)
-		{
-			leftPressed = leftPressed || customDPad.buttonLeft.justPressed || customDPad.buttonLeft.pressed;
-			rightPressed = rightPressed || customDPad.buttonRight.justPressed || customDPad.buttonRight.pressed;
-			upPressed = upPressed || customDPad.buttonUp.justPressed || customDPad.buttonUp.pressed;
-			downPressed = downPressed || customDPad.buttonDown.justPressed || customDPad.buttonDown.pressed;
-			jumpPressed = jumpPressed || customDPad.jumpButton.justPressed || customDPad.jumpButton.pressed;
-			powerPressed = powerPressed || customDPad.powerButton.justPressed || customDPad.powerButton.pressed;
-		}
-		#end
-
-		var direction:Float = 0;
-
-		if (leftPressed)
-		{
-			direction -= 1;
-		}
-
-		if (rightPressed)
-		{
-			direction += 1;
-		}
-
-		if (upPressed && Math.abs(player.velocity.x) <= 10 && (player.grounded || player.isTouching(FlxDirectionFlags.FLOOR) || player.velocity.y == 0))
-		{
-			FlxG.camera.followLerp = 0.05;
-			FlxG.camera.focusOn(new flixel.math.FlxPoint(player.getMidpoint().x, player.getMidpoint().y - 80));
-		}
-		else if (downPressed && Math.abs(player.velocity.x) <= 10 && (player.grounded || player.isTouching(FlxDirectionFlags.FLOOR) || player.velocity.y == 0))
-		{
-			FlxG.camera.followLerp = 0.05;
-			FlxG.camera.focusOn(new flixel.math.FlxPoint(player.getMidpoint().x, player.getMidpoint().y + 80));
-		}
-		else
-		{
-			FlxG.camera.follow(player, LOCKON, 0.05);
-		}
-
-		player.moveCharacter(direction, jumpPressed, upPressed, downPressed, powerPressed);
-	}
-
-	private function updateOnlineMode(elapsed:Float):Void
-	{
-		if (MultiPlayer.instance == null)
-		{
-			return;
-		}
-
-		MultiPlayer.instance.update(elapsed);
-		netUpdateTimer += elapsed;
-
-		if (netUpdateTimer >= NET_UPDATE_INTERVAL)
-		{
-			netUpdateTimer = 0;
-			var animName:String = 'idle';
-
-			if (player != null && player.animation.curAnim != null)
-			{
-				animName = player.animation.curAnim.name;
-			}
-
-			if (player != null)
-			{
-				MultiPlayer.instance.sendPlayerUpdate(player.x, player.y, animName);
-			}
-		}
-
-		for (remote in MultiPlayer.instance.getPlayers())
-		{
-			var ghost = remoteGhosts.get(remote.id);
-			if (ghost == null)
-				continue;
-
-			ghost.x = remote.x;
-			ghost.y = remote.y;
-
-			if (ghost.animation.curAnim == null || ghost.animation.curAnim.name != remote.animation)
-			{
-				if (ghost.animation.exists(remote.animation))
-				{
-					ghost.animation.play(remote.animation);
-				}
-			}
-		}
-
-		if (chatInputActive)
-		{
-			handleChatControlKeys();
-		} else if (FlxG.keys.justPressed.T) {
-			toggleChatInput(true);
-		}
-	}
-
-	private function toggleChatInput(active:Bool):Void
-	{
-		chatInputActive = active;
-		chatBuffer = "";
-	}
-
-	private function handleChatControlKeys():Void
-	{
-		if (FlxG.keys.justPressed.ENTER)
-		{
-			if (chatBuffer.length > 0)
-			{
-				MultiPlayer.instance.sendChat(chatBuffer);
-				pushChatLog('${MultiPlayer.instance.localPlayerName}: $chatBuffer');
-			}
-			toggleChatInput(false);
-		} else if (FlxG.keys.justPressed.ESCAPE) {
-			toggleChatInput(false);
-		} else if (FlxG.keys.justPressed.BACKSPACE && chatBuffer.length > 0) {
-			chatBuffer = chatBuffer.substr(0, chatBuffer.length - 1);
-		}
-	}
-
-	#if (js || sys)
-	private function onChatTextInput(event:openfl.events.TextEvent):Void
-	{
-		if (!chatInputActive)
-			return;
-
-		if (event.text.charCodeAt(0) >= 32 && chatBuffer.length < 96)
-		{
-			chatBuffer += event.text;
-		}
-	}
-	#end
-
-	private function leaveOnlineMode():Void
-	{
-		if (!isOnlineMode)
-			return;
-
-		if (MultiPlayer.instance == null)
-		{
-			return;
-		}
-
-		MultiPlayer.instance.off("player_joined", onRemotePlayerJoined);
-		MultiPlayer.instance.off("player_left", onRemotePlayerLeft);
-		MultiPlayer.instance.off("chat", onRemoteChat);
-		MultiPlayer.instance.off("connection_lost", onConnectionLost);
-
-		#if (js || sys)
-		openfl.Lib.current.stage.removeEventListener(openfl.events.TextEvent.TEXT_INPUT, onChatTextInput);
-		#end
-	}
-
-	#if ELLAWY_ALLOWED
-	public function initEllawyScript(file:String):Void
-    {
-        try
-        {
-            var sourceCode:String = null;
-            
-            #if sys
-            if (sys.FileSystem.exists(file)) {
-                sourceCode = sys.io.File.getContent(file);
-            } else {
-                sourceCode = Paths.getTextFromFile(file);
-            }
-            #else
-            sourceCode = Paths.getTextFromFile(file);
-            #end
-            
-            if (sourceCode == null) {
-                addTextToDebug('ERROR: Could not read file ($file)', FlxColor.RED);
-                return;
-            }
-
-            var script = new data.scripts.GameEllawyScript(file, sourceCode);
-			
-            script.set("PlayState", PlayState);
-            script.set("FlxG", flixel.FlxG);
-            script.set("Paths", Paths);
-			script.set("Mods", Mods);
-            
-            script.set("print", Reflect.makeVarArgs(function(args:Array<Dynamic>) {
-                addTextToDebug("[PRINT] " + args.map(Std.string).join(" "), FlxColor.GREEN);
-            }));
-            
-            script.set("trace", Reflect.makeVarArgs(function(args:Array<Dynamic>) {
-                addTextToDebug("[TRACE] " + args.map(Std.string).join(" "), FlxColor.GREEN);
-            }));
-            
-            script.set("warn", Reflect.makeVarArgs(function(args:Array<Dynamic>) {
-                addTextToDebug("[WARN] " + args.map(Std.string).join(" "), FlxColor.YELLOW);
-            }));
-            
-            script.set("error", Reflect.makeVarArgs(function(args:Array<Dynamic>) {
-                addTextToDebug("[ERROR] " + args.map(Std.string).join(" "), FlxColor.RED);
-            }));
-            
-            ellawyScripts.push(script);
-            script.call("onGame", []);
-			script.call("onTest", []);
-        }
-        catch (e:Dynamic)
-        {
-            addTextToDebug('ERROR ON LOADING ($file): ${e}', FlxColor.RED);
-        }
-    }
-
-	public function callOnEllawyScripts(funcToCall:String, args:Array<Dynamic> = null):Dynamic
-	{
-		var returnVal:Dynamic = null;
-		if (args == null) args = [];
-
-		for (script in ellawyScripts)
-		{
-			if (script != null)
-			{
-				var result = script.call(funcToCall, args);
-				if (result != null) returnVal = result;
-			}
-		}
-		return returnVal;
-	}
-	
-	public function addTextToDebug(text:String, color:FlxColor):Void
-	{
-		if (debugGroup == null) return;
-
-		var newText:flixel.text.FlxText = debugGroup.recycle(flixel.text.FlxText, function()
-		{
-			var txt = new flixel.text.FlxText(10, 0, 0, "", 12);
-			txt.setFormat(null, 12, FlxColor.WHITE, LEFT, OUTLINE, FlxColor.BLACK);
-			txt.scrollFactor.set(0, 0);
-			return txt;
-		});
-
-		newText.text = text;
-		newText.color = color;
-		newText.alpha = 1;
-		newText.setPosition(10, 8);
-
-		debugGroup.add(newText);
-
-		debugGroup.forEachAlive(function(spr:flixel.text.FlxText)
-		{
-			if (spr != newText)
-				spr.y += newText.height + 2;
-		});
-
-		flixel.util.FlxTimer.wait(6, function()
-		{
-			if (newText != null && newText.alive)
-				newText.kill();
-		});
-	}
-	#end
 
 	public function openPauseMenu():Void
 	{
-		if (paused)
-			return;
-
+		if (paused) return;
 		paused = true;
-		FlxG.sound.music.pause();
-		openSubState(new PauseSubState());
-
-		#if mobile
-		removeCustomDPad();
-		#end
+		if (CitroG.sound.currentMusic != null) CitroG.sound.currentMusic.pause();
+		CitroG.substate = new PauseSubState();
+		CitroG.substate.create();
 	}
 
-	override public function closeSubState():Void
+	override public function destroy()
 	{
-		paused = false;
-		FlxG.sound.music.resume();
-		super.closeSubState();
-
-		#if mobile
-		addCustomDPad('EXITE', 'PLAY');
-		addCustomDPadCam();
-		#end
-	}
-
-	override public function destroy():Void
-	{
-		leaveOnlineMode();
-
-		if (remoteGhosts != null)
-		{
-			for (id in remoteGhosts.keys())
-			{
-				removeGhost(id);
-			}
-		}
-
-		if (testGround != null)
-		{
-			testGround.kill();
-			testGround.destroy();
-			testGround = null;
-		}
-
-		#if ELLAWY_ALLOWED
-		for (script in ellawyScripts) {
-			if (script != null) {
-				script.call("onDestroy", []);
-			}
-		}
-		ellawyScripts = [];
-		#end
-
+		backgroundLayers = [];
+		flashValues.clear();
 		player = null;
-
-		if (partner != null)
-		{
-			partner.destroy();
-			partner = null;
-		}
-
+		partner = null;
 		super.destroy();
 	}
 }

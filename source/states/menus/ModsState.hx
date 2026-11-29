@@ -1,221 +1,274 @@
 package states.menus;
 
-import flixel.FlxG;
-import flixel.FlxSprite;
-import flixel.FlxState;
-import flixel.group.FlxSpriteGroup;
 import haxe.Json;
-import StringTools;
-import flixel.text.FlxText;
-import flixel.ui.FlxButton;
-import flixel.util.FlxAxes;
-import flixel.util.FlxColor;
-#if sys
 import sys.FileSystem;
 import sys.io.File;
-#end
-import lime.ui.FileDialog;
-import lime.ui.FileDialogType;
 
+import citro.CitroG;
+import citro.object.CitroGroup;
+import citro.object.CitroSprite;
+import citro.object.CitroText;
+import citro.object.Align;
+import haxe3ds.services.HID;
+import haxe3ds.services.HID.HIDKey;
+
+import data.backend.GameState;
+import data.controls.Controls;
 import states.MenuState;
 import states.online.mods.ModLoader;
 import states.online.mods.ModInstaller;
 
-class ModsState extends GameState
-{
-    #if mobile
-    public var manager:MobileInputManager;
-    #end
+using StringTools;
 
-    public function new():Void
-    {
-        super();
-        #if mobile
-        manager = new MobileInputManager();
-        #end
-    }
-
-    override public function create() {
-        super.create();
-
-        var bg:FlxSprite = new FlxSprite(0, 0).loadGraphic(Paths.image('menus/background'));
-        add(bg);
-
-        var titleText = new FlxText(0, 20, 0, "MOD MANAGER", 24);
-        titleText.screenCenter(FlxAxes.X);
-        add(titleText);
-
-        reloadModList();
-
-		if (FlxG.sound.music == null)
-			FlxG.sound.playMusic(Paths.music('menus/menu'));
-
-        #if mobile
-        addCustomDPad('NONE', 'BACK');
-        addCustomDPadCam();
-        #end
-    }
-
-    function reloadModList():Void
-    {
-        var modsDir = #if mobile StorageUtil.getStorageDirectory() + #end "mods";
-        #if sys
-        if (!FileSystem.exists(modsDir)) FileSystem.createDirectory(modsDir);
-        #end
-
-        var cardWidth:Int = Std.int(Math.min(720, FlxG.width - 36));
-        var cardX:Float = (FlxG.width - cardWidth) * 0.5;
-        var yPos:Float = 76;
-        var foundMods:Bool = false;
-
-        #if sys
-        for (item in FileSystem.readDirectory(modsDir))
-        {
-            var fullPath = modsDir + "/" + item;
-            if (!FileSystem.isDirectory(fullPath) || StringTools.startsWith(item, ".")) continue;
-
-            var metaPath = fullPath + "/mod.json";
-            if (!FileSystem.exists(metaPath)) continue;
-
-            var rawMeta:Dynamic = null;
-            try rawMeta = tjson.TJSON.parse(File.getContent(metaPath)) catch (e:Dynamic)
-            {
-                trace('[ModsState] Invalid mod.json in ' + item + ': ' + Std.string(e));
-                continue;
-            }
-
-            var meta:Dynamic = Reflect.hasField(rawMeta, "metaData") ? Reflect.field(rawMeta, "metaData") : rawMeta;
-            if (meta == null) continue;
-
-            var modName = readString(meta, "name", item);
-            var author = readString(meta, "author", "Unknown author");
-            var description = readString(meta, "description", "");
-            var version = readString(meta, "modVersion", readString(meta, "version", "1.0.0"));
-            var website = readString(meta, "URL", readString(meta, "url", ""));
-
-            var settings:Array<Dynamic> = [];
-            var settingsPath = fullPath + "/settings.json";
-            if (FileSystem.exists(settingsPath))
-            {
-                try
-                {
-                    var settingsRoot:Dynamic = tjson.TJSON.parse(File.getContent(settingsPath));
-                    var rawSettings:Dynamic = Reflect.field(settingsRoot, "setTings");
-                    if (Std.isOfType(rawSettings, Array)) settings = cast rawSettings;
-                    else if (rawSettings != null) trace('[ModsState] setTings must be an array in ' + item + '/settings.json');
-                }
-                catch (e:Dynamic) trace('[ModsState] Invalid settings.json in ' + item + ': ' + Std.string(e));
-            }
-
-            foundMods = true;
-            var card = new FlxSprite(cardX, yPos);
-            card.makeGraphic(cardWidth, 100, 0xFF202630);
-            add(card);
-
-            var iconPath = fullPath + "/mod.png";
-            var icon = new FlxSprite(cardX + 12, yPos + 12);
-            if (FileSystem.exists(iconPath))
-            {
-                try
-                {
-                    var bitmap = openfl.display.BitmapData.fromFile(iconPath);
-                    if (bitmap != null) icon.loadGraphic(bitmap);
-                    else icon.makeGraphic(72, 72, 0xFF555555);
-                }
-                catch (e:Dynamic) icon.makeGraphic(72, 72, 0xFF555555);
-            }
-            else icon.makeGraphic(72, 72, 0xFF555555);
-            icon.setGraphicSize(72, 72);
-            icon.updateHitbox();
-            add(icon);
-
-            var textX = cardX + 98;
-            var textWidth = cardWidth - 112;
-            var title = new FlxText(textX, yPos + 10, textWidth, modName, 17);
-            title.setFormat(null, 17, FlxColor.WHITE, LEFT);
-            add(title);
-
-            var detailsText = author + "  |  v" + version;
-            if (description.length > 0) detailsText += "  |  " + description;
-            if (settings.length > 0) detailsText += "  |  " + settings.length + " settings";
-            if (website.length > 0) detailsText += "  |  " + website;
-            var details = new FlxText(textX, yPos + 36, textWidth, detailsText, 10);
-            details.setFormat(null, 10, FlxColor.GRAY, LEFT);
-            add(details);
-
-            var enabled = ModLoader.isModEnabled(item);
-            var enableBtn = new FlxButton(textX, yPos + 66, enabled ? "Disable" : "Enable", function() {
-                if (enabled) ModLoader.disable(item);
-                else ModLoader.enable(item);
-                FlxG.resetState();
-            });
-            add(enableBtn);
-            yPos += 112;
-        }
-        #end
-
-        if (!foundMods)
-        {
-            var empty = new FlxText(cardX, yPos + 24, cardWidth, "No mods found. Add a mod folder with mod.json and mod.png.", 13);
-            empty.setFormat(null, 13, FlxColor.WHITE, CENTER);
-            add(empty);
-            yPos += 70;
-        }
-
-        var installBtn = new FlxButton(0, yPos + 16, "Load ZIP Mod", function() {
-            var fileDialog = new FileDialog();
-            fileDialog.onSelect.add(function(path:String) {
-                var result = ModInstaller.install(path, true);
-                switch (result) {
-                    case Success(meta): trace("Successfully installed mod: " + meta.name);
-                    case AlreadyInstalled(meta): trace("Mod already installed: " + meta.name);
-                    case InvalidZip(reason): trace("Invalid ZIP: " + reason);
-                    case MissingMeta: trace("Missing or invalid mod.json.");
-                    case Failed(reason): trace("Installation failed: " + reason);
-                }
-                FlxG.resetState();
-            });
-            fileDialog.open("zip", null, "Select Mod ZIP");
-        });
-        installBtn.screenCenter(FlxAxes.X);
-        add(installBtn);
-
-        var reloadBtn = new FlxButton(0, yPos + 52, "Reload Mods", function() {
-            ModLoader.loadAllMods();
-            FlxG.resetState();
-        });
-        reloadBtn.screenCenter(FlxAxes.X);
-        add(reloadBtn);
-    }
-
-    static function readString(source:Dynamic, field:String, fallback:String):String
-    {
-        if (source != null && Reflect.hasField(source, field))
-        {
-            var value = Reflect.field(source, field);
-            if (value != null && Std.string(value).length > 0) return Std.string(value);
-        }
-        return fallback;
-    }
-
-    override public function update(elapsed:Float) {
-        super.update(elapsed);
-
-        if (FlxG.sound.music == null)
-			FlxG.sound.playMusic(Paths.music('menus/menu'));
-
-        if (controls.BACK) {
-            FlxG.sound.play(Paths.sound('cancel_sound'));
-            GameState.switchState(new MenuState());
-        }
-    }
+typedef ModEntry = {
+	var folder:String;
+	var isZip:Bool;
+	var name:String;
+	var author:String;
+	var version:String;
+	var description:String;
+	var settingsCount:Int;
 }
 
-class ModPack extends FlxSpriteGroup
+class ModsState extends GameState
+{
+	var controls(get, never):Controls;
+	inline function get_controls() return Controls.instance;
+
+	var entries:Array<ModEntry> = [];
+	var selected:Int = 0;
+
+	var listText:CitroText;
+	var detailText:CitroText;
+	var statusText:CitroText;
+
+	public function new() super();
+
+	override public function create()
+	{
+		super.create();
+
+		if (CitroG.sound.currentMusic == null || !CitroG.sound.currentMusic.isPlaying)
+			CitroG.sound.playMusic("romfs:/assets/music/menus/menu.cwav", 1.0, true);
+
+		var header = new CitroSprite(0, 0);
+		header.makeGraphic(CitroG.WIDTH, 26, 0xFF263449);
+		header.bottom = false;
+		add(header);
+
+		var title = new CitroText(0, 4, "MOD MANAGER");
+		title.alignment = Align.CENTER;
+		title.scale.set(0.6, 0.6);
+		title.color = 0xFFFFFFFF;
+		title.bottom = false;
+		add(title);
+
+		detailText = new CitroText(10, 36, "");
+		detailText.scale.set(0.45, 0.45);
+		detailText.color = 0xFFB7C5D8;
+		detailText.bottom = false;
+		add(detailText);
+
+		var bottomBg = new CitroSprite(0, 0);
+		bottomBg.makeGraphic(CitroG.BOTTOM_WIDTH, CitroG.HEIGHT, 0xFF101722);
+		bottomBg.bottom = true;
+		add(bottomBg);
+
+		listText = new CitroText(8, 8, "");
+		listText.scale.set(0.45, 0.45);
+		listText.color = 0xFFFFFFFF;
+		listText.bottom = true;
+		add(listText);
+
+		statusText = new CitroText(8, 210, "A Toggle/Install  Y Uninstall  X Reload  B Back");
+		statusText.scale.set(0.35, 0.35);
+		statusText.color = 0xFF9EADC2;
+		statusText.bottom = true;
+		add(statusText);
+
+		scanMods();
+		refresh();
+	}
+
+	function scanMods():Void
+	{
+		entries = [];
+		var modsDir = ModInstaller.getModsDirectory();
+		if (!FileSystem.exists(modsDir)) return;
+
+		for (item in FileSystem.readDirectory(modsDir))
+		{
+			var fullPath = modsDir + "/" + item;
+			if (item.startsWith(".")) continue;
+
+			if (!FileSystem.isDirectory(fullPath))
+			{
+				if (item.toLowerCase().endsWith(".zip"))
+					entries.push({folder: item, isZip: true, name: item, author: "", version: "", description: "ZIP archive - press A to install", settingsCount: 0});
+				continue;
+			}
+
+			var metaPath = fullPath + "/mod.json";
+			if (!FileSystem.exists(metaPath)) continue;
+
+			var rawMeta:Dynamic = null;
+			try rawMeta = Json.parse(File.getContent(metaPath))
+			catch (e:Dynamic) { trace('[ModsState] Invalid mod.json in ' + item + ': ' + Std.string(e)); continue; }
+
+			var meta:Dynamic = Reflect.hasField(rawMeta, "metaData") ? Reflect.field(rawMeta, "metaData") : rawMeta;
+			if (meta == null) continue;
+
+			var settingsCount:Int = 0;
+			var settingsPath = fullPath + "/settings.json";
+			if (FileSystem.exists(settingsPath))
+			{
+				try
+				{
+					var settingsRoot:Dynamic = Json.parse(File.getContent(settingsPath));
+					var rawSettings:Dynamic = Reflect.field(settingsRoot, "setTings");
+					if (Std.isOfType(rawSettings, Array)) settingsCount = (cast rawSettings:Array<Dynamic>).length;
+				}
+				catch (e:Dynamic) trace('[ModsState] Invalid settings.json in ' + item);
+			}
+
+			entries.push({
+				folder: item,
+				isZip: false,
+				name: readString(meta, "name", item),
+				author: readString(meta, "author", "Unknown author"),
+				version: readString(meta, "modVersion", readString(meta, "version", "1.0.0")),
+				description: readString(meta, "description", ""),
+				settingsCount: settingsCount
+			});
+		}
+		if (selected >= entries.length) selected = Std.int(Math.max(0, entries.length - 1));
+	}
+
+	function refresh():Void
+	{
+		if (entries.length == 0)
+		{
+			listText.text = "No mods found.\n\nPut mod folders or .zip files in:\n" + ModInstaller.MODS_DIR;
+			detailText.text = "";
+			return;
+		}
+
+		var lines:Array<String> = [];
+		var start:Int = Std.int(Math.max(0, Math.min(selected - 10, entries.length - 11)));
+		for (i in start...Std.int(Math.min(entries.length, start + 11)))
+		{
+			var e = entries[i];
+			var mark = i == selected ? "> " : "  ";
+			var state = e.isZip ? "[ZIP]" : (ModLoader.isModEnabled(e.folder) ? "[ON] " : "[OFF]");
+			var name = e.name.length > 24 ? e.name.substr(0, 24) : e.name;
+			lines.push(mark + state + " " + name);
+		}
+		listText.text = lines.join("\n");
+
+		var e = entries[selected];
+		var details = e.name + "\nBy: " + e.author + "  v" + e.version;
+		if (e.description.length > 0) details += "\n" + e.description;
+		if (e.settingsCount > 0) details += "\n" + e.settingsCount + " settings";
+		details += "\n\nStatus: " + (e.isZip ? "Not installed" : (ModLoader.isModEnabled(e.folder) ? "Enabled" : "Disabled"));
+		detailText.text = details;
+	}
+
+	function activateSelected():Void
+	{
+		if (entries.length == 0) return;
+		var e = entries[selected];
+		CitroG.sound.play("romfs:/assets/music/sounds/confirm_sound.cwav");
+
+		if (e.isZip)
+		{
+			var result = ModInstaller.install(ModInstaller.getModsDirectory() + "/" + e.folder, true);
+			switch (result)
+			{
+				case Success(meta): statusText.text = "Installed: " + meta.name;
+				case AlreadyInstalled(meta): statusText.text = "Already installed: " + meta.name;
+				case InvalidZip(reason): statusText.text = "Invalid ZIP: " + reason;
+				case MissingMeta: statusText.text = "Missing mod.json in ZIP.";
+				case Failed(reason): statusText.text = "Install failed: " + reason;
+			}
+			ModLoader.loadAllMods();
+			scanMods();
+		}
+		else
+		{
+			if (ModLoader.isModEnabled(e.folder)) ModLoader.disable(e.folder);
+			else ModLoader.enable(e.folder);
+			statusText.text = e.name + (ModLoader.isModEnabled(e.folder) ? " enabled" : " disabled");
+		}
+		refresh();
+	}
+
+	override public function update(delta:Int)
+	{
+		super.update(delta);
+
+		if (entries.length > 0)
+		{
+			if (controls.UI_UP_P)
+			{
+				selected--;
+				if (selected < 0) selected = entries.length - 1;
+				CitroG.sound.play("romfs:/assets/music/sounds/scroll_sound.cwav");
+				refresh();
+			}
+			if (controls.UI_DOWN_P)
+			{
+				selected++;
+				if (selected >= entries.length) selected = 0;
+				CitroG.sound.play("romfs:/assets/music/sounds/scroll_sound.cwav");
+				refresh();
+			}
+			if (controls.ACCEPT) activateSelected();
+
+			if (HID.keyPressed(HIDKey.Y) && !entries[selected].isZip)
+			{
+				var folder = entries[selected].folder;
+				if (ModInstaller.uninstall(folder))
+				{
+					statusText.text = "Uninstalled: " + folder;
+					ModLoader.loadAllMods();
+					scanMods();
+					refresh();
+				}
+			}
+		}
+
+		if (HID.keyPressed(HIDKey.X))
+		{
+			ModLoader.loadZipMods();
+			ModLoader.loadAllMods();
+			scanMods();
+			refresh();
+			statusText.text = "Mod list reloaded.";
+		}
+
+		if (controls.BACK)
+		{
+			CitroG.sound.play("romfs:/assets/music/sounds/cancel_sound.cwav");
+			GameState.switchState(new MenuState());
+		}
+	}
+
+	static function readString(source:Dynamic, field:String, fallback:String):String
+	{
+		if (source != null && Reflect.hasField(source, field))
+		{
+			var value = Reflect.field(source, field);
+			if (value != null && Std.string(value).length > 0) return Std.string(value);
+		}
+		return fallback;
+	}
+}
+
+class ModPack extends CitroGroup
 {
 	public var folder:String = 'unknownMod';
-	public var icon:FlxSprite;
-	public var text:FlxText;
+	public var icon:CitroSprite;
+	public var text:CitroText;
 	public var name:String = 'Unknown Mod';
 	public var author:String = 'Unknown User';
 	public var desc:String = 'No description provided.';
@@ -226,5 +279,6 @@ class ModPack extends FlxSpriteGroup
 	public function new(folder:String)
 	{
 		super();
+		this.folder = folder;
 	}
 }

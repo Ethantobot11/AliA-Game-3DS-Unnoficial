@@ -27,7 +27,7 @@ class CitroAnimate extends CitroObject {
     public var atlasSprite:CitroSprite = null;
     var atlasPath:String = "";
 
-    public var framerate:Float = 24;
+    public var framerate:Float = 15.0;
     public var frame:Int = 0;
     public var curAnim:String = "";
     public var finished:Bool = false;
@@ -100,7 +100,6 @@ class CitroAnimate extends CitroObject {
         } catch (e:Dynamic) {
             trace("⚠️ CRITICAL: Could not load CEA file: " + ceaFile);
             trace("️ Error: " + e);
-            trace("⚠️ Creating a magenta placeholder to prevent crash.");
             
             atlasSprite = new CitroSprite();
             atlasSprite.makeGraphic(32, 32, 0xFFFF00FF);
@@ -109,61 +108,6 @@ class CitroAnimate extends CitroObject {
         }
     }
     
-    /**
-     * Load multiple animations from a single T3X atlas (Grid-based)
-     * @param t3xPath Path to the T3X file
-     * @param frameWidth Width of each frame
-     * @param frameHeight Height of each frame
-     * @param animDefs Animation definitions: [animName => [frameIndices]]
-     */
-    public function loadFromT3XWithAnims(t3xPath:String, frameWidth:Float, frameHeight:Float, animDefs:Map<String, Array<Int>>):Void {
-        if (atlasSprite != null) { atlasSprite.destroy(); atlasSprite = null; }
-        frames = new Map();
-        animations = new Map();
-        atlasPath = t3xPath;
-        
-        atlasSprite = new CitroSprite();
-        if (!atlasSprite.loadGraphic(t3xPath, frameWidth, frameHeight)) {
-            atlasSprite.destroy();
-            atlasSprite = null;
-            trace("ERROR: Failed to load T3X file: " + t3xPath);
-            return;
-        }
-
-        var framesPerRow:Int = Std.int(atlasSprite.sheetWidth / frameWidth);
-        var framesPerCol:Int = Std.int(atlasSprite.sheetHeight / frameHeight);
-        var maxFrames:Int = framesPerRow * framesPerCol;     
-        
-        for (i in 0...maxFrames) {
-            final frameKey:String = 'frame-$i';
-            var frameX:Int = i % framesPerRow;
-            var frameY:Int = Std.int(i / framesPerRow);
-            
-            final srcX:Float = frameX * frameWidth;
-            final srcY:Float = frameY * frameHeight;
-            
-            frames.set(frameKey, {
-                srcX: srcX,
-                srcY: srcY,
-                srcWidth: frameWidth,
-                srcHeight: frameHeight,
-                offsetX: 0,
-                offsetY: 0,
-                frameWidth: frameWidth,
-                frameHeight: frameHeight
-            });
-        }
-        
-        for (animName => frameIndices in animDefs) {
-            animations.set(animName, frameIndices);
-        }
-        
-        for (animName in animDefs.keys()) {
-            play(animName);
-            break;
-        }
-    }
-
     public function reloadCEA(ceaFile:String, defaultAnim:String):Void {
         if (atlasSprite != null) { atlasSprite.destroy(); atlasSprite = null; }
         frames = new Map();
@@ -223,7 +167,6 @@ class CitroAnimate extends CitroObject {
         }
         
         final animFormat:String = '$animation-0';
-        
         if (frames.exists(animFormat)) {
             timeLeft = 1000 / framerate;
             finished = false;
@@ -253,7 +196,6 @@ class CitroAnimate extends CitroObject {
             trace("WARNING: Animation '" + animation + "' not found!");
             return false; 
         }
-        
         return true;
     }
 
@@ -279,9 +221,7 @@ class CitroAnimate extends CitroObject {
                 maxFrame = animations[curAnim].length;
             } else {
                 for (key in frames.keys()) {
-                    if (key.startsWith('$curAnim-')) {
-                        maxFrame++;
-                    }
+                    if (key.startsWith('$curAnim-')) maxFrame++;
                 }
             }
             
@@ -306,7 +246,6 @@ class CitroAnimate extends CitroObject {
             
             return atlasSprite.update();
         }
-
         return false;
     }
 

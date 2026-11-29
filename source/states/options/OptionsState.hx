@@ -1,159 +1,90 @@
 package states.options;
 
-import flixel.FlxG;
-import flixel.text.FlxText;
-import flixel.util.FlxColor;
+import citro.CitroG;
+import citro.state.CitroSubState;
+import citro.object.CitroText;
+import citro.object.CitroSprite;
+import citro.object.Align;
+import haxe3ds.services.HID;
+import haxe3ds.services.HID.HIDKey;
+import data.backend.GameState;
+import data.backend.Paths;
 import states.MenuState;
+import substates.options.DataSubState;
+import substates.options.ControlsSubState;
+import substates.options.GraphicsSubState;
+import substates.options.AudioSubState;
+import substates.options.GameplaySubState;
 
 class OptionsState extends GameState
 {
-    private var selected:Int = 0;
+	private var selected:Int = 0;
+	private final options:Array<String> = ['Data', 'Controls', 'Graphics', 'Audio', 'Gameplay'];
+	private var text:CitroText;
+	private var bg:CitroSprite;
 
-    private final options:Array<String> = [
-        'Data',
-		'Controls',
-		'Graphics',
-		'Audio',
-		'Gameplay',
-    ];
-
-	public var bg:FlxSprite;
-    private var text:FlxText;
-
-    function openSelectedSubstate(label:String) {
-		switch(label) {
-			case 'Data':
-				openSubState(new substates.options.DataSubState());
-			case 'Controls':
-				openSubState(new substates.options.ControlsSubState());
-			case 'Graphics':
-				openSubState(new substates.options.GraphicsSubState());
-			case 'Audio':
-				openSubState(new substates.options.AudioSubState());
-			case 'Gameplay':
-				openSubState(new substates.options.GameplaySubState());
-		}
-	}
-
-    override function create()
-    {
-        super.create();
-
-        bg = new FlxSprite(0, 0).loadGraphic(Paths.image('menus/Options/background'));
+	override public function create()
+	{
+		super.create();
+		bg = new CitroSprite(0, 0);
+		if (!bg.loadGraphic(Paths.imagePath('menus/Options/background')))
+			bg.makeGraphic(CitroG.WIDTH, CitroG.HEIGHT, 0xFF101722);
+		bg.bottom = false;
 		add(bg);
 
-        text = new FlxText(0, 0, FlxG.width, '', 24);
-        text.setFormat(null, 24, FlxColor.WHITE, CENTER);
-        add(text);
-
+		text = new CitroText(0, 40, "");
+		text.alignment = Align.CENTER;
+		text.scale.set(0.5, 0.5);
+		text.color = 0xFFFFFFFF;
+		text.bottom = false;
+		add(text);
 		refresh();
-
-		/*#if mobile
-		addCustomDPad('EXITE', 'MENU');
-		addCustomDPadCam();
-		#end*/
-    }
-
-	override function closeSubState() {
-		super.closeSubState();
-
-		#if DISCORD_ALLOWED
-		DiscordClient.changePresence("Options Menu", null);
-		#end
-
-		ClientPrefs.saveSettings();
-		ClientPrefs.loadPrefs();
-
-		#if mobile
-		removeCustomDPad();
-		addCustomDPad("NONE", "BACK");
-		#end
 	}
 
-    override function update(elapsed:Float)
-    {
-        super.update(elapsed);
-
-		if (FlxG.sound.music == null)
-			FlxG.sound.playMusic(Paths.music('menus/menu'));
-
-        if (controls.UI_UP_P)
-		{
-			selected--;
-
-			if (selected < 0)
-				selected = options.length - 1;
-
-			FlxG.sound.play(Paths.sound('scroll_sound'));
-
-			refresh();
-		}
-
-		if (controls.UI_DOWN_P)
-		{
-			selected++;
-
-			if (selected >= options.length)
-				selected = 0;
-
-			FlxG.sound.play(Paths.sound('scroll_sound'));
-
-			refresh();
-		}
-
-        #if mobile
-        if (TouchUtil.justPressed)
-        {
-            for (touch in FlxG.touches.list)
-            {
-                if (!touch.justPressed) continue;
-                var row = Std.int((touch.y - text.y) / 34) - 2;
-                if (row >= 0 && row < options.length)
-                {
-                    selected = row;
-                    refresh();
-                    FlxG.sound.play(Paths.sound('confirm_sound'));
-                    openSelectedSubstate(options[selected]);
-                    break;
-                }
-            }
-        }
-        #end
-
-        if (controls.ACCEPT)
-        {
-			FlxG.sound.play(Paths.sound('confirm_sound'));
-            openSelectedSubstate(options[selected]);
-        }
-
-        if (controls.BACK)
-        {
-			FlxG.sound.play(Paths.sound('cancel_sound'));
-            GameState.switchState(new MenuState());
-        }
-    }
-
-
-    private function refresh():Void
-    {
-        var output:String = 'OPTIONS\n\n';
-
-        for (i in 0...options.length)
-        {
-            var prefix:String = i == selected ? '> ' : '';
-			var prefix2:String = i == selected ? ' <' : '';
-            output += prefix + options[i] + prefix2 + '\n';
-        }
-
-        // output += '\nUP / DOWN - Select\nENTER - Open\nESC - Back';
-
-        text.text = output;
-        text.screenCenter();
-    }
-
-	override function destroy()
+	override public function update(delta:Int)
 	{
-		ClientPrefs.loadPrefs();
-		super.destroy();
+		super.update(delta);
+		if (HID.keyPressed(HIDKey.UP))
+		{
+			selected--; if (selected < 0) selected = options.length - 1;
+			CitroG.sound.play(Paths.sound('scroll_sound')); refresh();
+		}
+		if (HID.keyPressed(HIDKey.DOWN))
+		{
+			selected++; if (selected >= options.length) selected = 0;
+			CitroG.sound.play(Paths.sound('scroll_sound')); refresh();
+		}
+		if (HID.keyPressed(HIDKey.A))
+		{
+			CitroG.sound.play(Paths.sound('confirm_sound'));
+			openSelectedSubstate(options[selected]);
+		}
+		if (HID.keyPressed(HIDKey.B))
+		{
+			CitroG.sound.play(Paths.sound('cancel_sound'));
+			GameState.switchState(new MenuState());
+		}
+	}
+
+	private function openSelectedSubstate(label:String)
+	{
+		var sub:CitroSubState = switch (label)
+		{
+			case 'Data': new DataSubState();
+			case 'Controls': new ControlsSubState();
+			case 'Graphics': new GraphicsSubState();
+			case 'Audio': new AudioSubState();
+			case 'Gameplay': new GameplaySubState();
+			default: null;
+		};
+		if (sub != null) openSubstate(sub);
+	}
+
+	private function refresh():Void
+	{
+		var output = "OPTIONS\n\n";
+		for (i in 0...options.length)
+			output += (i == selected ? "> " + options[i] + " <" : "  " + options[i]) + "\n";
+		text.text = output;
 	}
 }

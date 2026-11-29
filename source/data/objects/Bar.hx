@@ -1,153 +1,91 @@
 package data.objects;
 
-import flixel.math.FlxRect;
+import citro.object.CitroGroup;
+import citro.object.CitroSprite;
+import citro.backend.CitroColor;
+import citro.math.CitroMath;
 
-class Bar extends FlxSpriteGroup
+class Bar extends CitroGroup
 {
-	public var leftBar:FlxSprite;
-	public var rightBar:FlxSprite;
-	public var bg:FlxSprite;
+	public var leftBar:CitroSprite;
+	public var rightBar:CitroSprite;
+	public var bg:CitroSprite;
 	public var valueFunction:Void->Float = null;
 	public var percent(default, set):Float = 0;
-	public var bounds:Dynamic = {min: 0, max: 1};
+	public var bounds:Dynamic = {min: 0.0, max: 1.0};
 	public var leftToRight(default, set):Bool = true;
 	public var barCenter(default, null):Float = 0;
-
-	// you might need to change this if you want to use a custom bar
 	public var barWidth(default, set):Int = 1;
 	public var barHeight(default, set):Int = 1;
-	public var barOffset:FlxPoint = new FlxPoint(3, 3);
+	public var barOffsetX:Float = 3;
+	public var barOffsetY:Float = 3;
+	public var enabled:Bool = true;
 
 	public function new(x:Float, y:Float, image:String = 'healthBar', valueFunction:Void->Float = null, boundX:Float = 0, boundY:Float = 1)
 	{
-		super(x, y);
-		
+		super();
+		this.x = x;
+		this.y = y;
 		this.valueFunction = valueFunction;
 		setBounds(boundX, boundY);
-		
-		bg = new FlxSprite().loadGraphic(Paths.image(image));
-		bg.antialiasing = ClientPrefs.data.antialiasing;
+
+		bg = new CitroSprite();
+		if (!bg.loadGraphic(Paths.imagePath(image))) bg.makeGraphic(140, 16, 0xFF000000);
 		barWidth = Std.int(bg.width - 6);
 		barHeight = Std.int(bg.height - 6);
 
-		leftBar = new FlxSprite().makeGraphic(Std.int(bg.width), Std.int(bg.height), FlxColor.WHITE);
-		//leftBar.color = FlxColor.WHITE;
-		leftBar.antialiasing = antialiasing = ClientPrefs.data.antialiasing;
-
-		rightBar = new FlxSprite().makeGraphic(Std.int(bg.width), Std.int(bg.height), FlxColor.WHITE);
-		rightBar.color = FlxColor.BLACK;
-		rightBar.antialiasing = ClientPrefs.data.antialiasing;
+		leftBar = new CitroSprite();
+		leftBar.makeGraphic(barWidth, barHeight, 0xFFFFFFFF);
+		rightBar = new CitroSprite();
+		rightBar.makeGraphic(barWidth, barHeight, 0xFF000000);
 
 		add(leftBar);
 		add(rightBar);
 		add(bg);
-		regenerateClips();
-	}
-
-	public var enabled:Bool = true;
-	override function update(elapsed:Float) {
-		if(!enabled)
-		{
-			super.update(elapsed);
-			return;
-		}
-
-		if(valueFunction != null)
-		{
-			var value:Null<Float> = FlxMath.remapToRange(FlxMath.bound(valueFunction(), bounds.min, bounds.max), bounds.min, bounds.max, 0, 100);
-			percent = (value != null ? value : 0);
-		}
-		else percent = 0;
-		super.update(elapsed);
-	}
-	
-	public function setBounds(min:Float, max:Float)
-	{
-		bounds.min = min;
-		bounds.max = max;
-	}
-
-	public function setColors(left:FlxColor = null, right:FlxColor = null)
-	{
-		if (left != null)
-			leftBar.color = left;
-		if (right != null)
-			rightBar.color = right;
-	}
-
-	public function updateBar()
-	{
-		if(leftBar == null || rightBar == null) return;
-
-		leftBar.setPosition(bg.x, bg.y);
-		rightBar.setPosition(bg.x, bg.y);
-
-		var leftSize:Float = 0;
-		if(leftToRight) leftSize = FlxMath.lerp(0, barWidth, percent / 100);
-		else leftSize = FlxMath.lerp(0, barWidth, 1 - percent / 100);
-
-		leftBar.clipRect.width = leftSize;
-		leftBar.clipRect.height = barHeight;
-		leftBar.clipRect.x = barOffset.x;
-		leftBar.clipRect.y = barOffset.y;
-
-		rightBar.clipRect.width = barWidth - leftSize;
-		rightBar.clipRect.height = barHeight;
-		rightBar.clipRect.x = barOffset.x + leftSize;
-		rightBar.clipRect.y = barOffset.y;
-
-		barCenter = leftBar.x + leftSize + barOffset.x;
-
-		// flixel is retarded
-		leftBar.clipRect = leftBar.clipRect;
-		rightBar.clipRect = rightBar.clipRect;
-	}
-
-	public function regenerateClips()
-	{
-		if(leftBar != null)
-		{
-			leftBar.setGraphicSize(Std.int(bg.width), Std.int(bg.height));
-			leftBar.updateHitbox();
-			leftBar.clipRect = new FlxRect(0, 0, Std.int(bg.width), Std.int(bg.height));
-		}
-		if(rightBar != null)
-		{
-			rightBar.setGraphicSize(Std.int(bg.width), Std.int(bg.height));
-			rightBar.updateHitbox();
-			rightBar.clipRect = new FlxRect(0, 0, Std.int(bg.width), Std.int(bg.height));
-		}
 		updateBar();
 	}
 
-	private function set_percent(value:Float)
+	override public function update():Bool
 	{
-		var doUpdate:Bool = false;
-		if(value != percent) doUpdate = true;
-		percent = value;
+		if (enabled && valueFunction != null)
+		{
+			var v:Float = CitroMath.clamp(valueFunction(), bounds.min, bounds.max);
+			percent = (v - bounds.min) / (bounds.max - bounds.min) * 100;
+		}
+		else if (enabled) percent = 0;
 
-		if(doUpdate) updateBar();
-		return value;
-	}
-
-	private function set_leftToRight(value:Bool)
-	{
-		leftToRight = value;
+		bg.x = x; bg.y = y;
 		updateBar();
-		return value;
+		return super.update();
 	}
 
-	private function set_barWidth(value:Int)
+	public function setBounds(min:Float, max:Float):Void { bounds.min = min; bounds.max = max; }
+
+	public function setColors(left:Null<CitroColor> = null, right:Null<CitroColor> = null):Void
 	{
-		barWidth = value;
-		regenerateClips();
-		return value;
+		if (left != null) leftBar.color = left;
+		if (right != null) rightBar.color = right;
 	}
 
-	private function set_barHeight(value:Int)
+	public function updateBar():Void
 	{
-		barHeight = value;
-		regenerateClips();
-		return value;
+		if (leftBar == null || rightBar == null) return;
+		var frac:Float = CitroMath.clamp(percent / 100, 0, 1);
+		var leftSize:Float = barWidth * (leftToRight ? frac : 1 - frac);
+
+		leftBar.x = x + barOffsetX;
+		leftBar.y = y + barOffsetY;
+		leftBar.scale.x = leftSize / barWidth;
+
+		rightBar.x = x + barOffsetX + leftSize;
+		rightBar.y = y + barOffsetY;
+		rightBar.scale.x = (barWidth - leftSize) / barWidth;
+
+		barCenter = leftBar.x + leftSize;
 	}
+
+	private function set_percent(value:Float):Float { percent = value; updateBar(); return value; }
+	private function set_leftToRight(value:Bool):Bool { leftToRight = value; updateBar(); return value; }
+	private function set_barWidth(value:Int):Int { barWidth = value; updateBar(); return value; }
+	private function set_barHeight(value:Int):Int { barHeight = value; updateBar(); return value; }
 }

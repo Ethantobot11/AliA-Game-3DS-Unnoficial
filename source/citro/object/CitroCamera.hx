@@ -18,6 +18,10 @@ class CitroCamera extends CitroObject {
 	var curY:Float = 0;
 	var bottomCam:Bool = false;
 	var scX:Int = 0;
+	public var viewX(get, never):Float;
+	public var viewY(get, never):Float;
+	inline function get_viewX():Float return curX;
+	inline function get_viewY():Float return curY;
 
 	/**
 	 * Target object for the camera to continuously follow automatically.

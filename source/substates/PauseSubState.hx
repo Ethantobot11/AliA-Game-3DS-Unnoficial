@@ -1,168 +1,77 @@
 package substates;
 
-import flixel.FlxG;
-import flixel.text.FlxText;
-import flixel.util.FlxColor;
-
-#if mobile
-import mobile.TouchUtil;
-#end
-
-import states.PlayState;
+import citro.CitroG;
+import citro.state.CitroSubState;
+import citro.object.CitroText;
+import citro.object.Align;
+import haxe3ds.services.HID;
+import haxe3ds.services.HID.HIDKey;
+import data.backend.GameState;
+import data.backend.Paths;
 import states.MenuState;
-import states.options.OptionsState;
 
-class PauseSubState extends GameSubState
+class PauseSubState extends CitroSubState
 {
-    private var selected:Int = 0;
+	private var selected:Int = 0;
+	private final options:Array<String> = ['RESUME', 'RESTART', 'QUIT'];
+	private var menuText:CitroText;
 
-    private final options:Array<String> = [
-        'RESUME',
-        'RESTART',
-        'QUIT'
-    ];
+	public function new()
+	{
+		super(0xB2000000);
+	}
 
-    private var menuText:FlxText;
+	override public function create()
+	{
+		super.create();
+		menuText = new CitroText(0, 70, "");
+		menuText.alignment = Align.CENTER;
+		menuText.scale.set(0.5, 0.5);
+		menuText.color = 0xFFFFFFFF;
+		menuText.bottom = true;
+		add(menuText);
+		refresh();
+	}
 
-	#if mobile
-	public var manager:MobileInputManager;
-	#end
+	override public function update(delta:Int)
+	{
+		super.update(delta);
+		if (HID.keyPressed(HIDKey.UP))
+		{
+			selected--; if (selected < 0) selected = options.length - 1;
+			CitroG.sound.play(Paths.sound('scroll_sound')); refresh();
+		}
+		if (HID.keyPressed(HIDKey.DOWN))
+		{
+			selected++; if (selected >= options.length) selected = 0;
+			CitroG.sound.play(Paths.sound('scroll_sound')); refresh();
+		}
+		if (HID.keyPressed(HIDKey.A)) select();
+		if (HID.keyPressed(HIDKey.B)) close();
+	}
 
-    public function new()
-    {
-        super();
+	private function refresh():Void
+	{
+		var output = "PAUSED\n\n";
+		for (i in 0...options.length)
+			output += (i == selected ? "> " + options[i] + " <" : "  " + options[i]) + "\n";
+		menuText.text = output;
+	}
 
-		#if mobile
-		manager = new MobileInputManager();
-		#end
-
-        FlxG.camera.stopFX();
-
-        var background:FlxText = new FlxText(0, 0, FlxG.width, '', 1);
-        background.scrollFactor.set();
-        background.color = FlxColor.BLACK;
-        background.alpha = 0.65;
-        background.makeGraphic(FlxG.width, FlxG.height, FlxColor.BLACK);
-        add(background);
-
-        menuText = new FlxText(0, 120, FlxG.width, '', 28);
-        menuText.setFormat(null, 28, FlxColor.WHITE, CENTER);
-        menuText.scrollFactor.set();
-        add(menuText);
-
-		/*#if mobile
-        addCustomDPad('EXIST', 'JUMP');
-		addCustomDPadCam();
-        #end*/
-
-        refresh();
-    }
-
-    override public function update(elapsed:Float):Void
-    {
-        if (controls.UI_UP_P)
-        {
-            selected--;
-
-            if (selected < 0)
-                selected = options.length - 1;
-
-			FlxG.sound.play(Paths.sound('scroll_sound'));
-
-            refresh();
-        }
-
-        if (controls.UI_DOWN_P)
-        {
-            selected++;
-
-            if (selected >= options.length)
-                selected = 0;
-			
-			FlxG.sound.play(Paths.sound('scroll_sound'));
-
-            refresh();
-        }
-
-        #if mobile
-        if (TouchUtil.justPressed)
-        {
-            for (touch in FlxG.touches.list)
-            {
-                if (!touch.justPressed) continue;
-
-                // The menu has a two-line heading; each option occupies one 32px row.
-                var row = Std.int((touch.y - menuText.y) / 32) - 2;
-                if (row >= 0 && row < options.length)
-                {
-                    selected = row;
-                    refresh();
-                    FlxG.sound.play(Paths.sound('confirm_sound'));
-                    select();
-                    break;
-                }
-            }
-        }
-        #end
-
-        if (controls.ACCEPT)
-        {
-            select();
-        }
-
-        /*if (controls.BACK)
-        {
-            close();
-        }*/
-
-        super.update(elapsed);
-    }
-
-    private function refresh():Void
-    {
-        var output:String = 'PAUSED\n\n';
-
-        for (i in 0...options.length)
-        {
-            if (i == selected)
-                output += '> ' + options[i] + ' <\n';
-            else
-                output += options[i] + '\n';
-        }
-
-        /*output += '\nUP / DOWN - Select';
-        output += '\nENTER - Confirm';*/
-
-        menuText.text = output;
-        menuText.screenCenter();
-    }
-
-    private function select():Void
-    {
-        switch (options[selected])
-        {
-            case 'RESUME':
-                close();
-				FlxG.sound.music.resume();
-
-            case 'RESTART':
-                close();
-				FlxG.sound.music.resume();
-                GameState.resetState();
-
-            case 'QUIT':
-                close();
-				FlxG.sound.music.stop();
-                GameState.switchState(new MenuState());
-        }
-    }
-
-    override public function close():Void
-    {
-        super.close();
-
-		/*#if mobile
-		removeCustomDPad();
-		#end*/
-    }
+	private function select():Void
+	{
+		switch (options[selected])
+		{
+			case 'RESUME':
+				close();
+			case 'RESTART':
+				var cls = Type.getClass(CitroG.state);
+				close();
+				GameState.switchState(Type.createInstance(cls, []));
+			case 'QUIT':
+				close();
+				CitroG.sound.stopMusic();
+				GameState.switchState(new MenuState());
+		}
+	}
 }

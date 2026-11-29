@@ -1,14 +1,14 @@
 package flixel.ui;
 
-import flixel.text.FlxText;
-import flixel.util.FlxColor;
+import citro.object.CitroText;
+import citro.object.Align;
 
-/** Consistent label typography for editor panels and inspectors. */
-class AUILabel extends FlxText
+class AUILabel extends CitroText
 {
-    public function new(x:Float, y:Float, width:Float, text:String, size:Int = 12, color:FlxColor = FlxColor.WHITE)
+    public function new(x:Float, y:Float, text:String, color:Int = 0xFFFFFFFF)
     {
-        super(x, y, width, text, size);
-        setFormat(null, size, color, LEFT);
+        super(x, y, text);
+        this.alignment = Align.LEFT;
+        this.color = color;
     }
 }

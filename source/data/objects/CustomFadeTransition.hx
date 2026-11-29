@@ -1,69 +1,63 @@
 package data.objects;
 
-import flixel.util.FlxGradient;
-import flixel.FlxSubState;
+import citro.CitroG;
+import citro.state.CitroSubState;
+import citro.object.CitroSprite;
 
-class CustomFadeTransition extends FlxSubState {
+class CustomFadeTransition extends CitroSubState
+{
 	public static var finishCallback:Void->Void;
-	var isTransIn:Bool = false;
-	var transBlack:FlxSprite;
-	var transGradient:FlxSprite;
 
+	var isTransIn:Bool = false;
 	var duration:Float;
+	var blackTop:CitroSprite;
+	var blackBottom:CitroSprite;
+	var progress:Float = 0;
+
 	public function new(duration:Float, isTransIn:Bool)
 	{
 		this.duration = duration;
 		this.isTransIn = isTransIn;
-		super();
+		super(0x00000000);
 	}
 
-	override function create()
+	override public function create():Void
 	{
-		cameras = [FlxG.cameras.list[FlxG.cameras.list.length-1]];
-		var width:Int = Std.int(FlxG.width / Math.max(camera.zoom, 0.001));
-		var height:Int = Std.int(FlxG.height / Math.max(camera.zoom, 0.001));
-		transGradient = FlxGradient.createGradientFlxSprite(1, height, (isTransIn ? [0x0, FlxColor.BLACK] : [FlxColor.BLACK, 0x0]));
-		transGradient.scale.x = width;
-		transGradient.updateHitbox();
-		transGradient.scrollFactor.set();
-		transGradient.screenCenter(X);
-		add(transGradient);
-
-		transBlack = new FlxSprite().makeGraphic(1, 1, FlxColor.BLACK);
-		transBlack.scale.set(width, height + 400);
-		transBlack.updateHitbox();
-		transBlack.scrollFactor.set();
-		transBlack.screenCenter(X);
-		add(transBlack);
-
-		if(isTransIn)
-			transGradient.y = transBlack.y - transBlack.height;
-		else
-			transGradient.y = -transGradient.height;
-
 		super.create();
+
+		blackTop = new CitroSprite(0, 0);
+		blackTop.makeGraphic(CitroG.WIDTH, CitroG.HEIGHT, 0xFF000000);
+		blackTop.bottom = false;
+		add(blackTop);
+
+		blackBottom = new CitroSprite(0, 0);
+		blackBottom.makeGraphic(CitroG.BOTTOM_WIDTH, CitroG.HEIGHT, 0xFF000000);
+		blackBottom.bottom = true;
+		add(blackBottom);
+
+		progress = 0;
+		apply();
 	}
 
-	override function update(elapsed:Float) {
-		super.update(elapsed);
+	private function apply():Void
+	{
+		var h:Float = CitroG.HEIGHT;
+		blackTop.y = isTransIn ? h * progress : -h + h * progress;
+		blackBottom.y = blackTop.y;
+	}
 
-		final height:Float = FlxG.height * Math.max(camera.zoom, 0.001);
-		final targetPos:Float = transGradient.height + 50 * Math.max(camera.zoom, 0.001);
-		if(duration > 0)
-			transGradient.y += (height + targetPos) * elapsed / duration;
-		else
-			transGradient.y = (targetPos) * elapsed;
+	override public function update(delta:Int):Void
+	{
+		super.update(delta);
+		progress += (delta / 1000.0) / Math.max(duration, 0.001);
+		apply();
 
-		if(isTransIn)
-			transBlack.y = transGradient.y + transGradient.height;
-		else
-			transBlack.y = transGradient.y - transBlack.height;
-
-		if(transGradient.y >= targetPos)
+		if (progress >= 1)
 		{
-			close();
-			if(finishCallback != null) finishCallback();
+			var cb = finishCallback;
 			finishCallback = null;
+			close();
+			if (cb != null) cb();
 		}
 	}
 }

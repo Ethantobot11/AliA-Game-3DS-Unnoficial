@@ -1,148 +1,75 @@
 package data.debug;
 
-import flixel.FlxG;
-import openfl.text.TextField;
-import openfl.text.TextFormat;
-import openfl.system.System as OpenFlSystem;
-import lime.system.System as LimeSystem;
-import lime.app.Application;
+import citro.CitroG;
+import citro.object.CitroText;
 
-/**
-	The FPS class provides an easy-to-use monitor to display
-	the current frame rate of an OpenFL project
-**/
-#if cpp
-#if windows
-@:cppFileCode('#include <windows.h>')
-#elseif (ios || mac)
-@:cppFileCode('#include <mach-o/arch.h>')
-#else
-@:headerInclude('sys/utsname.h')
-#end
-#end
-class FPSCounter extends TextField
+@:headerInclude("3ds.h")
+@:headerInclude("3ds/os.h")
+class FPSCounter extends CitroText
 {
-	/**
-		The current frame rate, expressed using frames-per-second
-	**/
-	public var currentFPS(default, null):Int;
-
-	/**
-		The current memory usage (WARNING: this is NOT your total program memory usage, rather it shows the garbage collector memory)
-	**/
+	public var currentFPS(default, null):Int = 0;
 	public var memoryMegas(get, never):Float;
+	public static var memoryPeak:Int = 0;
 
-	@:noCompletion private var times:Array<Float>;
+	public var engineVersion:String = '\nAli-A Game 3DS';
 
-	public var os:String = '';
+	private var times:Array<Float> = [];
+	private var deltaTimeout:Float = 0;
 
-	public var engineVersion:String = '';
-
-	public function new(x:Float = 10, y:Float = 10, color:Int = 0x000000)
+	public function new(x:Float = 10, y:Float = 3, color:Int = 0xFFFFFFFF)
 	{
-		super();
-
-		if (LimeSystem.platformName == LimeSystem.platformVersion || LimeSystem.platformVersion == null)
-			os = '\nOS: ${LimeSystem.platformName}' #if cpp + ' ${getArch() != 'Unknown' ? getArch() : ''}' #end;
-		else
-			os = '\nOS: ${LimeSystem.platformName}' #if cpp + ' ${getArch() != 'Unknown' ? getArch() : ''}' #end + ' - ${LimeSystem.platformVersion}';
-
-		engineVersion = '\nAli-A Game v' + Application.current.meta.get('version');
-		
-		positionFPS(x, y);
-
-		currentFPS = 0;
-		selectable = false;
-		mouseEnabled = false;
-		defaultTextFormat = new TextFormat("_sans", 14, color);
-		width = FlxG.width;
-		multiline = true;
-		text = "FPS: ";
-
-		times = [];
+		super(x, y, "FPS: ");
+		scale.set(0.5, 0.5);
+		this.color = color;
+		bottom = false;
 	}
 
-	var deltaTimeout:Float = 0.0;
-
-	// Event Handlers
-	private override function __enterFrame(deltaTime:Float):Void
+	override public function update():Bool
 	{
-		// prevents the overlay from updating every frame, why would you need to anyways
-		if (deltaTimeout > 1000) {
-			deltaTimeout = 0.0;
-			return;
-		}
-
 		final now:Float = haxe.Timer.stamp() * 1000;
 		times.push(now);
-		while (times[0] < now - 1000) times.shift();
+		while (times.length > 0 && times[0] < now - 1000) times.shift();
 
-		currentFPS = times.length < FlxG.updateFramerate ? times.length : FlxG.updateFramerate;		
-		updateText();
-		deltaTimeout += deltaTime;
+		var target:Int = CitroG.targetFps > 0 ? CitroG.targetFps : 60;
+		currentFPS = times.length < target ? times.length : target;
+		deltaTimeout += CitroG.deltaTime;
+		if (deltaTimeout >= 250)
+		{
+			deltaTimeout = 0;
+			updateText();
+		}
+
+		return super.update();
 	}
 
-	public dynamic function updateText():Void // so people can override it in hscript
+	public dynamic function updateText():Void
 	{
-		text = 
-		'FPS: $currentFPS' + 
-		'\nMemory: ${flixel.util.FlxStringUtil.formatBytes(memoryMegas)}' +
-		// os +
-		engineVersion;
+		var used:Int = untyped __cpp__("osGetMemRegionUsed(MEMREGION_APPLICATION)");
+		if (used > memoryPeak) memoryPeak = used;
 
-		textColor = 0xFFFFFFFF;
-		if (currentFPS < FlxG.drawFramerate * 0.5)
-			textColor = 0xFFFF0000;
+		text = 'FPS: $currentFPS'
+			+ '\nRAM: ' + formatBytes(used)
+			+ '  Peak: ' + formatBytes(memoryPeak)
+			+ engineVersion;
+
+		color = currentFPS < (CitroG.targetFps > 0 ? CitroG.targetFps : 60) * 0.5 ? 0xFFFF0000 : 0xFFFFFFFF;
 	}
 
 	inline function get_memoryMegas():Float
-		return cast(OpenFlSystem.totalMemory, UInt);
+		return untyped __cpp__("osGetMemRegionUsed(MEMREGION_APPLICATION)");
 
-	public inline function positionFPS(X:Float, Y:Float, ?scale:Float = 1){
-		scaleX = scaleY = #if android (scale > 1 ? scale : 1) #else (scale < 1 ? scale : 1) #end;
-		x = FlxG.game.x + X;
-		y = FlxG.game.y + Y;
-	}
-
-	#if cpp
-	#if windows
-	@:functionCode('
-		SYSTEM_INFO osInfo;
-
-		GetSystemInfo(&osInfo);
-
-		switch(osInfo.wProcessorArchitecture)
-		{
-			case 9:
-				return ::String("x86_64");
-			case 5:
-				return ::String("ARM");
-			case 12:
-				return ::String("ARM64");
-			case 6:
-				return ::String("IA-64");
-			case 0:
-				return ::String("x86");
-			default:
-				return ::String("Unknown");
-		}
-	')
-	#elseif (ios || mac)
-	@:functionCode('
-		const NXArchInfo *archInfo = NXGetLocalArchInfo();
-    	return ::String(archInfo == NULL ? "Unknown" : archInfo->name);
-	')
-	#else
-	@:functionCode('
-		struct utsname osInfo{};
-		uname(&osInfo);
-		return ::String(osInfo.machine);
-	')
-	#end
-	@:noCompletion
-	private function getArch():String
+	public inline function positionFPS(X:Float, Y:Float, ?scale:Float = 1):Void
 	{
-		return "Unknown";
+		x = X;
+		y = Y;
+		this.scale.set(scale, scale);
 	}
-	#end
+
+	public static function formatBytes(bytes:Int):String
+	{
+		if (bytes > 1000000000) return Std.string(Math.round(bytes / 1000000000 * 100) / 100) + " GB";
+		if (bytes > 1000000) return Std.string(Math.round(bytes / 1000000 * 100) / 100) + " MB";
+		if (bytes > 1000) return Std.string(Math.round(bytes / 1000 * 100) / 100) + " KB";
+		return bytes + " B";
+	}
 }
