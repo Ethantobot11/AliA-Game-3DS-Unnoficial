@@ -11,7 +11,7 @@ import states.TitleState;
 #if ACHIEVEMENTS_ALLOWED
 import data.backend.Achievements;
 #end
-
+@:headerInclude("3ds.h")
 class Main
 {
 	public static var fpsVar:FPSCounter;

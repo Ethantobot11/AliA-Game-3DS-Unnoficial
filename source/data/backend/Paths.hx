@@ -183,7 +183,7 @@ class Paths
 
 	inline static public function font(key:String):String return getPath('fonts/$key.$FONT_EXT');
 	static public function video(key:String):String return getPath('videos/$key.$VIDEO_EXT');
-	static public function videoFile(key:String):Null<String return findFile(video(key));
+	static public function videoFile(key:String):Null<String> return findFile(video(key));
 	static public function getTextFromFile(key:String, ?ignoreMods:Bool = false):Null<String>
 	{
 		var path = getPath(key, null, !ignoreMods);
