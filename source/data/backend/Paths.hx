@@ -189,11 +189,8 @@ class Paths
 		var path = getPath(key, null, !ignoreMods);
 		if (FileSystem.exists(path))
 		{
-			try {
-				return File.getContent(path);
-			} catch (e:Dynamic) {
-				trace('[Paths] Read failed: $path');
-			}
+			try { return File.getContent(path); } 
+			catch (e:Dynamic) { trace('[Paths] Read failed: $path'); }
 		}
 		return null;
 	}
@@ -205,8 +202,8 @@ class Paths
 	{
 		var real = findFile(directory);
 		if (real == null) return [];
-		try return FileSystem.readDirectory(real);
-		catch (e:Dynamic) return [];
+		try { return FileSystem.readDirectory(real); }
+		catch { (e:Dynamic) return []; }
 	}
 
 	public static var dumpExclusions:Array<String> = ['music/themes/start_nice.$SOUND_EXT'];
