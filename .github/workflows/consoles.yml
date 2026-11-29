@@ -118,6 +118,13 @@ jobs:
         run: |
           python3 convert_assets.py
 
+      - name: Prepare Banner Audio (3DS)
+        if: inputs.name == 'Nintendo 3DS'
+        run: |
+          if [ -f "assets/resources/audio_banner.wav" ]; then
+            cp assets/resources/audio_banner.wav assets/resources/audio.wav
+          fi
+
       - name: Build and Install 3DS Audio Libraries (3DS)
         if: inputs.name == 'Nintendo 3DS'
         run: |

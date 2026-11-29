@@ -20,6 +20,25 @@ def get_tool_path(tool_name: str) -> str:
     if os.path.exists(win_path): return win_path
     return tool_name
 
+def convert_banner_audio():
+    """Convert assets/resources/audio.wav to 3DS banner-compliant format."""
+    src = "assets/resources/audio.wav"
+    dst = "assets/resources/audio_banner.wav"
+    if not os.path.exists(src):
+        return
+    try:
+        subprocess.run([
+            "ffmpeg", "-y", "-i", src,
+            "-ac", "1",
+            "-ar", "32768",
+            "-sample_fmt", "s16",
+            "-t", "3",
+            dst
+        ], check=True, capture_output=True)
+        print(f"  Banner audio prepared: {dst}")
+    except Exception as e:
+        print(f"  WARNING: Could not prepare banner audio: {e}")
+
 def main():
     os.makedirs("assets/romfs/haxe3ds", exist_ok=True)
     with open("assets/romfs/haxe3ds/version", "w") as f: 
@@ -31,13 +50,14 @@ def main():
 
     excluded_files = {
         os.path.normpath("assets/resources/audio.wav"),
+        os.path.normpath("assets/resources/audio_banner.wav"),
         os.path.normpath("assets/romfs/resources/audio.wav"),
         os.path.normpath("resources/audio.wav"),
         os.path.normpath("audio.wav"),
         os.path.normpath("assets/resources/icon.png"),
         os.path.normpath("assets/resources/banner.png")
     }
-    looped_files = { os.path.normpath("assets/sounds/home.ogg") }
+    looped_files = { os.path.normpath("assets/music/menus/menu.ogg") }
 
     tex3ds_path = get_tool_path("tex3ds")
     cwavtool_path = get_tool_path("cwavtool")
@@ -179,3 +199,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+    convert_banner_audio()
