@@ -8,6 +8,9 @@ import citro.object.CitroText;
 import haxe3ds.services.HID;
 import haxe3ds.services.HID.HIDKey;
 import haxe3ds.applet.SWKBD.SWKBDHandler;
+import haxe3ds.applet.SWKBD.SWKBDType;
+import haxe3ds.applet.SWKBD.SWKBDPasswordMode;
+import haxe3ds.applet.SWKBD.SWKBDValidInputHandler;
 
 import data.backend.GameState;
 import data.controls.Controls;

@@ -1,4 +1,8 @@
 #if !macro
+
+import ellawy.*;
+import bin.*;
+
 // ==== Citro engine ====
 import citro.CitroG;
 import citro.CitroGame;

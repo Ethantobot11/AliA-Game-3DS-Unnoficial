@@ -4,7 +4,9 @@ import haxe.Json;
 import citro.CitroG;
 import citro.object.CitroAnimate;
 import citro.object.CitroSprite;
-import citro.object.CitroVector2D;
+import citro.object.CitroObject.CitroVector2D;
+import citro.object.CitroObject.CitroAxes;
+import citro.object.CitroObject.CitroAcceleration;
 import citro.math.CitroMath;
 
 typedef CharacterFile = {
