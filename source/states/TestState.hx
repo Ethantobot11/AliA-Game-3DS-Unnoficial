@@ -15,6 +15,7 @@ import data.objects.Player;
 import states.menus.CharacterState;
 import substates.PauseSubState;
 
+@:headerInclude("3ds.h")
 class TestState extends GameState
 {
 	public static var instance:TestState;

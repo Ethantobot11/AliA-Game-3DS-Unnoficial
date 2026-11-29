@@ -23,6 +23,7 @@ using StringTools;
  * Saves go to sdmc:/AliA-Game/characters/ (romfs is read-only).
  * UP/DOWN select | LEFT/RIGHT scale | Y flip | START save | B back.
  */
+@:headerInclude("3ds.h")
 class CharacterEditorState extends GameState
 {
 	var controls(get, never):Controls;

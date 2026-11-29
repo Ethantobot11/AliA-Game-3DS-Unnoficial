@@ -16,6 +16,7 @@ import data.backend.GameState;
 import data.controls.Controls;
 import states.options.OptionsState;
 
+@:headerInclude("3ds.h")
 class AccountState extends GameState
 {
 	var controls(get, never):Controls;

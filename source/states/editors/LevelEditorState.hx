@@ -25,6 +25,7 @@ using StringTools;
  * Controls: D-Pad move object | L+UP/DOWN cycle objects | R+D-Pad world/ground |
  *           X add item | Y add background | SELECT toggle ground | START save | B back.
  */
+@:headerInclude("3ds.h")
 class LevelEditorState extends GameState
 {
 	var controls(get, never):Controls;

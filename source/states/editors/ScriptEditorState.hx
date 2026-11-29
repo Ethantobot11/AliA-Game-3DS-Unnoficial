@@ -25,6 +25,7 @@ using StringTools;
  * X edit (SWKBD) | Y save | START new script | B back.
  * romfs files are read-only: saving mirrors them to sdmc:/AliA-Game/scripts/.
  */
+@:headerInclude("3ds.h")
 class ScriptEditorState extends GameState
 {
 	var controls(get, never):Controls;

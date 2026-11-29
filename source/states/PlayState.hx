@@ -42,6 +42,7 @@ class RemotePlayerGhost extends Player
 	}
 }
 
+@:headerInclude("3ds.h")
 class PlayState extends GameState
 {
 	public var player:Player;

@@ -10,6 +10,7 @@ import data.backend.GameState;
 import data.backend.Paths;
 import states.MenuState;
 
+@:headerInclude("3ds.h")
 class PauseSubState extends CitroSubState
 {
 	private var selected:Int = 0;

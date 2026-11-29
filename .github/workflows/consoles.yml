@@ -125,6 +125,12 @@ jobs:
             cp assets/resources/audio_banner.wav assets/resources/audio.wav
           fi
 
+      - name: Verify Banner Audio Format
+        if: inputs.name == 'Nintendo 3DS'
+        run: |
+          ffprobe -v error -show_entries stream=sample_rate,channels,bits_per_sample,codec_name \
+            -of default=noprint_wrappers=1 assets/resources/audio.wav
+
       - name: Build and Install 3DS Audio Libraries (3DS)
         if: inputs.name == 'Nintendo 3DS'
         run: |

@@ -11,6 +11,7 @@ import data.backend.GameState;
 import data.backend.Paths;
 import states.MenuState;
 
+@:headerInclude("3ds.h")
 class OnlineState extends GameState
 {
 	static inline var LIST_START_Y:Int = 80;

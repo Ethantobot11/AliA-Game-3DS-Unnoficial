@@ -52,6 +52,7 @@ import citro.CitroG;
  * (sdmc:/AliA-Game/savedata/global/save.json). Volume is the hardware slider,
  * so volume keybinds no longer exist (kept as no-ops for compatibility).
  */
+@:headerInclude("3ds.h")
 class ClientPrefs
 {
 	public static var data:SaveVariables = {};

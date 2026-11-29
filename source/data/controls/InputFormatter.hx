@@ -3,6 +3,7 @@ package data.controls;
 import cpp.UInt32;
 import haxe3ds.services.HID.HIDKey;
 
+@:headerInclude("3ds.h")
 class InputFormatter
 {
 	public static function getKeyName(key:UInt32):String

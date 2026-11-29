@@ -15,6 +15,7 @@ typedef EditorOption = {
 	var action:Void->Void;
 }
 
+@:headerInclude("3ds.h")
 class EditorState extends GameState
 {
 	var controls(get, never):Controls;

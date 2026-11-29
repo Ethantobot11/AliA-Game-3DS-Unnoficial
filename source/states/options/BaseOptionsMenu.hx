@@ -9,6 +9,7 @@ import haxe3ds.services.HID.HIDKey;
 import data.backend.ClientPrefs;
 import data.backend.Paths;
 
+@:headerInclude("3ds.h")
 class BaseOptionsMenu extends CitroSubState
 {
 	public var category:String;

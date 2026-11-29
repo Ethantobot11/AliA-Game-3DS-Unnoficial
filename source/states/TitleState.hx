@@ -14,6 +14,7 @@ import data.objects.VideoSprite;
 
 typedef Fade = { obj:CitroObject, from:Float, to:Float, t:Float, dur:Float, ?done:Void->Void };
 
+@:headerInclude("3ds.h")
 class TitleState extends GameState
 {
 	public static var initialized:Bool = false;

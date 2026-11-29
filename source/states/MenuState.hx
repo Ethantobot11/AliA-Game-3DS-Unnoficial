@@ -14,6 +14,7 @@ import states.online.OnlineState;
 import states.options.OptionsState;
 import states.editors.EditorState;
 
+@:headerInclude("3ds.h")
 class MenuState extends CitroState
 {
 	public static var curSelected:Int = 0;

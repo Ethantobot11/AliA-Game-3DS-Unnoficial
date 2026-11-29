@@ -4,6 +4,7 @@ import haxe3ds.services.HID;
 import haxe3ds.services.HID.HIDKey;
 import cpp.UInt32;
 
+@:headerInclude("3ds.h")
 class Controls
 {
 	public static var instance:Controls;

@@ -16,6 +16,7 @@ import substates.options.GraphicsSubState;
 import substates.options.AudioSubState;
 import substates.options.GameplaySubState;
 
+@:headerInclude("3ds.h")
 class OptionsState extends GameState
 {
 	private var selected:Int = 0;

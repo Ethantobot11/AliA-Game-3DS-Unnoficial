@@ -21,6 +21,7 @@ using StringTools;
  * Animation workspace. UP/DOWN animation | LEFT/RIGHT fps | L+UP/DOWN character file |
  * X add anim | Y toggle loop | SELECT remove anim | START save (sdmc) | B back.
  */
+@:headerInclude("3ds.h")
 class AnimationEditorState extends GameState
 {
 	var controls(get, never):Controls;
