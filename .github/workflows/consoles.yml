@@ -121,15 +121,35 @@ jobs:
       - name: Prepare Banner Audio (3DS)
         if: inputs.name == 'Nintendo 3DS'
         run: |
+          echo "=== Checking for banner audio ==="
+          ls -lh assets/resources/ || echo "resources dir not found"
+          
           if [ -f "assets/resources/audio_banner.wav" ]; then
+            echo "Copying audio_banner.wav to audio.wav..."
             cp assets/resources/audio_banner.wav assets/resources/audio.wav
+            echo "Verifying copy..."
+            ls -lh assets/resources/audio.wav
+          else
+            echo "ERROR: audio_banner.wav not found! Banner will use fallback sound."
+            echo "Creating silent fallback..."
+            ffmpeg -y -f lavfi -i anullsrc=r=32768:cl=mono -t 3 -c:a pcm_s16le assets/resources/audio.wav
           fi
 
       - name: Verify Banner Audio Format
         if: inputs.name == 'Nintendo 3DS'
         run: |
+          echo "=== Final banner audio check ==="
           ffprobe -v error -show_entries stream=sample_rate,channels,bits_per_sample,codec_name \
             -of default=noprint_wrappers=1 assets/resources/audio.wav
+          SAMPLE_RATE=$(ffprobe -v error -select_streams a:0 -show_entries stream=sample_rate -of csv=p=0 assets/resources/audio.wav)
+          CHANNELS=$(ffprobe -v error -select_streams a:0 -show_entries stream=channels -of csv=p=0 assets/resources/audio.wav)
+          echo "Sample rate: $SAMPLE_RATE (need 32768)"
+          echo "Channels: $CHANNELS (need 1)"
+          if [ "$SAMPLE_RATE" != "32768" ] || [ "$CHANNELS" != "1" ]; then
+            echo "::warning::Banner audio format is incorrect! Home Menu may use fallback sound."
+          else
+            echo "✓ Banner audio format is correct!"
+          fi
 
       - name: Build and Install 3DS Audio Libraries (3DS)
         if: inputs.name == 'Nintendo 3DS'
