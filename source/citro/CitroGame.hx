@@ -14,13 +14,13 @@ import haxe3ds.OS;
 
 import cpp.UInt64;
 
-@:headerCode("
+@:headerCode('
 #include <citro2d.h>
 #include <citro3d.h>
 extern C3D_RenderTarget* topScreen;
 extern C3D_RenderTarget* bottomScreen;
 extern "C" void citroResetTextBuffer();
-")
+')
 
 @:cppFileCode('
 C3D_RenderTarget* topScreen = nullptr;
