@@ -41,9 +41,19 @@ class TitleState extends GameState
 		bg.bottom = false;
 		add(bg);
 
+		var fontPath = "romfs:/assets/fonts/alafandy.bcfnt";
+		var fontLoaded = false;
+		var testText = new CitroText(0, 0, "");
+		fontLoaded = testText.loadFont(fontPath);
+		testText.destroy();
+		
+		if (!fontLoaded) {
+			trace('[TitleState] WARNING: Custom font failed to load, using system font');
+		}
+
 		if (initialized)
 		{
-			startTitleScreen();
+			startTitleScreen(fontLoaded ? fontPath : null);
 		}
 		else
 		{
@@ -126,14 +136,14 @@ class TitleState extends GameState
 		}, 1);
 	}
 
-	private function startTitleScreen():Void
+	private function startTitleScreen(?fontPath:String):Void
 	{
 		if (titleReady) return;
 		initialized = true;
 		introStarted = true;
 		titleReady = true;
 
-        CitroG.sound.stopMusic();
+		CitroG.sound.stopMusic();
 
 		if (person != null) { person.destroy(); person = null; }
 		if (present != null) { present.destroy(); present = null; }
@@ -142,7 +152,7 @@ class TitleState extends GameState
 		title.alignment = Align.CENTER;
 		title.scale.set(0.85, 0.85);
 		title.color = 0xFFFFFFFF;
-		title.loadFont("romfs:/assets/fonts/alafandy.bcfnt");
+		if (fontPath != null) title.loadFont(fontPath);
 		title.bottom = false;
 		add(title);
 		fadeIn(title, 0.85);
@@ -151,7 +161,7 @@ class TitleState extends GameState
 		press.alignment = Align.CENTER;
 		press.scale.set(0.45, 0.45);
 		press.color = 0xFFFFFFFF;
-		press.loadFont("romfs:/assets/fonts/alafandy.bcfnt");
+		if (fontPath != null) press.loadFont(fontPath);
 		press.bottom = false;
 		add(press);
 		CitroTimer.start(0.25, function() if (press != null) fadeIn(press, 0.65), 1);

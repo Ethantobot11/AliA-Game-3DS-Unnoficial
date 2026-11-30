@@ -35,7 +35,7 @@ import citro.CitroG;
 		'infinitePower' => false,
 	];
 	public var safeFrames:Float = 10;
-	public var showFPS:Bool = false;
+	public var showFPS:Bool = true;
 	public var flashing:Bool = true;
 	public var shaders:Bool = true;
 	public var cacheOnGPU:Bool = true;

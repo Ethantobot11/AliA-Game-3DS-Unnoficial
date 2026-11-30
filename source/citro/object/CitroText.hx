@@ -178,18 +178,26 @@ class CitroText extends CitroObject {
 		if (CitroG.caches.cache.exists(path)) {
 			untyped __cpp__('
 				defaultFont = (C2D_Font){0};
-				success = defaultFont != nullptr
+				success = defaultFont != nullptr;
 			', CitroG.caches.get(path));
 		}
-
+		
 		if (!success) {
 			success = untyped __cpp__('(defaultFont = C2D_FontLoad(path.c_str())) != NULL');
 			if (success) {
 				CitroG.caches.set(path, untyped __cpp__('defaultFont'));
+			} else {
+				trace('[CitroText] Failed to load font: $path');
+				untyped __cpp__('defaultFont = fnt;');
+				return false;
 			}
 		}
-
-		return success;
+		
+		if (text.length > 0) {
+			untyped __cpp__('textUtil::createText(this);');
+		}
+		
+		return true;
 	}
 
 	/**
