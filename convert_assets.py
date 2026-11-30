@@ -21,51 +21,29 @@ def get_tool_path(tool_name: str) -> str:
     return tool_name
 
 def convert_banner_audio():
-    """Convert assets/resources/audio.wav to 3DS banner-compliant format."""
+    """Match the known-working haxe3ds banner format: 44100 Hz, stereo, 16-bit PCM."""
     src = "assets/resources/audio.wav"
     dst = "assets/resources/audio_banner.wav"
-    
     if not os.path.exists(src):
         print(f"  WARNING: Source audio not found: {src}")
-        print(f"  Creating silent banner audio instead...")
         try:
-            subprocess.run([
-                "ffmpeg", "-y", "-f", "lavfi", "-i", "anullsrc=r=32768:cl=mono",
-                "-t", "3", "-c:a", "pcm_s16le", dst
-            ], check=True)
+            subprocess.run(["ffmpeg", "-y", "-f", "lavfi", "-i",
+                            "anullsrc=r=44100:cl=stereo", "-t", "2",
+                            "-c:a", "pcm_s16le", dst], check=True)
             print(f"  Silent banner audio created: {dst}")
         except Exception as e:
-            print(f"  ERROR: Could not create silent audio: {e}")
+            print(f"  ERROR: {e}")
         return
-    
-    print(f"  Converting banner audio: {src} -> {dst}")
     try:
-        result = subprocess.run([
+        subprocess.run([
             "ffmpeg", "-y", "-i", src,
-            "-ac", "1",
-            "-ar", "32768",
+            "-ac", "2",
+            "-ar", "44100",
             "-sample_fmt", "s16",
             "-t", "3",
             dst
         ], check=True, capture_output=True, text=True)
-        
-        if os.path.exists(dst):
-            print(f"  ✓ Banner audio prepared: {dst}")
-            verify = subprocess.run([
-                "ffprobe", "-v", "error",
-                "-show_entries", "stream=sample_rate,channels,codec_name",
-                "-of", "default=noprint_wrappers=1",
-                dst
-            ], capture_output=True, text=True)
-            print(f"  Output format:\n{verify.stdout}")
-        else:
-            print(f"  ERROR: Output file not created: {dst}")
-            if result.stderr:
-                print(f"  FFmpeg error: {result.stderr}")
-    except subprocess.CalledProcessError as e:
-        print(f"  ERROR: FFmpeg failed with code {e.returncode}")
-        if e.stderr:
-            print(f"  Error output: {e.stderr}")
+        print(f"  ✓ Banner audio prepared: {dst}")
     except Exception as e:
         print(f"  ERROR: Could not prepare banner audio: {e}")
 

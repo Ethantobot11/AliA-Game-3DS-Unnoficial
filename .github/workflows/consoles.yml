@@ -143,12 +143,12 @@ jobs:
             -of default=noprint_wrappers=1 assets/resources/audio.wav
           SAMPLE_RATE=$(ffprobe -v error -select_streams a:0 -show_entries stream=sample_rate -of csv=p=0 assets/resources/audio.wav)
           CHANNELS=$(ffprobe -v error -select_streams a:0 -show_entries stream=channels -of csv=p=0 assets/resources/audio.wav)
-          echo "Sample rate: $SAMPLE_RATE (need 32768)"
-          echo "Channels: $CHANNELS (need 1)"
-          if [ "$SAMPLE_RATE" != "32768" ] || [ "$CHANNELS" != "1" ]; then
-            echo "::warning::Banner audio format is incorrect! Home Menu may use fallback sound."
+          echo "Sample rate: $SAMPLE_RATE (need 44100)"
+          echo "Channels: $CHANNELS (need 2)"
+          if [ "$SAMPLE_RATE" != "44100" ] || [ "$CHANNELS" != "2" ]; then
+            echo "::warning::Banner audio format is incorrect! Home Menu will use the fallback chime."
           else
-            echo "✓ Banner audio format is correct!"
+            echo "✓ Banner audio format matches the working haxe3ds reference!"
           fi
 
       - name: Build and Install 3DS Audio Libraries (3DS)
