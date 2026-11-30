@@ -14,14 +14,12 @@ import haxe3ds.OS;
 
 import cpp.UInt64;
 
-/**
- * Literally everything to set up citro engine.
- */
 @:headerCode("
 #include <citro2d.h>
 #include <citro3d.h>
 extern C3D_RenderTarget* topScreen;
 extern C3D_RenderTarget* bottomScreen;
+extern void citroResetTextBuffer();
 ")
 
 @:cppFileCode('
@@ -83,8 +81,7 @@ class CitroGame {
 				C3D_FrameBegin(C3D_FRAME_SYNCDRAW);
 				C2D_TargetClear(topScreen, 0xFF1D1D24);
 				C2D_TargetClear(bottomScreen, 0xFF000000);
-				extern "C" void citroResetTextBuffer();
-    			::citroResetTextBuffer();
+				citroResetTextBuffer();
 			');
 
 			CitroTween.update();
