@@ -36,19 +36,24 @@ class TitleState extends GameState
 		Paths.clearStoredMemory();
 		ClientPrefs.loadPrefs();
 
+		var bg = new CitroSprite(0, 0);
+		bg.makeGraphic(CitroG.WIDTH, CitroG.HEIGHT, 0xFF000000);
+		bg.bottom = false;
+		add(bg);
+
 		if (initialized)
-        {
-            startTitleScreen();
-        }
-        else
-        {
-            CitroTimer.start(0.25, function()
-            {
-                startVideo("alafandy_intro");
-                if (videoCutscene != null)
-                    CitroG.sound.playMusic(Paths.getPath('videos/alafandy_intro.cwav'), 1.0, false);
-            }, 1);
-        }
+		{
+			startTitleScreen();
+		}
+		else
+		{
+			CitroTimer.start(0.25, function()
+			{
+				startVideo("alafandy_intro");
+				if (videoCutscene != null)
+					CitroG.sound.playMusic(Paths.getPath('videos/alafandy_intro.cwav'), 1.0, false);
+			}, 1);
+		}
 	}
 
 	private function hasInput():Bool
@@ -82,12 +87,14 @@ class TitleState extends GameState
 
 	private function fadeIn(obj:CitroObject, dur:Float, ?done:Void->Void):Void
 	{
+		if (obj == null || obj.isDestroyed) return;
 		obj.alpha = 0;
 		fades.push({obj: obj, from: 0, to: 1, t: 0, dur: dur, done: done});
 	}
 
 	private function fadeOut(obj:CitroObject, dur:Float, ?done:Void->Void):Void
 	{
+		if (obj == null || obj.isDestroyed) return;
 		fades.push({obj: obj, from: obj.alpha, to: 0, t: 0, dur: dur, done: done});
 	}
 
