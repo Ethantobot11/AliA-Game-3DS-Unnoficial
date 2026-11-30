@@ -5,61 +5,29 @@ import citro.backend.CitroColor;
 using StringTools;
 
 enum abstract Align(Int) {
-	/**
-	 * Sets the text's alignment to the left screen.
-	 */
 	var LEFT;
-
-	/**
-	 * Sets the text's alignment to the center screen.
-	 */
 	var CENTER;
-
-	/**
-	 * Sets the text's alignment to the right screen.
-	 */
 	var RIGHT;
 }
 
 enum abstract BorderStyle(Int) {
-	/**
-	 * Do not display any border to it.
-	 */
 	var NONE;
-
-	/**
-	 * Displays border in all direction even diagonal.
-	 */
 	var OUTLINE;
-
-	/**
-	 * Displays a shadowy text (`y++` then `x--`);
-	 */
 	var SHADOW;
 }
 
-/**
- * Text Class for making, styling, and Making some useful modification for this text.
- */
 @:cppFileCode('
 #include "haxe3ds_Utils.h"
 
 static C2D_Font fnt = NULL;
 static C2D_TextBuf sbuf = NULL;
-static int lastFrameId = -1;
-
-extern "C" void citroResetTextBuffer() {
-    if (sbuf != NULL) {
-        C2D_TextBufClear(sbuf);
-    }
-}
+const Float offsets[8][2] = {{-1, -1}, {1, -1}, {-1, 1}, {1, 1}, {1, 0}, {-1, 0}, {0, 1}, {0, -1}};
 
 namespace textUtil {
 void createText(citro::object::CitroText_obj* value) {
-    
     if (value->defaultFont == NULL) value->defaultFont = fnt;
     if (sbuf == NULL) {
-        sbuf = C2D_TextBufNew(4096); // Increase size
+        sbuf = C2D_TextBufNew(4096);
     }
 
     C2D_TextFontParse(&value->c2dText, value->defaultFont, sbuf, value->text.utf8_str());
@@ -76,46 +44,16 @@ void createText(citro::object::CitroText_obj* value) {
 #include <citro2d.h>
 #include <citro3d.h>
 ')
-@:headerClassCode('C2D_Font defaultFont;')
+@:headerClassCode('C2D_Font defaultFont; C2D_Text c2dText;')
 class CitroText extends CitroObject {
-	/**
-	 * The current text being displayed in screen.
-	 */
 	public var text:String = "";
-
-	/**
-	 * Current alignment usage.
-	 * 
-	 * ### Warning:
-	 * If added to camera and not in state, it will mess up! Leave it as `LEFT`.
-	 */
 	public var alignment:Align = LEFT;
-
-	/**
-	 * Current color for this border
-	 */
 	public var borderColor:CitroColor = 0xFF000000;
-
-	/**
-	 * Current size of this border.
-	 */
 	public var borderSize:Float = 1;
-
-	/**
-	 * Style to use as.
-	 * @see borderStyle enum
-	 */
 	public var borderStyle:BorderStyle = NONE;
 
-	/**
-	 * Creates a new object text that can display whetever text you wanna use, or have fun with it.
-	 * @param x The X position to use.
-	 * @param y The Y position to use.
-	 * @param Text The current text string to use.
-	 */
 	public function new(x:Float = 0, y:Float = 0, Text:String = "") {
 		super();
-
 		this.x = x;
 		this.y = y;
 		this.text = Text;
@@ -124,13 +62,10 @@ class CitroText extends CitroObject {
 			if (sbuf == NULL) {
 				fnt = C2D_FontLoadSystem(CFG_REGION_USA);
 				sbuf = C2D_TextBufNew(512);
-			} textUtil::createText(this) // {0}
+			} textUtil::createText(this)
 		', this.scale);
 	}
 
-		/**
-	 * Updates and draws the text.
-	 */
 	override function update():Bool {
 		if (text.length == 0 || !super.update()) return false;
 
@@ -176,10 +111,6 @@ class CitroText extends CitroObject {
 		return true;
 	}
 
-	/**
-	 * Loads a font path provided.
-	 * @param path The file path to use, also make sure it's converted to BCFNT.
-	 */
 	public function loadFont(path:String):Bool {
 		var success = false;
 		if (CitroG.caches.cache.exists(path)) {
@@ -207,13 +138,6 @@ class CitroText extends CitroObject {
 		return true;
 	}
 
-	/**
-	 * Sets all of border related variables to whatever you like, returns the same variable if you want to chain it.
-	 * @param color The Border Color to use, Defaults to Black.
-	 * @param size The Size for the Border to use, Defaults to 1.
-	 * @param style The Style for the Border to use, Defaults to OUTLINE.
-	 * @return The same variable if you want to chain them.
-	 */
 	inline public function setBorderStyle(color:CitroColor = 0xFF000000, size:Float = 1, style:BorderStyle = OUTLINE):CitroText {
 		borderColor = color;
 		borderSize = size;
