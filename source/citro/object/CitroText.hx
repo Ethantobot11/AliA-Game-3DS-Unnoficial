@@ -46,20 +46,29 @@ enum abstract BorderStyle(Int) {
 
 static C2D_Font fnt = NULL;
 static C2D_TextBuf sbuf = NULL;
-C2D_Text c2dText;
+static int lastFrameId = -1;
 
-const Float offsets[8][2] = {{-1, -1}, {1, -1}, {-1, 1}, {1, 1}, {1, 0}, {-1, 0}, {0, 1}, {0, -1}};
+extern "C" void citroResetTextBuffer() {
+    if (sbuf != NULL) {
+        C2D_TextBufClear(sbuf);
+    }
+}
 
 namespace textUtil {
 void createText(citro::object::CitroText_obj* value) {
-	C2D_TextBufClear(sbuf);
-	C2D_TextFontParse(&c2dText, value->defaultFont ? value->defaultFont : fnt, sbuf, value->text.utf8_str());
-	C2D_TextOptimize(&c2dText);
+    
+    if (value->defaultFont == NULL) value->defaultFont = fnt;
+    if (sbuf == NULL) {
+        sbuf = C2D_TextBufNew(4096); // Increase size
+    }
 
-	float width, height;
-	C2D_TextGetDimensions(&c2dText, value->scale->x, value->scale->y, &width, &height);
-	value->width = width;
-	value->height = height;
+    C2D_TextFontParse(&value->c2dText, value->defaultFont, sbuf, value->text.utf8_str());
+    C2D_TextOptimize(&value->c2dText);
+
+    float width, height;
+    C2D_TextGetDimensions(&value->c2dText, value->scale->x, value->scale->y, &width, &height);
+    value->width = width;
+    value->height = height;
 }
 }')
 
@@ -123,21 +132,19 @@ class CitroText extends CitroObject {
 	 * Updates and draws the text.
 	 */
 	override function update():Bool {
-		if (text.length == 0 || !super.update()) {
-			return false;
-		}
+		if (text.length == 0 || !super.update()) return false;
 
-		untyped __cpp__('
+		untyped __cpp__('			
 			textUtil::createText(this);
 			float newX = x, sw = scale->x, sh = scale->y;
-
+			
 			u32 fl = C2D_WithColor;
 			switch (alignment) {
 				case 0: break;
 				case 1: newX += {0} ? (320 - width) / 2 : (400 - width) / 2; break;
 				case 2: newX += {0} ? 320 - width : 400 - width; break;
 			}
-
+			
 			C3D_Mtx matrix;
 			Mtx_Diagonal(&matrix, 1.0f, 1.0f, 1.0f, 1.0f);
 			C2D_ViewSave(&matrix);
@@ -146,23 +153,23 @@ class CitroText extends CitroObject {
 			C2D_ViewRotateDegrees(angle);
 			C2D_ViewScale(sw, sh);
 			C2D_ViewTranslate(-width / 2.0, -height / 2.0);
-
+			
 			if (borderStyle != 0 && borderSize >= 0) {
 				CONVERT_TO_COMPATIBLE_COLOR(borderColor)
 				switch(borderStyle) {
 					case 1: {
-						for (int i = 0; i < 8; i++) C2D_DrawText(&c2dText, fl, (offsets[i][0] * borderSize), (offsets[i][1] * borderSize), 0, 1, 1, finalColor);
+						for (int i = 0; i < 8; i++) C2D_DrawText(&this->c2dText, fl, (offsets[i][0] * borderSize), (offsets[i][1] * borderSize), 0, 1, 1, finalColor);
 						break;
 					}
 					case 2: {
-						for (int i = 1; i < borderSize + 1; i++) C2D_DrawText(&c2dText, fl, -i, i, 0, 1, 1, finalColor);
+						for (int i = 1; i < borderSize + 1; i++) C2D_DrawText(&this->c2dText, fl, -i, i, 0, 1, 1, finalColor);
 						break;
 					}
 				}
 			}
-
+			
 			CONVERT_TO_COMPATIBLE_COLOR(color)
-			C2D_DrawText(&c2dText, fl, 0, 0, 0, 1, 1, finalColor);
+			C2D_DrawText(&this->c2dText, fl, 0, 0, 0, 1, 1, finalColor);
 			C2D_ViewRestore(&matrix)
 		', bottom);
 
