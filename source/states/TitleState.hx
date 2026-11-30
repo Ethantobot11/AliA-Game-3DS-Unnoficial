@@ -142,6 +142,7 @@ class TitleState extends GameState
 		title.alignment = Align.CENTER;
 		title.scale.set(0.85, 0.85);
 		title.color = 0xFFFFFFFF;
+		title.loadFont("romfs:/assets/fonts/alafandy.bcfnt");
 		title.bottom = false;
 		add(title);
 		fadeIn(title, 0.85);
@@ -150,6 +151,7 @@ class TitleState extends GameState
 		press.alignment = Align.CENTER;
 		press.scale.set(0.45, 0.45);
 		press.color = 0xFFFFFFFF;
+		press.loadFont("romfs:/assets/fonts/alafandy.bcfnt");
 		press.bottom = false;
 		add(press);
 		CitroTimer.start(0.25, function() if (press != null) fadeIn(press, 0.65), 1);

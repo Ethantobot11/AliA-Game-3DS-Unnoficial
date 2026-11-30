@@ -32,16 +32,16 @@ class SelectState extends GameState
 		if (CitroG.sound.currentMusic == null || !CitroG.sound.currentMusic.isPlaying)
 			CitroG.sound.playMusic(Paths.music('menus/menu'), 1.0, true);
 
-		t = new CitroText(0, 14, "");
+		t = new CitroText(0, 20, "");
 		t.alignment = Align.CENTER;
-		t.scale.set(0.5, 0.5);
+		t.scale.set(0.45, 0.45);
 		t.color = 0xFFFFFFFF;
 		t.bottom = false;
 		add(t);
 
-		statusTxt = new CitroText(0, 220, "");
+		statusTxt = new CitroText(0, 200, "");
 		statusTxt.alignment = Align.CENTER;
-		statusTxt.scale.set(0.35, 0.35);
+		statusTxt.scale.set(0.32, 0.32);
 		statusTxt.color = 0xFFFFFF00;
 		statusTxt.bottom = false;
 		add(statusTxt);

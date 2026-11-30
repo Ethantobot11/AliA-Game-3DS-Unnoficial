@@ -15,6 +15,7 @@ class FPSCounter extends CitroText
 
 	private var times:Array<Float> = [];
 	private var deltaTimeout:Float = 0;
+	private var fontLoaded:Bool = false;
 
 	public function new(x:Float = 10, y:Float = 3, color:Int = 0xFFFFFFFF)
 	{
@@ -26,6 +27,10 @@ class FPSCounter extends CitroText
 
 	override public function update():Bool
 	{
+		if (!fontLoaded) {
+			fontLoaded = loadFont("romfs:/assets/fonts/alafandy.bcfnt");
+		}
+
 		final now:Float = haxe.Timer.stamp() * 1000;
 		times.push(now);
 		while (times.length > 0 && times[0] < now - 1000) times.shift();

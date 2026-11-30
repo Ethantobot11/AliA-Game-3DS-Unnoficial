@@ -3,19 +3,20 @@ package substates;
 import citro.CitroG;
 import citro.state.CitroSubState;
 import citro.object.CitroText;
-import citro.object.CitroText; 
+import citro.object.CitroSprite;
+import citro.object.Align;
 import haxe3ds.services.HID;
 import haxe3ds.services.HID.HIDKey;
 import data.backend.GameState;
 import data.backend.Paths;
 import states.MenuState;
 
-@:headerInclude("3ds.h")
 class PauseSubState extends CitroSubState
 {
 	private var selected:Int = 0;
 	private final options:Array<String> = ['RESUME', 'RESTART', 'QUIT'];
 	private var menuText:CitroText;
+	private var bg:CitroSprite;
 
 	public function new()
 	{
@@ -25,12 +26,19 @@ class PauseSubState extends CitroSubState
 	override public function create()
 	{
 		super.create();
-		menuText = new CitroText(0, 70, "");
+		bg = new CitroSprite(0, 0);
+		bg.makeGraphic(CitroG.BOTTOM_WIDTH, CitroG.HEIGHT, 0xCC000000);
+		bg.bottom = true;
+		add(bg);
+
+		menuText = new CitroText(0, 80, "");
 		menuText.alignment = Align.CENTER;
 		menuText.scale.set(0.5, 0.5);
 		menuText.color = 0xFFFFFFFF;
+		menuText.loadFont("romfs:/assets/fonts/alafandy.bcfnt");
 		menuText.bottom = true;
 		add(menuText);
+		
 		refresh();
 	}
 

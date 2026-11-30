@@ -33,9 +33,9 @@ class OptionsState extends GameState
 		bg.bottom = false;
 		add(bg);
 
-		text = new CitroText(0, 40, "");
+		text = new CitroText(0, 30, "");
 		text.alignment = Align.CENTER;
-		text.scale.set(0.5, 0.5);
+		text.scale.set(0.45, 0.45);
 		text.color = 0xFFFFFFFF;
 		text.bottom = false;
 		add(text);

@@ -21,19 +21,28 @@ def get_tool_path(tool_name: str) -> str:
     return tool_name
 
 def convert_banner_audio():
-    """Match the known-working haxe3ds banner format: 44100 Hz, stereo, 16-bit PCM."""
+    """Convert assets/resources/audio.wav to 3DS banner-compliant format."""
     src = "assets/resources/audio.wav"
     dst = "assets/resources/audio_banner.wav"
+    
     if not os.path.exists(src):
         print(f"  WARNING: Source audio not found: {src}")
-        try:
-            subprocess.run(["ffmpeg", "-y", "-f", "lavfi", "-i",
-                            "anullsrc=r=44100:cl=stereo", "-t", "2",
-                            "-c:a", "pcm_s16le", dst], check=True)
-            print(f"  Silent banner audio created: {dst}")
-        except Exception as e:
-            print(f"  ERROR: {e}")
         return
+    
+    try:
+        result = subprocess.run([
+            "ffprobe", "-v", "error",
+            "-show_entries", "format=duration",
+            "-of", "default=noprint_wrappers=1:nokey=1",
+            src
+        ], capture_output=True, text=True, check=True)
+        duration = float(result.stdout.strip())
+        if duration < 0.1:
+            print(f"  WARNING: Source audio is too short ({duration}s)")
+            return
+    except:
+        pass
+    
     try:
         subprocess.run([
             "ffmpeg", "-y", "-i", src,
@@ -41,11 +50,23 @@ def convert_banner_audio():
             "-ar", "44100",
             "-sample_fmt", "s16",
             "-t", "3",
+            "-af", "volume=2.0",
             dst
         ], check=True, capture_output=True, text=True)
+        
+        verify = subprocess.run([
+            "ffprobe", "-v", "error",
+            "-show_entries", "stream=duration,bit_rate",
+            "-of", "default=noprint_wrappers=1",
+            dst
+        ], capture_output=True, text=True)
+        
         print(f"  ✓ Banner audio prepared: {dst}")
+        print(f"  Output info:\n{verify.stdout}")
     except Exception as e:
         print(f"  ERROR: Could not prepare banner audio: {e}")
+        if hasattr(e, 'stderr'):
+            print(f"  FFmpeg error: {e.stderr}")
 
 def main():
     os.makedirs("assets/romfs/haxe3ds", exist_ok=True)

@@ -28,7 +28,7 @@ class Main
 		Achievements.load();
 		#end
 
-		fpsVar = new FPSCounter(10, 3);
+		fpsVar = new FPSCounter();
 		fpsVar.visible = ClientPrefs.data.showFPS;
 		CitroG.globalOverlay = fpsVar;
 

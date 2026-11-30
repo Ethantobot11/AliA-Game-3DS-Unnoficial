@@ -57,27 +57,27 @@ class BaseOptionsMenu extends CitroSubState
 	{
 		super.create();
 
-		heading = new CitroText(0, 10, title);
+		heading = new CitroText(0, 8, title);
 		heading.alignment = Align.CENTER;
-		heading.scale.set(0.6, 0.6);
+		heading.scale.set(0.55, 0.55);
 		heading.color = 0xFFFFFFFF;
 		heading.bottom = true;
 		add(heading);
 
 		for (i in 0...rows.length)
 		{
-			var label = new CitroText(0, 56 + i * 22, "");
+			var label = new CitroText(0, 48 + i * 20, "");
 			label.alignment = Align.CENTER;
-			label.scale.set(0.45, 0.45);
+			label.scale.set(0.42, 0.42);
 			label.color = 0xFFFFFFFF;
 			label.bottom = true;
 			labels.push(label);
 			add(label);
 		}
 
-		help = new CitroText(0, 212, "");
+		help = new CitroText(0, 208, "");
 		help.alignment = Align.CENTER;
-		help.scale.set(0.35, 0.35);
+		help.scale.set(0.32, 0.32);
 		help.color = 0xFFAAAAAA;
 		help.bottom = true;
 		add(help);

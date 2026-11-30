@@ -39,11 +39,12 @@ class MenuState extends CitroState
 
 		for (i in 0...optionShit.length)
 		{
-			var baseX:Float = 40;
-			var baseY:Float = 20;
-			var menuItem = new CitroSprite(baseX + (i * 180), baseY + (i * 135));
+			var itemX:Float = 100;
+			var itemY:Float = 40 + (i * 45);
+			var menuItem = new CitroSprite(itemX, itemY);
 			menuItem.loadGraphic('romfs:/assets/images/menus/Menus/${optionShit[i]}_button.t3x');
-			menuItem.bottom = true;
+			menuItem.bottom = false;
+			menuItem.scale.set(0.5, 0.5);
 			menuItems.add(menuItem);
 		}
 		changeItem();
@@ -103,10 +104,10 @@ class MenuState extends CitroState
 			var item = menuItems.members[i];
 			if (i == curSelected) {
 				item.alpha = 1.0;
-				item.scale.x = 0.9; item.scale.y = 0.9;
+				item.scale.set(0.6, 0.6); 
 			} else {
 				item.alpha = 0.6;
-				item.scale.x = 0.75; item.scale.y = 0.75;
+				item.scale.set(0.5, 0.5);
 			}
 		}
 	}
