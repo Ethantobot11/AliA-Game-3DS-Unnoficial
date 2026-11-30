@@ -27,8 +27,10 @@ class FPSCounter extends CitroText
 
 	override public function update():Bool
 	{
-		if (!fontLoaded) {
-			fontLoaded = loadFont("romfs:/assets/fonts/alafandy.bcfnt");
+		if (ClientPrefs.data.customFPSFont) {
+			if (!fontLoaded) {
+				customFPSFont = loadFont("romfs:/assets/fonts/alafandy.bcfnt");
+			}
 		}
 
 		final now:Float = haxe.Timer.stamp() * 1000;

@@ -26,6 +26,12 @@ class GraphicsSubState extends BaseOptionsMenu
             "Show the FPS counter."
         );
 
+        addBool(
+            "Custom FPS Font",
+            "customFPSFont",
+            "Allow or not the custom font on the fps."
+        );
+
         addInt(
             "Framerate",
             "framerate",

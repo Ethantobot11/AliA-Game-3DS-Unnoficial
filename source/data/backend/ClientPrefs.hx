@@ -37,6 +37,7 @@ import citro.CitroG;
 	public var safeFrames:Float = 10;
 	public var showFPS:Bool = true;
 	public var flashing:Bool = true;
+	public var customFPSFont:Bool = true;
 	public var shaders:Bool = true;
 	public var cacheOnGPU:Bool = true;
 	public var framerate:Int = 60;
