@@ -19,7 +19,7 @@ import cpp.UInt64;
 #include <citro3d.h>
 extern C3D_RenderTarget* topScreen;
 extern C3D_RenderTarget* bottomScreen;
-extern void citroResetTextBuffer();
+extern "C" void citroResetTextBuffer();
 ")
 
 @:cppFileCode('
