@@ -29,7 +29,7 @@ class FPSCounter extends CitroText
 	{
 		if (ClientPrefs.data.customFPSFont) {
 			if (!fontLoaded) {
-				customFPSFont = loadFont("romfs:/assets/fonts/alafandy.bcfnt");
+				fontLoaded = loadFont("romfs:/assets/fonts/alafandy.bcfnt");
 			}
 		}
 
