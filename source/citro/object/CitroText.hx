@@ -21,6 +21,14 @@ enum abstract BorderStyle(Int) {
 
 static C2D_Font fnt = NULL;
 static C2D_TextBuf sbuf = NULL;
+static int lastFrameId = -1;
+
+extern "C" void citroResetTextBuffer() {
+    if (sbuf != NULL) {
+        C2D_TextBufClear(sbuf);
+    }
+}
+	
 const Float offsets[8][2] = {{-1, -1}, {1, -1}, {-1, 1}, {1, 1}, {1, 0}, {-1, 0}, {0, 1}, {0, -1}};
 
 namespace textUtil {
