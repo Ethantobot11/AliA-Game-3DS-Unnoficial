@@ -21,52 +21,58 @@ def get_tool_path(tool_name: str) -> str:
     return tool_name
 
 def convert_banner_audio():
-    """Convert assets/resources/audio.wav to 3DS banner-compliant format."""
+    """Convert assets/resources/audio.wav to 3DS banner-compliant format (44100 Hz stereo)."""
     src = "assets/resources/audio.wav"
     dst = "assets/resources/audio_banner.wav"
     
     if not os.path.exists(src):
         print(f"  WARNING: Source audio not found: {src}")
+        print(f"  Creating silent 44100 Hz stereo fallback...")
+        try:
+            subprocess.run([
+                "ffmpeg", "-y", "-f", "lavfi", "-i", "anullsrc=r=44100:cl=stereo",
+                "-t", "3", "-c:a", "pcm_s16le", dst
+            ], check=True)
+            print(f"  Silent banner audio created: {dst}")
+        except Exception as e:
+            print(f"  ERROR: Could not create silent audio: {e}")
         return
+    
+    print(f"  Converting banner audio: {src} -> {dst}")
+    print(f"  Target format: 44100 Hz, stereo, 16-bit PCM, max 3 seconds")
     
     try:
         result = subprocess.run([
-            "ffprobe", "-v", "error",
-            "-show_entries", "format=duration",
-            "-of", "default=noprint_wrappers=1:nokey=1",
-            src
-        ], capture_output=True, text=True, check=True)
-        duration = float(result.stdout.strip())
-        if duration < 0.1:
-            print(f"  WARNING: Source audio is too short ({duration}s)")
-            return
-    except:
-        pass
-    
-    try:
-        subprocess.run([
             "ffmpeg", "-y", "-i", src,
             "-ac", "2",
             "-ar", "44100",
             "-sample_fmt", "s16",
             "-t", "3",
-            "-af", "volume=2.0",
             dst
         ], check=True, capture_output=True, text=True)
         
-        verify = subprocess.run([
-            "ffprobe", "-v", "error",
-            "-show_entries", "stream=duration,bit_rate",
-            "-of", "default=noprint_wrappers=1",
-            dst
-        ], capture_output=True, text=True)
-        
-        print(f"  ✓ Banner audio prepared: {dst}")
-        print(f"  Output info:\n{verify.stdout}")
+        if os.path.exists(dst):
+            verify = subprocess.run([
+                "ffprobe", "-v", "error",
+                "-show_entries", "stream=sample_rate,channels,codec_name,duration",
+                "-of", "default=noprint_wrappers=1",
+                dst
+            ], capture_output=True, text=True)
+            
+            print(f"  ✓ Banner audio prepared: {dst}")
+            print(f"  Output format:\n{verify.stdout}")
+            size = os.path.getsize(dst)
+            print(f"  File size: {size} bytes (expected ~529244)")
+        else:
+            print(f"  ERROR: Output file not created: {dst}")
+            if result.stderr:
+                print(f"  FFmpeg error: {result.stderr}")
+    except subprocess.CalledProcessError as e:
+        print(f"  ERROR: FFmpeg failed with code {e.returncode}")
+        if e.stderr:
+            print(f"  Error output: {e.stderr}")
     except Exception as e:
         print(f"  ERROR: Could not prepare banner audio: {e}")
-        if hasattr(e, 'stderr'):
-            print(f"  FFmpeg error: {e.stderr}")
 
 def main():
     os.makedirs("assets/romfs/haxe3ds", exist_ok=True)

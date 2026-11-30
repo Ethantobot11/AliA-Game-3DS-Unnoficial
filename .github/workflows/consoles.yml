@@ -146,7 +146,7 @@ jobs:
           echo "Sample rate: $SAMPLE_RATE (need 44100)"
           echo "Channels: $CHANNELS (need 2)"
           if [ "$SAMPLE_RATE" != "44100" ] || [ "$CHANNELS" != "2" ]; then
-            echo "::warning::Banner audio format is incorrect! Home Menu will use the fallback chime."
+            echo "::warning::Banner audio format is incorrect! Home Menu may use fallback sound."
           else
             echo "✓ Banner audio format matches the working haxe3ds reference!"
           fi
