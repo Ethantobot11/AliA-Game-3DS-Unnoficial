@@ -29,13 +29,14 @@ class MenuState extends CitroState
 			CitroG.sound.playMusic("romfs:/assets/music/menus/menu.cwav", 1.0, true);
 		}
 
-		var bg = new CitroSprite(0, 0);
-		bg.loadGraphic("romfs:/assets/menus/Menus/background.t3x");
+		bg = new CitroSprite(0, 0);
+		if (!bg.loadGraphic(Paths.imagePath('menus/Options/background')))
+			bg.makeGraphic(CitroG.WIDTH, CitroG.HEIGHT, 0xFF101722);
 		bg.bottom = false;
-		CitroG.state.add(bg);
+		add(bg);
 
 		var bg2 = new CitroSprite(0, 0);
-		bg2.loadGraphic("romfs:/assets/menus/Menus/background.t3x");
+		bg2.loadGraphic(Paths.imagePath("Menus/Options/background.t3x"));
 		bg2.bottom = true;
 		CitroG.state.add(bg2);
 
