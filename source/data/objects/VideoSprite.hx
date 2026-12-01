@@ -107,6 +107,7 @@ class VideoSprite extends CitroGroup
 					setFrameIndex(0);
 					add(screen);
 				}
+			}
 		}
 
 		if (!loaded)
