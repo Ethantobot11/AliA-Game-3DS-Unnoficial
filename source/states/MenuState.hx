@@ -21,6 +21,7 @@ class MenuState extends CitroState
 	var menuItems:CitroGroup;
 	var selectedSomethin:Bool = false;
 	var optionShit:Array<String> = ['play', 'online', 'options', 'exit'];
+	private var bg:CitroSprite;
 
 	override public function create()
 	{
