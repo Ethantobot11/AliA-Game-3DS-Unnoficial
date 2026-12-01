@@ -54,11 +54,11 @@ class MenuState extends CitroState
 		menuItems = new CitroGroup();
 		add(menuItems);
 
-		var baseX:Float = 10;
+		var baseX:Float = -10;
 		var baseY:Float = 0;
 		var dx:Float = 80;
 		var dy:Float = 50;
-		var baseScale:Float = 0.15;
+		var baseScale:Float = 0.25;
 
 		for (i in 0...optionShit.length)
 		{
@@ -123,8 +123,8 @@ class MenuState extends CitroState
 		if (curSelected >= menuItems.length) curSelected = 0;
 		if (curSelected < 0) curSelected = menuItems.length - 1;
 
-		var baseScale:Float = 0.15;
-		var selectedScale:Float = 0.25;
+		var baseScale:Float = 0.25;
+		var selectedScale:Float = 0.35;
 
 		for (i in 0...menuItems.members.length)
 		{
