@@ -28,12 +28,12 @@ class OptionsState extends GameState
 	{
 		super.create();
 		bg = new CitroSprite(0, 0);
-		if (!bg.loadGraphic(Paths.imagePath('menus/Options/background')))
+		if (!bg.loadGraphic(Paths.image('menus/Options/background')))
 			bg.makeGraphic(CitroG.WIDTH, CitroG.HEIGHT, 0xFF101722);
 		bg.bottom = false;
 		add(bg);
 
-		var bg2 = Paths.imagePath("Menus/Options/background");
+		var bg2 = Paths.image("Menus/Options/background");
 		bg2.bottom = true;
 		add(bg2);
 
