@@ -25,7 +25,7 @@ class BaseOptionsMenu extends CitroSubState
 	{
 		this.category = category;
 		if (title == null) title = "Options";
-		super(0xB2000000);
+		super(0xB2002EC5);
 		buildRows();
 	}
 

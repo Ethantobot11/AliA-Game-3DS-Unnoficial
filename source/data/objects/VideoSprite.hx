@@ -28,6 +28,7 @@ class VideoSprite extends CitroGroup
 	private var skipBG:CitroSprite;
 	private var skipFill:CitroSprite;
 	private var skipLabel:CitroText;
+	private var sheetStart:Int = 0;
 
 	private var videoName:String;
 	private var singleSheet:Bool;
@@ -73,25 +74,39 @@ class VideoSprite extends CitroGroup
 
 			if (singleSheet)
 			{
-				totalFrames = framesPerSheet;
-				if (maxFrames > 0 && maxFrames < totalFrames) totalFrames = maxFrames;
+				loaded = screen.loadGraphic(Paths.getPath('videos/$videoName.t3x'));
 			}
 			else
 			{
-				if (maxFrames <= 0)
+				loaded = screen.loadGraphic(Paths.getPath('videos/${videoName}_0.t3x'));
+				if (!loaded && screen.loadGraphic(Paths.getPath('videos/${videoName}_1.t3x')))
 				{
-					trace('[VideoSprite] multi-sheet requires maxFrames');
-					loaded = false;
+					sheetStart = 1;
+					loaded = true;
 				}
-				else totalFrames = maxFrames;
 			}
 
 			if (loaded)
 			{
-				screen.scale.set(CitroG.WIDTH / frameWidth, CitroG.HEIGHT / frameHeight);
-				setFrameIndex(0);
-				add(screen);
-			}
+				cols = Std.int(screen.sheetWidth / frameWidth);
+				var rows:Int = Std.int(screen.sheetHeight / frameHeight);
+				framesPerSheet = cols * rows;
+				if (singleSheet)
+				{
+					totalFrames = framesPerSheet;
+					if (maxFrames > 0 && maxFrames < totalFrames) totalFrames = maxFrames;
+				}
+				else
+				{
+					if (maxFrames <= 0) { trace('[VideoSprite] multi-sheet needs maxFrames'); loaded = false; }
+					else totalFrames = maxFrames;
+				}
+				if (loaded)
+				{
+					screen.scale.set(CitroG.WIDTH / frameWidth, CitroG.HEIGHT / frameHeight);
+					setFrameIndex(0);
+					add(screen);
+				}
 		}
 
 		if (!loaded)

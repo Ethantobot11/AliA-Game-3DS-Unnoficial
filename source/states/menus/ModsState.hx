@@ -69,6 +69,11 @@ class ModsState extends GameState
 		detailText.bottom = false;
 		add(detailText);
 
+		var bg = new CitroSprite(0, 0);
+		bg.makeGraphic(CitroG.WIDTH, CitroG.HEIGHT, 0xFF0300B4);
+		bg.bottom = false;
+		add(bg);
+
 		var bottomBg = new CitroSprite(0, 0);
 		bottomBg.makeGraphic(CitroG.BOTTOM_WIDTH, CitroG.HEIGHT, 0xFF101722);
 		bottomBg.bottom = true;

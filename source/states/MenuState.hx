@@ -30,7 +30,7 @@ class MenuState extends CitroState
 		}
 
 		var bg = new CitroSprite(0, 0);
-		bg.loadGraphic("romfs:/assets/images/menus/Menus/background.t3x");
+		bg.loadGraphic("romfs:/assets/menus/Menus/background.t3x");
 		bg.bottom = false;
 		CitroG.state.add(bg);
 
@@ -42,7 +42,7 @@ class MenuState extends CitroState
 			var itemX:Float = 100;
 			var itemY:Float = 40 + (i * 45);
 			var menuItem = new CitroSprite(itemX, itemY);
-			menuItem.loadGraphic('romfs:/assets/images/menus/Menus/${optionShit[i]}_button.t3x');
+			menuItem.loadGraphic('romfs:/assets/menus/Menus/${optionShit[i]}_button.t3x');
 			menuItem.bottom = false;
 			menuItem.scale.set(0.5, 0.5);
 			menuItems.add(menuItem);

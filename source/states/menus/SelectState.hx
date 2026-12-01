@@ -32,6 +32,16 @@ class SelectState extends GameState
 		if (CitroG.sound.currentMusic == null || !CitroG.sound.currentMusic.isPlaying)
 			CitroG.sound.playMusic(Paths.music('menus/menu'), 1.0, true);
 
+		var bg = new CitroSprite(0, 0);
+		bg.makeGraphic(CitroG.WIDTH, CitroG.HEIGHT, 0xFF0300B4);
+		bg.bottom = false;
+		add(bg);
+
+		var bottomBg = new CitroSprite(0, 0);
+		bottomBg.makeGraphic(CitroG.BOTTOM_WIDTH, CitroG.HEIGHT, 0xFF101722);
+		bottomBg.bottom = true;
+		add(bottomBg);
+
 		t = new CitroText(0, 20, "");
 		t.alignment = Align.CENTER;
 		t.scale.set(0.45, 0.45);
@@ -42,7 +52,7 @@ class SelectState extends GameState
 		statusTxt = new CitroText(0, 200, "");
 		statusTxt.alignment = Align.CENTER;
 		statusTxt.scale.set(0.32, 0.32);
-		statusTxt.color = 0xFFFFFF00;
+		statusTxt.color = 0xFFFFFFFF;
 		statusTxt.bottom = false;
 		add(statusTxt);
 

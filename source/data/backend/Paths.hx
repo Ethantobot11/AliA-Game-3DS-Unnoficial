@@ -131,7 +131,7 @@ class Paths
 		var path = imagePath(key, library);
 		if (!FileSystem.exists(path))
 		{
-			var alt = getPath('images/$key.$IMAGE_EXT', library);
+			var alt = getPath('$key.$IMAGE_EXT', library);
 			if (FileSystem.exists(alt)) path = alt;
 		}
 		track(path);
@@ -149,7 +149,7 @@ class Paths
 		var path = getPath('$key.cea', library);
 		if (!FileSystem.exists(path))
 		{
-			var alt = getPath('images/$key.cea', library);
+			var alt = getPath('characters/$key.cea', library);
 			if (FileSystem.exists(alt)) path = alt;
 		}
 		track(path);
