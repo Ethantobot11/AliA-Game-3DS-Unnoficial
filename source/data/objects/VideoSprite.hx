@@ -4,12 +4,14 @@ import citro.CitroG;
 import citro.object.CitroGroup;
 import citro.object.CitroSprite;
 import citro.object.CitroText;
+import data.backend.Paths;
 import data.controls.Controls;
 
 /**
- * Plays a video pre-rendered into ONE t3x spritesheet grid.
- * ffmpeg: scale=100:60,fps=15,tile=10x8  ->  tex3ds  ->  intro_sheet.t3x
- * Frames are selected with setSourceRect; no cea/xml required.
+ * Plays a pre-rendered "video" as sprite sheets.
+ *  - singleSheet = true  : one t3x grid  (videos/name.t3x)
+ *  - singleSheet = false : many t3x grids (videos/name_0.t3x, name_1.t3x, ...)
+ *                          each sheet holds cols*rows frames; maxFrames is REQUIRED.
  */
 class VideoSprite extends CitroGroup
 {
@@ -27,21 +29,28 @@ class VideoSprite extends CitroGroup
 	private var skipFill:CitroSprite;
 	private var skipLabel:CitroText;
 
+	private var videoName:String;
+	private var singleSheet:Bool;
 	private var frameWidth:Float;
 	private var frameHeight:Float;
 	private var fps:Float;
 	private var cols:Int = 0;
 	private var totalFrames:Int = 0;
+	private var framesPerSheet:Int = 0;
 	private var curFrame:Int = 0;
+	private var curSheet:Int = 0;
 	private var frameAcc:Float = 0;
 	private var loop:Bool = false;
 	private var paused:Bool = false;
 	private var alreadyDestroyed:Bool = false;
 
 	public function new(videoName:String, isWaiting:Bool, canSkip:Bool = false, shouldLoop:Dynamic = false,
-			?frameWidth:Float = 100, ?frameHeight:Float = 60, ?fps:Float = 15, ?maxFrames:Int = 0)
+			?frameWidth:Float = 100, ?frameHeight:Float = 60, ?fps:Float = 15,
+			?maxFrames:Int = 0, ?singleSheet:Bool = true)
 	{
 		super();
+		this.videoName = videoName;
+		this.singleSheet = singleSheet;
 		waiting = isWaiting;
 		loop = shouldLoop == true;
 		this.frameWidth = frameWidth;
@@ -50,23 +59,44 @@ class VideoSprite extends CitroGroup
 
 		screen = new CitroSprite(0, 0);
 		screen.bottom = false;
-		var path:String = Paths.getPath('videos/$videoName.t3x');
-		loaded = screen.loadGraphic(path);
+
+		var firstPath = singleSheet
+			? Paths.getPath('videos/$videoName.t3x')
+			: Paths.getPath('videos/${videoName}_0.t3x');
+		loaded = screen.loadGraphic(firstPath);
 
 		if (loaded)
 		{
 			cols = Std.int(screen.sheetWidth / frameWidth);
 			var rows:Int = Std.int(screen.sheetHeight / frameHeight);
-			totalFrames = cols * rows;
-			if (maxFrames > 0 && maxFrames < totalFrames) totalFrames = maxFrames;
+			framesPerSheet = cols * rows;
 
-			screen.scale.set(CitroG.WIDTH / frameWidth, CitroG.HEIGHT / frameHeight);
-			setFrameIndex(0);
-			add(screen);
+			if (singleSheet)
+			{
+				totalFrames = framesPerSheet;
+				if (maxFrames > 0 && maxFrames < totalFrames) totalFrames = maxFrames;
+			}
+			else
+			{
+				if (maxFrames <= 0)
+				{
+					trace('[VideoSprite] multi-sheet requires maxFrames');
+					loaded = false;
+				}
+				else totalFrames = maxFrames;
+			}
+
+			if (loaded)
+			{
+				screen.scale.set(CitroG.WIDTH / frameWidth, CitroG.HEIGHT / frameHeight);
+				setFrameIndex(0);
+				add(screen);
+			}
 		}
-		else
+
+		if (!loaded)
 		{
-			trace('[VideoSprite] Failed to load $path');
+			trace('[VideoSprite] Failed to load $firstPath');
 			screen.makeGraphic(CitroG.WIDTH, CitroG.HEIGHT, 0xFF000000);
 			add(screen);
 		}
@@ -77,8 +107,26 @@ class VideoSprite extends CitroGroup
 	private function setFrameIndex(index:Int):Void
 	{
 		curFrame = index;
-		var col:Int = index % cols;
-		var row:Int = Std.int(index / cols);
+
+		if (!singleSheet)
+		{
+			var sheet = Std.int(index / framesPerSheet);
+			if (sheet != curSheet)
+			{
+				var p = Paths.getPath('videos/${videoName}_$sheet.t3x');
+				if (!screen.loadGraphic(p))
+				{
+					trace('[VideoSprite] Missing sheet: $p — ending video');
+					finishVideo();
+					return;
+				}
+				curSheet = sheet;
+			}
+		}
+
+		var local:Int = singleSheet ? index : (index % framesPerSheet);
+		var col:Int = local % cols;
+		var row:Int = Std.int(local / cols);
 		screen.setSourceRect(col * frameWidth, row * frameHeight, frameWidth, frameHeight);
 	}
 

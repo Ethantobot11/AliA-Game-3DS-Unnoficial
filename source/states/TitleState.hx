@@ -3,8 +3,8 @@ package states;
 import citro.CitroG;
 import citro.backend.CitroTimer;
 import citro.object.CitroObject;
+import citro.object.CitroSprite;
 import citro.object.CitroText;
-import citro.object.CitroText; 
 import haxe3ds.services.HID;
 import haxe3ds.services.HID.HIDKey;
 import data.backend.GameState;
@@ -22,6 +22,9 @@ class TitleState extends GameState
 	private var introStarted:Bool = false;
 	private var titleReady:Bool = false;
 	private var transitioning:Bool = false;
+
+	private var fontPath:String = "romfs:/assets/fonts/alafandy.bcfnt";
+	private var fontLoaded:Bool = false;
 
 	public var videoCutscene:VideoSprite = null;
 	private var person:CitroText;
@@ -41,20 +44,14 @@ class TitleState extends GameState
 		bg.bottom = false;
 		add(bg);
 
-		var fontPath = "romfs:/assets/fonts/alafandy.bcfnt";
-		var fontLoaded = false;
 		var testText = new CitroText(0, 0, "");
 		fontLoaded = testText.loadFont(fontPath);
 		testText.destroy();
-		
-		if (!fontLoaded) {
+		if (!fontLoaded)
 			trace('[TitleState] WARNING: Custom font failed to load, using system font');
-		}
 
 		if (initialized)
-		{
-			startTitleScreen(fontLoaded ? fontPath : null);
-		}
+			startTitleScreen();
 		else
 		{
 			CitroTimer.start(0.25, function()
@@ -75,7 +72,7 @@ class TitleState extends GameState
 	public function startVideo(name:String, canSkip:Bool = true, loop:Bool = false):Void
 	{
 		if (introStarted || titleReady || videoCutscene != null) return;
-		videoCutscene = new VideoSprite(name, false, canSkip, loop, 100, 60, 15, 80);
+		videoCutscene = new VideoSprite(name, false, true, false, 400, 240, 15, 80, false);
 		if (!videoCutscene.loaded)
 		{
 			videoCutscene.destroy();
@@ -117,6 +114,7 @@ class TitleState extends GameState
 		person.alignment = Align.CENTER;
 		person.scale.set(0.8, 0.8);
 		person.color = 0xFF4080FF;
+		if (fontLoaded) person.loadFont(fontPath);
 		person.bottom = false;
 		add(person);
 		fadeIn(person, 0.75);
@@ -125,6 +123,7 @@ class TitleState extends GameState
 		present.alignment = Align.CENTER;
 		present.scale.set(0.5, 0.5);
 		present.color = 0xFFFFFFFF;
+		if (fontLoaded) present.loadFont(fontPath);
 		present.bottom = false;
 		add(present);
 		fadeIn(present, 0.75);
@@ -132,11 +131,11 @@ class TitleState extends GameState
 		CitroTimer.start(1.55, function()
 		{
 			fadeOut(person, 0.45);
-			fadeOut(present, 0.45, function() if (!titleReady) startTitleScreen(fontPath));
+			fadeOut(present, 0.45, function() if (!titleReady) startTitleScreen());
 		}, 1);
 	}
 
-	private function startTitleScreen(?fontPath:String):Void
+	private function startTitleScreen():Void
 	{
 		if (titleReady) return;
 		initialized = true;
@@ -152,7 +151,7 @@ class TitleState extends GameState
 		title.alignment = Align.CENTER;
 		title.scale.set(0.85, 0.85);
 		title.color = 0xFFFFFFFF;
-		if (fontPath != null) title.loadFont(fontPath);
+		if (fontLoaded) title.loadFont(fontPath);
 		title.bottom = false;
 		add(title);
 		fadeIn(title, 0.85);
@@ -161,7 +160,7 @@ class TitleState extends GameState
 		press.alignment = Align.CENTER;
 		press.scale.set(0.45, 0.45);
 		press.color = 0xFFFFFFFF;
-		if (fontPath != null) press.loadFont(fontPath);
+		if (fontLoaded) press.loadFont(fontPath);
 		press.bottom = false;
 		add(press);
 		CitroTimer.start(0.25, function() if (press != null) fadeIn(press, 0.65), 1);
