@@ -19,7 +19,6 @@ import cpp.UInt64;
 #include <citro3d.h>
 extern C3D_RenderTarget* topScreen;
 extern C3D_RenderTarget* bottomScreen;
-extern "C" void citroResetTextBuffer();
 ')
 
 @:cppFileCode('
@@ -81,7 +80,6 @@ class CitroGame {
 				C3D_FrameBegin(C3D_FRAME_SYNCDRAW);
 				C2D_TargetClear(topScreen, 0xFF1D1D24);
 				C2D_TargetClear(bottomScreen, 0xFF000000);
-				citroResetTextBuffer();
 			');
 
 			CitroTween.update();
