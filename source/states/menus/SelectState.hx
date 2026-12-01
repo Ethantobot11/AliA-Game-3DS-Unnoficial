@@ -33,9 +33,14 @@ class SelectState extends GameState
 			CitroG.sound.playMusic(Paths.music('menus/menu'), 1.0, true);
 
 		var bg = new CitroSprite(0, 0);
-		bg.makeGraphic(CitroG.WIDTH, CitroG.HEIGHT, 0xFF0300B4);
+		bg.loadGraphic(Paths.imagePath("Menus/background.t3x"));
 		bg.bottom = false;
-		add(bg);
+		CitroG.state.add(bg);
+
+		var bg2 = new CitroSprite(0, 0);
+		bg2.loadGraphic(Paths.imagePath("Menus/background.t3x"));
+		bg2.bottom = true;
+		CitroG.state.add(bg2);
 
 		var bottomBg = new CitroSprite(0, 0);
 		bottomBg.makeGraphic(CitroG.BOTTOM_WIDTH, CitroG.HEIGHT, 0xFF101722);

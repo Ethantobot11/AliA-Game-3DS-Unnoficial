@@ -33,6 +33,11 @@ class OptionsState extends GameState
 		bg.bottom = false;
 		add(bg);
 
+		var bg2 = new CitroSprite(0, 0);
+		bg2.loadGraphic(Paths.imagePath("Menus/Options/background.t3x"));
+		bg2.bottom = true;
+		CitroG.state.add(bg2);
+
 		text = new CitroText(0, 30, "");
 		text.alignment = Align.CENTER;
 		text.scale.set(0.45, 0.45);

@@ -75,6 +75,7 @@ class TitleState extends GameState
 		videoCutscene = new VideoSprite(name, false, true, false, 400, 240, 15, 80, false);
 		if (!videoCutscene.loaded)
 		{
+			//videoCutscene = new VideoSprite(name, false, true, false, 400, 240, 15, 80, true);
 			videoCutscene.destroy();
 			videoCutscene = null;
 			startIntro();

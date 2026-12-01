@@ -34,6 +34,11 @@ class MenuState extends CitroState
 		bg.bottom = false;
 		CitroG.state.add(bg);
 
+		var bg2 = new CitroSprite(0, 0);
+		bg2.loadGraphic("romfs:/assets/menus/Menus/background.t3x");
+		bg2.bottom = true;
+		CitroG.state.add(bg2);
+
 		menuItems = new CitroGroup();
 		CitroG.state.add(menuItems);
 

@@ -51,6 +51,16 @@ class ModsState extends GameState
 		if (CitroG.sound.currentMusic == null || !CitroG.sound.currentMusic.isPlaying)
 			CitroG.sound.playMusic("romfs:/assets/music/menus/menu.cwav", 1.0, true);
 
+		var bg = new CitroSprite(0, 0);
+		bg.loadGraphic(Paths.imagePath("Menus/background.t3x"));
+		bg.bottom = false;
+		CitroG.state.add(bg);
+
+		var bg2 = new CitroSprite(0, 0);
+		bg2.loadGraphic(Paths.imagePath("Menus/background.t3x"));
+		bg2.bottom = true;
+		CitroG.state.add(bg2);
+
 		var header = new CitroSprite(0, 0);
 		header.makeGraphic(CitroG.WIDTH, 26, 0xFF263449);
 		header.bottom = false;
@@ -68,16 +78,6 @@ class ModsState extends GameState
 		detailText.color = 0xFFB7C5D8;
 		detailText.bottom = false;
 		add(detailText);
-
-		var bg = new CitroSprite(0, 0);
-		bg.makeGraphic(CitroG.WIDTH, CitroG.HEIGHT, 0xFF0300B4);
-		bg.bottom = false;
-		add(bg);
-
-		var bottomBg = new CitroSprite(0, 0);
-		bottomBg.makeGraphic(CitroG.BOTTOM_WIDTH, CitroG.HEIGHT, 0xFF101722);
-		bottomBg.bottom = true;
-		add(bottomBg);
 
 		listText = new CitroText(8, 8, "");
 		listText.scale.set(0.45, 0.45);
