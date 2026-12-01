@@ -1,5 +1,15 @@
-*.log
-*.tmp
-.DS_Store
-.haxelib/
+# Binaries
+*.exe
+*.dll
+*.so
+*.dylib
+
+# Build outputs
 export/
+build/
+.haxelib/
+
+# OS files
+.DS_Store
+Thumbs.dbffmpeg.exe
+*.exe
