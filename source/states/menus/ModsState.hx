@@ -55,11 +55,11 @@ class ModsState extends GameState
 		if (CitroG.sound.currentMusic == null || !CitroG.sound.currentMusic.isPlaying)
 			CitroG.sound.playMusic(Paths.music('menus/menu'), 1.0, true);
 
-		var bg = Paths.image('menus/Menus/background');
+		var bg = Paths.image('menus/background');
 		bg.bottom = false;
 		add(bg);
 
-		var bgBottom = Paths.image('menus/Menus/background');
+		var bgBottom = Paths.image('menus/background');
 		bgBottom.bottom = true;
 		add(bgBottom);
 
