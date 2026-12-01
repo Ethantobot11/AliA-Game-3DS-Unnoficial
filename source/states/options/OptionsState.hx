@@ -34,7 +34,7 @@ class OptionsState extends GameState
 		add(bg);
 
 		var bg2 = new CitroSprite(0, 0);
-		bg2.loadGraphic(Paths.imagePath("Menus/Options/background.t3x"));
+		bg2.loadGraphic(Paths.imagePath("Menus/Options/background"));
 		bg2.bottom = true;
 		CitroG.state.add(bg2);
 

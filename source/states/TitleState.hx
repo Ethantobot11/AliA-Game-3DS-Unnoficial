@@ -72,10 +72,10 @@ class TitleState extends GameState
 	public function startVideo(name:String, canSkip:Bool = true, loop:Bool = false):Void
 	{
 		if (introStarted || titleReady || videoCutscene != null) return;
-		videoCutscene = new VideoSprite(name, false, true, false, 400, 240, 15, 80, false);
+		videoCutscene = new VideoSprite(name, false, true, false, 400, 240, 15, 80, true);
 		if (!videoCutscene.loaded)
 		{
-			//videoCutscene = new VideoSprite(name, false, true, false, 400, 240, 15, 80, true);
+			//videoCutscene = new VideoSprite(name, false, true, false, 400, 240, 15, 80, false);
 			videoCutscene.destroy();
 			videoCutscene = null;
 			startIntro();

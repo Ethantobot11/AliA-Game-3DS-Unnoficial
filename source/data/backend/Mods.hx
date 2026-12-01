@@ -20,6 +20,10 @@ class Mods
 	];
 
 	private static var globalMods:Array<String> = [];
+	public static function init():Void
+	{
+		ensureDirectory(Paths.mods());
+	}
 
 	inline public static function getModsListPath():String return Paths.SD_ROOT + 'modsList.txt';
 
@@ -36,13 +40,26 @@ class Mods
 		return globalMods;
 	}
 
+	/**
+	 * Returns mod folders in the order defined by modsList.txt.
+	 * Auto-creates the mods directory if missing.
+	 */
 	inline public static function getModDirectories():Array<String>
 	{
+		init();
 		var list:Array<String> = [];
 		var modsFolder:String = Paths.mods();
+		var savedList = parseList();
+		for (mod in savedList.all)
+		{
+			var path = modsFolder + mod;
+			if (FileSystem.exists(path) && FileSystem.isDirectory(path) && !list.contains(mod))
+				list.push(mod);
+		}
+
 		if (FileSystem.exists(modsFolder))
 		{
-			for (folder in Paths.readDirectory(modsFolder))
+			for (folder in FileSystem.readDirectory(modsFolder))
 			{
 				var path = modsFolder + folder;
 				if (FileSystem.isDirectory(path) && !ignoreModFolders.contains(folder.toLowerCase()) && !list.contains(folder))
@@ -151,6 +168,7 @@ class Mods
 
 	private static function updateModList():Void
 	{
+		init();
 		var list:Array<Array<Dynamic>> = [];
 		var added:Array<String> = [];
 		var listPath = getModsListPath();
@@ -172,13 +190,16 @@ class Mods
 			}
 		}
 		catch (e:Dynamic) trace(e);
-
-		for (folder in getModDirectories())
+		var modsFolder = Paths.mods();
+		if (FileSystem.exists(modsFolder))
 		{
-			if (folder.trim().length > 0 && !added.contains(folder))
+			for (folder in FileSystem.readDirectory(modsFolder))
 			{
-				added.push(folder);
-				list.push([folder, true]);
+				if (folder.trim().length > 0 && FileSystem.isDirectory(modsFolder + folder) && !added.contains(folder) && !ignoreModFolders.contains(folder.toLowerCase()))
+				{
+					added.push(folder);
+					list.push([folder, true]);
+				}
 			}
 		}
 
@@ -189,7 +210,6 @@ class Mods
 			fileStr += values[0] + '|' + (values[1] == true ? '1' : '0');
 		}
 
-		ensureDirectory(haxe.io.Path.directory(listPath));
 		try File.saveContent(listPath, fileStr) catch (e:Dynamic) trace('[Mods] Could not write modsList: $e');
 
 		Paths.invalidateFileCache();
@@ -198,6 +218,7 @@ class Mods
 
 	public static function loadTopMod():Void
 	{
+		init();
 		currentModDirectory = '';
 		var list:Array<String> = parseList().enabled;
 		if (list != null && list.length > 0 && list[0] != null) currentModDirectory = list[0];

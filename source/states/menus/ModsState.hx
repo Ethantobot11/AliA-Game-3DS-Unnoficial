@@ -13,6 +13,8 @@ import haxe3ds.services.HID;
 import haxe3ds.services.HID.HIDKey;
 
 import data.backend.GameState;
+import data.backend.Mods;
+import data.backend.Paths;
 import data.controls.Controls;
 import states.MenuState;
 import states.online.mods.ModLoader;
@@ -28,6 +30,7 @@ typedef ModEntry = {
 	var version:String;
 	var description:String;
 	var settingsCount:Int;
+	var isEnabled:Bool;
 }
 
 class ModsState extends GameState
@@ -47,19 +50,20 @@ class ModsState extends GameState
 	override public function create()
 	{
 		super.create();
+		Mods.init();
 
 		if (CitroG.sound.currentMusic == null || !CitroG.sound.currentMusic.isPlaying)
-			CitroG.sound.playMusic("romfs:/assets/music/menus/menu.cwav", 1.0, true);
+			CitroG.sound.playMusic(Paths.music('menus/menu'), 1.0, true);
 
 		var bg = new CitroSprite(0, 0);
-		bg.loadGraphic(Paths.imagePath("Menus/background.t3x"));
+		bg.makeGraphic(CitroG.WIDTH, CitroG.HEIGHT, 0xFF101722);
 		bg.bottom = false;
-		CitroG.state.add(bg);
+		add(bg);
 
-		var bg2 = new CitroSprite(0, 0);
-		bg2.loadGraphic(Paths.imagePath("Menus/background.t3x"));
-		bg2.bottom = true;
-		CitroG.state.add(bg2);
+		var bottomBg = new CitroSprite(0, 0);
+		bottomBg.makeGraphic(CitroG.BOTTOM_WIDTH, CitroG.HEIGHT, 0xFF101722);
+		bottomBg.bottom = true;
+		add(bottomBg);
 
 		var header = new CitroSprite(0, 0);
 		header.makeGraphic(CitroG.WIDTH, 26, 0xFF263449);
@@ -85,7 +89,7 @@ class ModsState extends GameState
 		listText.bottom = true;
 		add(listText);
 
-		statusText = new CitroText(8, 210, "A Toggle/Install  Y Uninstall  X Reload  B Back");
+		statusText = new CitroText(8, 210, "A Toggle  Y Uninstall  X Reload  B Back");
 		statusText.scale.set(0.35, 0.35);
 		statusText.color = 0xFF9EADC2;
 		statusText.bottom = true;
@@ -98,32 +102,37 @@ class ModsState extends GameState
 	function scanMods():Void
 	{
 		entries = [];
-		var modsDir = ModInstaller.getModsDirectory();
-		if (!FileSystem.exists(modsDir)) return;
-
-		for (item in FileSystem.readDirectory(modsDir))
+		var modsDir = Paths.mods();
+		var orderedDirs = Mods.getModDirectories();
+		for (item in orderedDirs)
 		{
-			var fullPath = modsDir + "/" + item;
-			if (item.startsWith(".")) continue;
+			var fullPath = modsDir + item;
+			var metaPath = fullPath + "/mod.json";
+			
+			var name = item;
+			var author = "Unknown";
+			var version = "1.0.0";
+			var desc = "";
+			var settingsCount = 0;
+			var isEnabled = true;
 
-			if (!FileSystem.isDirectory(fullPath))
+			if (FileSystem.exists(metaPath))
 			{
-				if (item.toLowerCase().endsWith(".zip"))
-					entries.push({folder: item, isZip: true, name: item, author: "", version: "", description: "ZIP archive - press A to install", settingsCount: 0});
-				continue;
+				try 
+				{
+					var rawMeta:Dynamic = Json.parse(File.getContent(metaPath));
+					var meta:Dynamic = Reflect.hasField(rawMeta, "metaData") ? Reflect.field(rawMeta, "metaData") : rawMeta;
+					if (meta != null)
+					{
+						name = readString(meta, "name", item);
+						author = readString(meta, "author", "Unknown author");
+						version = readString(meta, "modVersion", readString(meta, "version", "1.0.0"));
+						desc = readString(meta, "description", "");
+					}
+				}
+				catch (e:Dynamic) trace('[ModsState] Invalid mod.json in ' + item);
 			}
 
-			var metaPath = fullPath + "/mod.json";
-			if (!FileSystem.exists(metaPath)) continue;
-
-			var rawMeta:Dynamic = null;
-			try rawMeta = Json.parse(File.getContent(metaPath))
-			catch (e:Dynamic) { trace('[ModsState] Invalid mod.json in ' + item + ': ' + Std.string(e)); continue; }
-
-			var meta:Dynamic = Reflect.hasField(rawMeta, "metaData") ? Reflect.field(rawMeta, "metaData") : rawMeta;
-			if (meta == null) continue;
-
-			var settingsCount:Int = 0;
 			var settingsPath = fullPath + "/settings.json";
 			if (FileSystem.exists(settingsPath))
 			{
@@ -133,19 +142,37 @@ class ModsState extends GameState
 					var rawSettings:Dynamic = Reflect.field(settingsRoot, "setTings");
 					if (Std.isOfType(rawSettings, Array)) settingsCount = (cast rawSettings:Array<Dynamic>).length;
 				}
-				catch (e:Dynamic) trace('[ModsState] Invalid settings.json in ' + item);
+				catch (e:Dynamic) {}
 			}
+
+			isEnabled = ModLoader.isModEnabled(item);
 
 			entries.push({
 				folder: item,
 				isZip: false,
-				name: readString(meta, "name", item),
-				author: readString(meta, "author", "Unknown author"),
-				version: readString(meta, "modVersion", readString(meta, "version", "1.0.0")),
-				description: readString(meta, "description", ""),
-				settingsCount: settingsCount
+				name: name,
+				author: author,
+				version: version,
+				description: desc,
+				settingsCount: settingsCount,
+				isEnabled: isEnabled
 			});
 		}
+
+		if (FileSystem.exists(modsDir))
+		{
+			for (item in FileSystem.readDirectory(modsDir))
+			{
+				if (item.toLowerCase().endsWith(".zip"))
+				{
+					entries.push({
+						folder: item, isZip: true, name: item, author: "", version: "", 
+						description: "ZIP archive - press A to install", settingsCount: 0, isEnabled: false
+					});
+				}
+			}
+		}
+
 		if (selected >= entries.length) selected = Std.int(Math.max(0, entries.length - 1));
 	}
 
@@ -153,7 +180,7 @@ class ModsState extends GameState
 	{
 		if (entries.length == 0)
 		{
-			listText.text = "No mods found.\n\nPut mod folders or .zip files in:\n" + ModInstaller.MODS_DIR;
+			listText.text = "No mods found.\n\nPut mod folders or .zip files in:\n" + Paths.mods();
 			detailText.text = "";
 			return;
 		}
@@ -164,8 +191,8 @@ class ModsState extends GameState
 		{
 			var e = entries[i];
 			var mark = i == selected ? "> " : "  ";
-			var state = e.isZip ? "[ZIP]" : (ModLoader.isModEnabled(e.folder) ? "[ON] " : "[OFF]");
-			var name = e.name.length > 24 ? e.name.substr(0, 24) : e.name;
+			var state = e.isZip ? "[ZIP]" : (e.isEnabled ? "[ON] " : "[OFF]");
+			var name = e.name.length > 22 ? e.name.substr(0, 22) : e.name;
 			lines.push(mark + state + " " + name);
 		}
 		listText.text = lines.join("\n");
@@ -174,7 +201,7 @@ class ModsState extends GameState
 		var details = e.name + "\nBy: " + e.author + "  v" + e.version;
 		if (e.description.length > 0) details += "\n" + e.description;
 		if (e.settingsCount > 0) details += "\n" + e.settingsCount + " settings";
-		details += "\n\nStatus: " + (e.isZip ? "Not installed" : (ModLoader.isModEnabled(e.folder) ? "Enabled" : "Disabled"));
+		details += "\n\nStatus: " + (e.isZip ? "Not installed" : (e.isEnabled ? "Enabled" : "Disabled"));
 		detailText.text = details;
 	}
 
@@ -182,11 +209,11 @@ class ModsState extends GameState
 	{
 		if (entries.length == 0) return;
 		var e = entries[selected];
-		CitroG.sound.play("romfs:/assets/music/sounds/confirm_sound.cwav");
+		CitroG.sound.play(Paths.sound('confirm_sound'));
 
 		if (e.isZip)
 		{
-			var result = ModInstaller.install(ModInstaller.getModsDirectory() + "/" + e.folder, true);
+			var result = ModInstaller.install(Paths.mods() + e.folder, true);
 			switch (result)
 			{
 				case Success(meta): statusText.text = "Installed: " + meta.name;
@@ -203,6 +230,7 @@ class ModsState extends GameState
 			if (ModLoader.isModEnabled(e.folder)) ModLoader.disable(e.folder);
 			else ModLoader.enable(e.folder);
 			statusText.text = e.name + (ModLoader.isModEnabled(e.folder) ? " enabled" : " disabled");
+			scanMods();
 		}
 		refresh();
 	}
@@ -217,14 +245,14 @@ class ModsState extends GameState
 			{
 				selected--;
 				if (selected < 0) selected = entries.length - 1;
-				CitroG.sound.play("romfs:/assets/music/sounds/scroll_sound.cwav");
+				CitroG.sound.play(Paths.sound('scroll_sound'));
 				refresh();
 			}
 			if (controls.UI_DOWN_P)
 			{
 				selected++;
 				if (selected >= entries.length) selected = 0;
-				CitroG.sound.play("romfs:/assets/music/sounds/scroll_sound.cwav");
+				CitroG.sound.play(Paths.sound('scroll_sound'));
 				refresh();
 			}
 			if (controls.ACCEPT) activateSelected();
@@ -253,7 +281,7 @@ class ModsState extends GameState
 
 		if (controls.BACK)
 		{
-			CitroG.sound.play("romfs:/assets/music/sounds/cancel_sound.cwav");
+			CitroG.sound.play(Paths.sound('cancel_sound'));
 			GameState.switchState(new MenuState());
 		}
 	}
