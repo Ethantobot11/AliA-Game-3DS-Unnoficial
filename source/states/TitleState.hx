@@ -132,7 +132,7 @@ class TitleState extends GameState
 		CitroTimer.start(1.55, function()
 		{
 			fadeOut(person, 0.45);
-			fadeOut(present, 0.45, function() if (!titleReady) startTitleScreen());
+			fadeOut(present, 0.45, function() if (!titleReady) startTitleScreen(fontPath));
 		}, 1);
 	}
 
