@@ -11,12 +11,12 @@ import states.MenuState;
 
 class CrashHandler
 {
-	private static var baseDir:String = "sdmc:/AliA-Game";
-	private static var logsDir:String = "sdmc:/AliA-Game/logs";
-	private static var crashDir:String = "sdmc:/AliA-Game/crash";
+	private static var baseDir:String = "sdmc:/Ali-A_Game";
+	private static var logsDir:String = "sdmc:/Ali-A_Game/logs";
+	private static var crashDir:String = "sdmc:/Ali-A_Game/crash";
 
-	private static var logPath:String = "sdmc:/AliA-Game/logs/haxe_session.log";
-	private static var crashPath:String = "sdmc:/AliA-Game/crash/haxe_exception.log";
+	private static var logPath:String = "sdmc:/Ali-A_Game/logs/haxe_session.log";
+	private static var crashPath:String = "sdmc:/Ali-A_Game/crash/haxe_exception.log";
 
 	private static var originalTrace:Dynamic;
 	private static var logOutput:FileOutput = null;

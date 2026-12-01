@@ -20,7 +20,7 @@ using StringTools;
 /**
  * Character workspace. Scans romfs characters + sdmc mod characters.
  * Preview uses CitroAnimate (.cea from your python converter).
- * Saves go to sdmc:/AliA-Game/characters/ (romfs is read-only).
+ * Saves go to sdmc:/Ali-A_Game/characters/ (romfs is read-only).
  * UP/DOWN select | LEFT/RIGHT scale | Y flip | START save | B back.
  */
 @:headerInclude("3ds.h")
@@ -29,7 +29,7 @@ class CharacterEditorState extends GameState
 	var controls(get, never):Controls;
 	inline function get_controls() return Controls.instance;
 
-	static inline var SD_CHARS:String = "sdmc:/AliA-Game/characters";
+	static inline var SD_CHARS:String = "sdmc:/Ali-A_Game/characters";
 
 	var paths:Array<String> = [];
 	var selected:Int = 0;
@@ -99,7 +99,7 @@ class CharacterEditorState extends GameState
 		paths = [];
 		scanDirectory("romfs:/assets/characters");
 		scanDirectory(SD_CHARS);
-		var modsRoot = "sdmc:/AliA-Game/mods";
+		var modsRoot = "sdmc:/Ali-A_Game/mods";
 		if (FileSystem.exists(modsRoot))
 			for (mod in FileSystem.readDirectory(modsRoot))
 			{

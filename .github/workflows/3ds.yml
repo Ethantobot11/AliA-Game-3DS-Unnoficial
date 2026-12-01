@@ -7,8 +7,8 @@ permissions:
   discussions: write
 
 env:
-  PROJECT_NAME: AliA-Game-3DS
-  REPO_PATH: Ethantobot11/AliA-Game-3DS-Unnoficial
+  PROJECT_NAME: Ali-A_Game-3DS
+  REPO_PATH: Ethantobot11/Ali-A_Game-3DS-Unnoficial
 
 jobs:
   get-commit-hash:

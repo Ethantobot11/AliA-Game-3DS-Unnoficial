@@ -47,7 +47,7 @@ class MenuState extends CitroState
 		add(bg);
 
 		var bgBottom = new CitroSprite(0, 0);
-		bgBottom.makeGraphic(CitroG.BOTTOM_WIDTH, CitroG.HEIGHT, 0xFF101722);
+		bgBottom.loadGraphic(Paths.image('menus/Menus/background'));
 		bgBottom.bottom = true;
 		add(bgBottom);
 

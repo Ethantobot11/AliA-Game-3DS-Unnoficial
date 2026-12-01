@@ -29,7 +29,7 @@ enum InstallResult {
 
 class ModInstaller
 {
-	public static inline var MODS_DIR:String = "sdmc:/AliA-Game/mods";
+	public static inline var MODS_DIR:String = "sdmc:/Ali-A_Game/mods";
 	static inline var META_FILENAME:String = "mod.json";
 
 	public static function install(zipPath:String, ?overwrite:Bool = false, ?providedMeta:ModMeta = null):InstallResult

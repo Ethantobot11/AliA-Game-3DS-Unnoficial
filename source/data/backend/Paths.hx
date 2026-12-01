@@ -12,10 +12,10 @@ using StringTools;
 
 /**
  * 3DS asset resolver.
- * Search order: current mod -> global mods -> sdmc:/AliA-Game/assets override -> romfs:/assets.
+ * Search order: current mod -> global mods -> sdmc:/Ali-A_Game/assets override -> romfs:/assets.
  * All lookups go through findFile(), which is case-insensitive and caches
  * directory listings (romfs/sdmc reads are slow on the ARM11).
- * romfs is READ-ONLY; anything writable lives under sdmc:/AliA-Game/.
+ * romfs is READ-ONLY; anything writable lives under sdmc:/Ali-A_Game/.
  */
 class Paths
 {
@@ -25,7 +25,7 @@ class Paths
 	inline public static var VIDEO_EXT:String = "cea"; // videos = t3x+cea spritesheet animations
 
 	inline public static var ROMFS_ROOT:String = "romfs:/assets/";
-	inline public static var SD_ROOT:String = "sdmc:/AliA-Game/";
+	inline public static var SD_ROOT:String = "sdmc:/Ali-A_Game/";
 
 	// ============================================================
 	// CASE-INSENSITIVE FILE RESOLUTION (findFile is back)

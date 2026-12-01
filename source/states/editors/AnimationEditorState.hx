@@ -27,7 +27,7 @@ class AnimationEditorState extends GameState
 	var controls(get, never):Controls;
 	inline function get_controls() return Controls.instance;
 
-	static inline var SD_CHARS:String = "sdmc:/AliA-Game/characters";
+	static inline var SD_CHARS:String = "sdmc:/Ali-A_Game/characters";
 
 	var paths:Array<String> = [];
 	var selectedFile:Int = 0;
@@ -97,7 +97,7 @@ class AnimationEditorState extends GameState
 		paths = [];
 		scanDirectory("romfs:/assets/characters");
 		scanDirectory(SD_CHARS);
-		var modsRoot = "sdmc:/AliA-Game/mods";
+		var modsRoot = "sdmc:/Ali-A_Game/mods";
 		if (FileSystem.exists(modsRoot))
 			for (mod in FileSystem.readDirectory(modsRoot))
 			{

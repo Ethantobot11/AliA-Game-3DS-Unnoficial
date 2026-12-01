@@ -21,7 +21,7 @@ using StringTools;
 
 /**
  * 3DS Level editor. Top screen = scaled preview canvas, bottom screen = inspector + touch buttons.
- * romfs is READ-ONLY, so levels save to sdmc:/AliA-Game/levels/<name>/<name>.ellawy.
+ * romfs is READ-ONLY, so levels save to sdmc:/Ali-A_Game/levels/<name>/<name>.ellawy.
  * Controls: D-Pad move object | L+UP/DOWN cycle objects | R+D-Pad world/ground |
  *           X add item | Y add background | SELECT toggle ground | START save | B back.
  */
@@ -31,7 +31,7 @@ class LevelEditorState extends GameState
 	var controls(get, never):Controls;
 	inline function get_controls() return Controls.instance;
 
-	static inline var SD_LEVELS:String = "sdmc:/AliA-Game/levels";
+	static inline var SD_LEVELS:String = "sdmc:/Ali-A_Game/levels";
 
 	var levelName:String;
 	var level:LevelBin;

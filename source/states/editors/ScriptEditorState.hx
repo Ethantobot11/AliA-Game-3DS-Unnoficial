@@ -23,7 +23,7 @@ using StringTools;
  * Ellawy workspace. Editing uses the 3DS Software Keyboard (multiline, blocking).
  * UP/DOWN files | A open | SELECT next tab | LEFT/RIGHT scroll code |
  * X edit (SWKBD) | Y save | START new script | B back.
- * romfs files are read-only: saving mirrors them to sdmc:/AliA-Game/scripts/.
+ * romfs files are read-only: saving mirrors them to sdmc:/Ali-A_Game/scripts/.
  */
 @:headerInclude("3ds.h")
 class ScriptEditorState extends GameState
@@ -31,7 +31,7 @@ class ScriptEditorState extends GameState
 	var controls(get, never):Controls;
 	inline function get_controls() return Controls.instance;
 
-	static inline var SD_SCRIPTS:String = "sdmc:/AliA-Game/scripts";
+	static inline var SD_SCRIPTS:String = "sdmc:/Ali-A_Game/scripts";
 	static inline var VIEW_LINES:Int = 11;
 	static inline var VIEW_COLS:Int = 44;
 
@@ -105,7 +105,7 @@ class ScriptEditorState extends GameState
 		files = [];
 		scanDirectory("romfs:/assets/scripts");
 		scanDirectory(SD_SCRIPTS);
-		var modsRoot = "sdmc:/AliA-Game/mods";
+		var modsRoot = "sdmc:/Ali-A_Game/mods";
 		if (FileSystem.exists(modsRoot))
 			for (mod in FileSystem.readDirectory(modsRoot))
 			{

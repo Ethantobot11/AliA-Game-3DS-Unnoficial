@@ -21,10 +21,10 @@ void ensureDir(const char* path) {
 }
 
 void HAXE3DS_CTRUException(ERRF_ExceptionInfo* excep, CpuRegisters* regs) {
-    const char* crashDir = "sdmc:/AliA-Game/crash";
-    const char* crashFile = "sdmc:/AliA-Game/crash/cpp_hard_crash.log";
+    const char* crashDir = "sdmc:/Ali-A_Game/crash";
+    const char* crashFile = "sdmc:/Ali-A_Game/crash/cpp_hard_crash.log";
     
-    ensureDir("sdmc:/AliA-Game");
+    ensureDir("sdmc:/Ali-A_Game");
     ensureDir(crashDir);
 
     FILE* f = fopen(crashFile, "w");
@@ -103,8 +103,8 @@ extern "C" EXPORT_EXTRA int main() {
         __boot_all();
         __hxcpp_main();
     } catch (Dynamic d) {
-        ensureDir("sdmc:/AliA-Game/crash");
-        FILE* f = fopen("sdmc:/AliA-Game/crash/unhandled_haxe_crash.log", "w");
+        ensureDir("sdmc:/Ali-A_Game/crash");
+        FILE* f = fopen("sdmc:/Ali-A_Game/crash/unhandled_haxe_crash.log", "w");
         if (f) {
             fprintf(f, "=== UNHANDLED HAXE EXCEPTION (Reached C++) ===\n");
             fprintf(f, "%s\n", String(d).c_str());

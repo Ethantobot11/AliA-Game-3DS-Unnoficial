@@ -50,7 +50,7 @@ import citro.CitroG;
 
 /**
  * Pure Citro preferences. Binds are HID key masks; saves go through CitroSave
- * (sdmc:/AliA-Game/savedata/global/save.json). Volume is the hardware slider,
+ * (sdmc:/Ali-A_Game/savedata/global/save.json). Volume is the hardware slider,
  * so volume keybinds no longer exist (kept as no-ops for compatibility).
  */
 @:headerInclude("3ds.h")
