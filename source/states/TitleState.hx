@@ -18,6 +18,9 @@ typedef Fade = { obj:CitroObject, from:Float, to:Float, t:Float, dur:Float, ?don
 class TitleState extends GameState
 {
 	public static var initialized:Bool = false;
+	
+	private var lHoldTimer:Float = 0;
+	private var rHoldTimer:Float = 0;
 
 	private var introStarted:Bool = false;
 	private var titleReady:Bool = false;

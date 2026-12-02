@@ -1,7 +1,7 @@
 package data.objects;
 
 import haxe.Json;
-import haxe.EReg;
+import EReg;
 import citro.CitroG;
 import citro.object.CitroAnimate;
 import citro.object.CitroSprite;

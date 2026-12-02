@@ -175,10 +175,10 @@ class Paths
         return sound(key + (min + Std.random(max - min + 1)), library);
 
     inline static public function font(key:String):String return getPath('fonts/$key.$FONT_EXT');
-    static public function video(key:String):String return getPath('videos/$key.$VIDEO_EXT', library);
-    static public function videoFile(key:String):Null<String> return findFile(video(key));
-    static public function videoSheet(key:String, index:Int):String return getPath('videos/${key}_$index.$VIDEO_EXT', library);
-    
+    static public function video(key:String, ?library:String):String return getPath('videos/$key.$VIDEO_EXT', library);
+    static public function videoFile(key:String, ?library:String):Null<String> return findFile(video(key, library));
+    static public function videoSheet(key:String, index:Int, ?library:String):String return getPath('videos/${key}_$index.$VIDEO_EXT', library);
+
     static public function getTextFromFile(key:String, ?ignoreMods:Bool = false):Null<String>
     {
         var path = getPath(key, null, !ignoreMods);
