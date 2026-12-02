@@ -1,0 +1,6 @@
+out vec2 v0_texcoord0;
+
+void main() {
+    gl_Position = fvec4(position.xyz, 1.0);
+    v0_texcoord0 = texcoord0;
+}

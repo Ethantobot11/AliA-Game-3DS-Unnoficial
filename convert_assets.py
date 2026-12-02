@@ -232,6 +232,26 @@ def main():
                 if ext == ".wav": os.remove(file_path)
             except Exception as e: print(f"Error cwavtool: {e}")
 
+    picasso_path = get_tool_path("picasso")
+    if picasso_path:
+        print(f"\nUsing picasso at: {picasso_path}")
+        for root, dirs, files in os.walk("assets"):
+            for file in files:
+                if file.endswith(".pica") and not file.endswith(".v.pica"):
+                    file_path = os.path.join(root, file)
+                    vsh_path = os.path.join(root, file.replace(".pica", ".v.pica"))
+                    out_path = os.path.join(root, file.replace(".pica", ".shbin"))
+                    
+                    if os.path.exists(vsh_path):
+                        print(f"Compiling shader: {file}")
+                        try:
+                            subprocess.run([picasso_path, "-o", out_path, vsh_path, file_path], check=True)
+                            print(f"  SUCCESS: {out_path}")
+                        except Exception as e:
+                            print(f"  ERROR: picasso failed for {file}: {e}")
+    else:
+        print("\nWARNING: picasso not found. Shaders will not be compiled.")
+
 if __name__ == "__main__":
     main()
     convert_banner_audio()
