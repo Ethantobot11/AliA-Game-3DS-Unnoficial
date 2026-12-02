@@ -44,12 +44,6 @@ class TitleState extends GameState
 		bg.bottom = false;
 		add(bg);
 
-		var testText = new CitroText(0, 0, "");
-		fontLoaded = testText.loadFont(fontPath);
-		testText.destroy();
-		if (!fontLoaded)
-			trace('[TitleState] WARNING: Custom font failed to load, using system font');
-
 		if (initialized)
 			startTitleScreen();
 		else
@@ -116,7 +110,7 @@ class TitleState extends GameState
 		person.alignment = Align.CENTER;
 		person.scale.set(0.8, 0.8);
 		person.color = 0xFF4080FF;
-		if (fontLoaded) person.loadFont(fontPath);
+		person.loadFont(fontPath);
 		person.bottom = false;
 		add(person);
 		fadeIn(person, 0.75);
@@ -125,7 +119,7 @@ class TitleState extends GameState
 		present.alignment = Align.CENTER;
 		present.scale.set(0.5, 0.5);
 		present.color = 0xFFFFFFFF;
-		if (fontLoaded) present.loadFont(fontPath);
+		present.loadFont(fontPath);
 		present.bottom = false;
 		add(present);
 		fadeIn(present, 0.75);
@@ -153,7 +147,7 @@ class TitleState extends GameState
 		title.alignment = Align.CENTER;
 		title.scale.set(0.85, 0.85);
 		title.color = 0xFFFFFFFF;
-		if (fontLoaded) title.loadFont(fontPath);
+		title.loadFont(fontPath);
 		title.bottom = false;
 		add(title);
 		fadeIn(title, 0.85);
@@ -162,7 +156,7 @@ class TitleState extends GameState
 		press.alignment = Align.CENTER;
 		press.scale.set(0.45, 0.45);
 		press.color = 0xFFFFFFFF;
-		if (fontLoaded) press.loadFont(fontPath);
+		press.loadFont(fontPath);
 		press.bottom = false;
 		add(press);
 		CitroTimer.start(0.25, function() if (press != null) fadeIn(press, 0.65), 1);
