@@ -42,6 +42,12 @@ class CitroCache {
 
     public function remove(path:String) {
         if (cache.exists(path)) {
+            var ext = path.split(".").pop().toLowerCase();
+            if (ext == "bcfnt") {
+                cache.remove(path);
+                meta.remove(path);
+                return;
+            }
             freeMemory(path);
         }
     }
