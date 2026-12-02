@@ -5,8 +5,8 @@ import citro.object.CitroCamera;
 import citro.object.CitroGroup;
 import citro.object.CitroSprite;
 import citro.object.CitroText;
-import citro.object.CitroText; 
 import data.backend.GameState;
+import data.backend.Paths;
 import data.controls.Controls;
 import data.objects.Player;
 import data.objects.BGSprite;
@@ -92,25 +92,31 @@ class PlayState extends GameState
 			return;
 		}
 		worldWidth = levelData.worldWidth > 0 ? levelData.worldWidth : 1920;
-
-		// === CAMERA holds the whole world ===
 		camera = new CitroCamera(false);
 		camera.lerp = 0.05;
 		camera.zoom = levelData.cameraZoom > 0 ? levelData.cameraZoom / 1000 : 1;
 		add(camera);
-
-		// Background layers with parallax.
 		for (bg in levelData.backgrounds)
 		{
 			var key = bg.image;
 			if (key.toLowerCase().endsWith('.png')) key = key.substr(0, key.length - 4);
 			var layer = new BGSprite(key, bg.x, bg.y, bg.scrollX / 1000, bg.scrollY / 1000);
+			layer.bottom = false;
+			if (layer.width > 0)
+			{
+				var sc:Float = CitroG.WIDTH / layer.width;
+				layer.scale.set(sc, sc);
+			}
+			else
+			{
+				trace('[PlayState] BG failed to load: ' + key);
+			}
+
 			layer.attachCamera(camera);
 			camera.add(layer);
 			backgroundLayers.push(layer);
 		}
 
-		// Ground.
 		groundSegments = new CitroGroup();
 		camera.add(groundSegments);
 		var groundY:Float = levelData.groundY;
@@ -120,7 +126,6 @@ class PlayState extends GameState
 		floor.bottom = false;
 		groundSegments.add(floor);
 
-		// Characters.
 		var characterName = CharacterState.selectedCharacter != null && CharacterState.selectedCharacter.length > 0
 			? CharacterState.selectedCharacter : Player.DEFAULT_CHARACTER;
 		var mainChar = characterName == "Ellawy+" ? "Ellawy" : characterName;
@@ -144,8 +149,6 @@ class PlayState extends GameState
 		}
 
 		camera.follow(player, true);
-
-		// Rings / flashes.
 		flashGroup = new CitroGroup();
 		camera.add(flashGroup);
 		for (data in levelData.flashes)
@@ -157,29 +160,29 @@ class PlayState extends GameState
 			flashGroup.add(ring);
 		}
 
-		score = new CitroText(16, 12, "SCORE  0");
-		score.scale.set(0.5, 0.5); score.bottom = false; add(score);
+		score = new CitroText(8, 4, "SCORE  0");
+		score.scale.set(0.45, 0.45); score.bottom = true; add(score);
 
-		timer = new CitroText(16, 28, "TIME  0'00\"00");
-		timer.scale.set(0.5, 0.5); timer.bottom = false; add(timer);
+		timer = new CitroText(8, 22, "TIME  0'00\"00");
+		timer.scale.set(0.45, 0.45); timer.bottom = true; add(timer);
 
-		flash = new CitroText(16, 44, "RINGS  0");
-		flash.scale.set(0.5, 0.5); flash.bottom = false; add(flash);
+		flash = new CitroText(8, 40, "RINGS  0");
+		flash.scale.set(0.45, 0.45); flash.bottom = true; add(flash);
 
-		livesHud = new CitroText(16, CitroG.HEIGHT - 22, "LIVES  x " + lives);
-		livesHud.scale.set(0.45, 0.45); livesHud.bottom = false; add(livesHud);
+		livesHud = new CitroText(8, CitroG.HEIGHT - 20, "LIVES  x " + lives);
+		livesHud.scale.set(0.45, 0.45); livesHud.bottom = true; add(livesHud);
 
-		var boostX:Float = CitroG.WIDTH - 154;
-		boostBarBack = new CitroSprite(boostX, 25);
-		boostBarBack.makeGraphic(138, 14, 0xFF101820);
-		boostBarBack.bottom = false; add(boostBarBack);
+		var boostX:Float = CitroG.BOTTOM_WIDTH - 120;
+		boostBarBack = new CitroSprite(boostX, 60);
+		boostBarBack.makeGraphic(110, 12, 0xFF101820);
+		boostBarBack.bottom = true; add(boostBarBack);
 
-		boostBarFill = new CitroSprite(boostX + 2, 27);
-		boostBarFill.makeGraphic(134, 10, 0xFFFFD52A);
-		boostBarFill.bottom = false; add(boostBarFill);
+		boostBarFill = new CitroSprite(boostX + 2, 62);
+		boostBarFill.makeGraphic(106, 8, 0xFFFFD52A);
+		boostBarFill.bottom = true; add(boostBarFill);
 
-		boostLabel = new CitroText(boostX + 44, 6, "BOOST");
-		boostLabel.scale.set(0.4, 0.4); boostLabel.bottom = false; add(boostLabel);
+		boostLabel = new CitroText(boostX + 30, 74, "BOOST");
+		boostLabel.scale.set(0.4, 0.4); boostLabel.bottom = true; add(boostLabel);
 
 		if (levelData.music != null && levelData.music.length > 0)
 			CitroG.sound.playMusic(Paths.music(levelData.music), 1.0, true);
@@ -191,7 +194,6 @@ class PlayState extends GameState
 	{
 		super.update(delta);
 
-		// Resume from pause substate.
 		if (paused && CitroG.substate == null)
 		{
 			paused = false;
@@ -207,7 +209,6 @@ class PlayState extends GameState
 			clampPlayerToWorld();
 			handleInput(delta);
 
-			// Floor collision (world objects integrate inside camera render).
 			for (floor in groundSegments.members)
 			{
 				if (floor == null || !floor.exists) continue;
@@ -218,7 +219,6 @@ class PlayState extends GameState
 			player.updateGroundState();
 			if (partner != null) partner.updateGroundState();
 
-			// Collect rings.
 			for (item in flashGroup.members)
 			{
 				if (item == null || !item.exists) continue;

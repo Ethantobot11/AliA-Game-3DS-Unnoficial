@@ -1,6 +1,7 @@
 package data.objects;
 
 import haxe.Json;
+import haxe.EReg;
 import citro.CitroG;
 import citro.object.CitroAnimate;
 import citro.object.CitroSprite;
@@ -8,6 +9,9 @@ import citro.object.CitroObject.CitroVector2D;
 import citro.object.CitroObject.CitroAxes;
 import citro.object.CitroObject.CitroAcceleration;
 import citro.math.CitroMath;
+import data.backend.Paths;
+
+using StringTools;
 
 typedef CharacterFile = {
 	var charName:String;
@@ -108,6 +112,41 @@ class Player extends CitroAnimate
 		setupPhysics();
 	}
 
+	public static function sanitizeJson(raw:String):String
+	{
+		if (raw == null || raw.length == 0) return "";
+		if (raw.length >= 3 && raw.charCodeAt(0) == 0xEF && raw.charCodeAt(1) == 0xBB && raw.charCodeAt(2) == 0xBF)
+			raw = raw.substr(3);
+		else if (raw.length >= 2 && raw.charCodeAt(0) == 0xFF && raw.charCodeAt(1) == 0xFE)
+			raw = raw.substr(2);
+		else if (raw.length > 0 && (raw.charCodeAt(0) == 0xFEFF || raw.charCodeAt(0) == 0xFFFE))
+			raw = raw.substr(1);
+		var buf = new StringBuf();
+		for (i in 0...raw.length)
+		{
+			var c = raw.charCodeAt(i);
+			if (c == 9 || c == 10 || c == 13) { buf.addChar(c); continue; }
+			if (c == 0 || c == 65533 || c == 0xFFFE) continue;
+			if (c >= 32) buf.addChar(c);
+		}
+		raw = buf.toString();
+		raw = new EReg('"([^"]*?)\\s+"(\\s*[:,}\\]])', "g").replace(raw, '"$1"$2');
+		raw = new EReg('"\\s+([^"]*?)"(\\s*:)', "g").replace(raw, '"$1"$2');
+		var first = raw.indexOf("{");
+		var last = raw.lastIndexOf("}");
+		if (first >= 0 && last > first) raw = raw.substr(first, last - first + 1);
+
+		return raw;
+	}
+
+	static function stripTrailingDigits(s:String):String
+	{
+		if (s == null) return "";
+		var i = s.length - 1;
+		while (i >= 0 && s.charCodeAt(i) >= '0'.code && s.charCodeAt(i) <= '9'.code) i--;
+		return s.substr(0, i + 1);
+	}
+
 	public function hasAnim(name:String):Bool
 	{
 		if (animations.exists(name) || frames.exists('$name-0')) return true;
@@ -126,7 +165,7 @@ class Player extends CitroAnimate
 		}
 		if (jsonText != null)
 		{
-			try loadCharacterFile(Json.parse(jsonText))
+			try loadCharacterFile(Json.parse(sanitizeJson(jsonText)))
 			catch (e:Dynamic) trace('[Player] Could not parse "$curCharacter": $e');
 		}
 		else trace('[Player] Character JSON not found: $curCharacter');
@@ -150,7 +189,8 @@ class Player extends CitroAnimate
 		{
 			if (anim == null || anim.name == null || anim.name.length == 0) continue;
 			var imageName:String = anim.image != null && anim.image.length > 0 ? anim.image : curCharacter;
-			var prefix:String = anim.prefix != null && anim.prefix.length > 0 ? anim.prefix : anim.name;
+			var prefix:String = stripTrailingDigits(
+				anim.prefix != null && anim.prefix.length > 0 ? anim.prefix : anim.name);
 			var s:Float = anim.scale > 0 ? anim.scale : 1;
 
 			animScales.set(anim.name, s);
