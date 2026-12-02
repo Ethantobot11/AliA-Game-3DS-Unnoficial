@@ -1,8 +1,10 @@
+out float v_texcoord_x;
+out float v_texcoord_y;
+out vec4 v_color;
+
 void main() {
+    v_texcoord_x = texcoord0.x;
+    v_texcoord_y = texcoord0.y;
+    v_color = color;
     gl_Position = fvec4(position.xyz, 1.0);
-    
-    out float v0_texcoord0;
-    out float v0_texcoord1;
-    v0_texcoord0 = texcoord0.x;
-    v0_texcoord1 = texcoord0.y;
 }
