@@ -187,7 +187,10 @@ jobs:
         with:
           name: workspace-debug-3ds
           path: |
+            /
+            export/
             buildFiles/
+            output/
           if-no-files-found: ignore
           
       - name: Compile for Wii U via HxCompileU
@@ -223,6 +226,9 @@ jobs:
         with:
           name: workspace-debug-wiiu
           path: |
+            /
+            export/
+            buildFiles/
             output/
           if-no-files-found: ignore
 
