@@ -1,7 +1,7 @@
 package citro.object;
 
 import citro.backend.CitroColor;
-import citro.object.CitroVector2D; // Import it in Haxe as well
+import citro.object.CitroObject.CitroVector2D;
 
 using StringTools;
 
