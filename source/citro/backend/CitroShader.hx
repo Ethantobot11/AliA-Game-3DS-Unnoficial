@@ -7,15 +7,12 @@ package citro.backend;
 #include <citro3d.h>
 #include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
 ')
 @:headerClassCode('
     shaderProgram_s program;
     DVLB_s* dvlb;
     void* fileBuf;
     bool loaded;
-    int vshUniformReg;
-    int gshUniformReg;
 ')
 class CitroShader
 {
@@ -23,6 +20,7 @@ class CitroShader
 
     public function new(?path:String)
     {
+        untyped __cpp__('this->dvlb = NULL; this->fileBuf = NULL; this->loaded = false;');
         if (path != null) load(path);
     }
 
@@ -33,56 +31,22 @@ class CitroShader
 
         untyped __cpp__('
             FILE* f = fopen({0}.c_str(), "rb");
-            if (!f) {
-                printf("[CitroShader] Failed to open: %s\\n", {0}.c_str());
-                return false;
-            }
-            
-            fseek(f, 0, SEEK_END);
-            long sz = ftell(f);
-            fseek(f, 0, SEEK_SET);
-            
-            if (sz <= 0) {
-                fclose(f);
-                return false;
-            }
-            
+            if (!f) return false;
+            fseek(f, 0, SEEK_END); long sz = ftell(f); fseek(f, 0, SEEK_SET);
+            if (sz <= 0) { fclose(f); return false; }
             void* buf = malloc(sz);
-            if (!buf) {
-                fclose(f);
-                return false;
-            }
-            
-            size_t read = fread(buf, 1, sz, f);
-            fclose(f);
-            
-            if (read != (size_t)sz) {
-                free(buf);
-                return false;
-            }
+            if (!buf) { fclose(f); return false; }
+            fread(buf, 1, sz, f); fclose(f);
 
             this->dvlb = DVLB_ParseFile((u32*)buf, (u32)sz);
-            if (!this->dvlb) {
-                free(buf);
-                return false;
-            }
+            if (!this->dvlb) { free(buf); return false; }
 
             shaderProgramInit(&this->program);
-            
             Result res = shaderProgramSetVsh(&this->program, &this->dvlb->DVLE[0]);
             if (R_FAILED(res)) {
-                shaderProgramFree(&this->program);
-                free(buf);
-                this->dvlb = NULL;
-                return false;
+                shaderProgramFree(&this->program); free(buf); this->dvlb = NULL; return false;
             }
-            
-            if (this->dvlb->numDVLE > 1) {
-                shaderProgramSetGsh(&this->program, &this->dvlb->DVLE[1], 0);
-            }
-
-            this->vshUniformReg = shaderProgramGetUniformRegister(&this->program, "binaryIntensity");
-            this->gshUniformReg = shaderProgramGetUniformRegister(&this->program, "negativity");
+            if (this->dvlb->numDVLE > 1) shaderProgramSetGsh(&this->program, &this->dvlb->DVLE[1], 0);
 
             this->fileBuf = buf;
             this->loaded = true;
@@ -95,8 +59,7 @@ class CitroShader
 
     public function bind():Void
     {
-        if (!isLoaded()) return;
-        untyped __cpp__('C3D_BindProgram(&this->program);');
+        if (isLoaded()) untyped __cpp__('C3D_BindProgram(&this->program);');
     }
 
     public function unbind():Void
@@ -104,31 +67,30 @@ class CitroShader
         untyped __cpp__('C3D_BindProgram(NULL);');
     }
 
-    public function setFloat(name:String, x:Float, y:Float = 0, z:Float = 0, w:Float = 0):Void
+    public function setFloat(name:String, x:Float):Void
     {
         if (!isLoaded()) return;
         untyped __cpp__('
-            s8 reg = shaderProgramGetUniformRegister(&this->program, {0}.c_str());
-            if (reg >= 0) {
-                C3D_FVUnifSet(GPU_VERTEX_SHADER, reg, {1}, {2}, {3}, {4});
-            }
-        ', name, x, y, z, w);
+            s8 reg = shaderInstanceGetUniformLocation(this->program.vertexShader, {0}.c_str());
+            if (reg >= 0) C3D_FVUnifSet(GPU_VERTEX_SHADER, reg, {1}, 0.0, 0.0, 0.0);
+        ', name, x);
+    }
+
+    public function setVec2(name:String, x:Float, y:Float):Void
+    {
+        if (!isLoaded()) return;
+        untyped __cpp__('
+            s8 reg = shaderInstanceGetUniformLocation(this->program.vertexShader, {0}.c_str());
+            if (reg >= 0) C3D_FVUnifSet(GPU_VERTEX_SHADER, reg, {1}, {2}, 0.0, 0.0);
+        ', name, x, y);
     }
 
     public function destroy():Void
     {
         untyped __cpp__('
-            if (this->loaded) {
-                shaderProgramFree(&this->program);
-                this->loaded = false;
-            }
-            if (this->fileBuf) {
-                free(this->fileBuf);
-                this->fileBuf = NULL;
-            }
-            if (this->dvlb) {
-                this->dvlb = NULL;
-            }
+            if (this->loaded) { shaderProgramFree(&this->program); this->loaded = false; }
+            if (this->fileBuf) { free(this->fileBuf); this->fileBuf = NULL; }
+            this->dvlb = NULL;
         ');
     }
 }

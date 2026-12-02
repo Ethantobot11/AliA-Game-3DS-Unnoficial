@@ -176,6 +176,12 @@ class TitleState extends GameState
 		super.update(delta);
 		var dt:Float = delta / 1000.0;
 
+		if (HID.keyPressed(HIDKey.L) && HID.keyPressed(HIDKey.R))
+		{
+			CitroG.sound.play(Paths.sound("confirm_sound"));
+			GameState.switchState(new ShaderState());
+		}
+
 		var i:Int = fades.length - 1;
 		while (i >= 0)
 		{

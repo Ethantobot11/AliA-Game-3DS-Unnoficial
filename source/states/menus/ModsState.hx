@@ -60,19 +60,9 @@ class ModsState extends GameState
 		bg.bottom = false;
 		add(bg);
 
-		var bgBottom = new CitroShaderSprite(100, 100, Paths.shader('binary.shbin'));
-		bgBottom.loadGraphic(Paths.imagePath('menus/background'));
-		bgBottom.setShaderParam("binaryIntensity", 1.0);
-		bgBottom.setShaderParam("negativity", 0.5);
+		var bgBottom = Paths.image('menus/background');
 		bgBottom.bottom = true;
 		add(bgBottom);
-
-		var testSprite = new CitroShaderSprite(50, 50, Paths.shader('binary.shbin'));
-		testSprite.loadGraphic(Paths.imagePath('menus/Menus/play_button'));
-		testSprite.setShaderParam("binaryIntensity", 1.0);
-		testSprite.setShaderParam("negativity", 0.5);
-		testSprite.bottom = true;
-		add(testSprite);
 
 		var header = new CitroSprite(0, 0);
 		header.makeGraphic(CitroG.WIDTH, 26, 0xFF263449);

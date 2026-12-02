@@ -1,8 +1,0 @@
-out float v_tex_x;
-out float v_tex_y;
-
-void main() {
-    v_tex_x = texcoord0.x;
-    v_tex_y = texcoord0.y;
-    gl_Position = fvec4(position.xyz, 1.0);
-}

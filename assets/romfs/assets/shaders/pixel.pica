@@ -1,0 +1,12 @@
+uniform vec2 u_resolution;
+uniform float u_pixel_size;
+
+in vec2 v_texcoord;
+
+void main() {
+    vec2 uv = v_texcoord;
+    vec2 pixels = u_resolution / u_pixel_size;
+    vec2 pixelUV = floor(uv * pixels) / pixels;
+    
+    gl_FragColor = texture2D(tex0, pixelUV);
+}

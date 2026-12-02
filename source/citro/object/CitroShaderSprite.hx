@@ -5,7 +5,7 @@ import citro.backend.CitroShader;
 class CitroShaderSprite extends CitroSprite
 {
     public var shader:CitroShader = null;
-    public var shaderParams:Map<String, Float> = new Map();
+    public var shaderParams:Map<String, Dynamic> = new Map();
 
     public function new(x:Float = 0, y:Float = 0, ?shaderPath:String) {
         super(x, y);
@@ -22,11 +22,21 @@ class CitroShaderSprite extends CitroSprite
         shaderParams.set(name, value);
     }
 
+    public function setShaderVec2(name:String, x:Float, y:Float):Void {
+        shaderParams.set(name, [x, y]);
+    }
+
     override function update():Bool {
         if (shader != null && shader.isLoaded()) {
             shader.bind();
             for (name in shaderParams.keys()) {
-                shader.setFloat(name, shaderParams.get(name));
+                var val = shaderParams.get(name);
+                if (Std.isOfType(val, Float)) {
+                    shader.setFloat(name, val);
+                } else if (Std.isOfType(val, Array)) {
+                    var arr:Array<Float> = cast val;
+                    shader.setVec2(name, arr[0], arr[1]);
+                }
             }
         }
 
@@ -40,10 +50,7 @@ class CitroShaderSprite extends CitroSprite
     }
 
     override function destroy() {
-        if (shader != null) {
-            shader.destroy();
-            shader = null;
-        }
+        if (shader != null) { shader.destroy(); shader = null; }
         shaderParams = null;
         super.destroy();
     }
