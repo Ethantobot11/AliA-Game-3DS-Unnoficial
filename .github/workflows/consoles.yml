@@ -187,7 +187,6 @@ jobs:
         with:
           name: workspace-debug-3ds
           path: |
-            /
             export/
             buildFiles/
             output/
@@ -226,7 +225,6 @@ jobs:
         with:
           name: workspace-debug-wiiu
           path: |
-            /
             export/
             buildFiles/
             output/
