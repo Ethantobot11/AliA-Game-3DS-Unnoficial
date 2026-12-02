@@ -1,6 +1,7 @@
 package citro.object;
 
 import citro.backend.CitroColor;
+import citro.object.CitroVector2D; // Import it in Haxe as well
 
 using StringTools;
 
@@ -49,6 +50,7 @@ void createText(citro::object::CitroText_obj* value) {
 #include <citro2d.h>
 #include <citro3d.h>
 ')
+@:headerInclude("citro/object/CitroVector2D.h") 
 @:headerClassCode('C2D_Font defaultFont = NULL;')
 class CitroText extends CitroObject {
 	public var text:String = "";
