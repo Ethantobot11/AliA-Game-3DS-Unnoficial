@@ -10,9 +10,9 @@ package citro.backend;
 ')
 @:headerClassCode('
     shaderProgram_s program;
-    DVLB_s* dvlb;
-    void* fileBuf;
-    bool loaded;
+    DVLB_s* dvlb = NULL;
+    void* fileBuf = NULL;
+    bool loaded = false;
 ')
 class CitroShader
 {
@@ -20,7 +20,6 @@ class CitroShader
 
     public function new(?path:String)
     {
-        untyped __cpp__('this->dvlb = NULL; this->fileBuf = NULL; this->loaded = false;');
         if (path != null) load(path);
     }
 
