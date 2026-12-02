@@ -61,7 +61,7 @@ class ModsState extends GameState
 		add(bg);
 
 		var bgBottom = new CitroShaderSprite(100, 100, Paths.shader('binary.shbin'));
-		bgBottom.loadGraphic(Paths.image('menus/background'));
+		bgBottom.loadGraphic(Paths.imagePath('menus/background'));
 		bgBottom.bottom = true;
 		add(bgBottom);
 
