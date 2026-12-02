@@ -1,42 +1,17 @@
-; A simple vertex shader that shifts texture coordinates
-; to create a static "tearing" glitch effect.
+; glitch.v.pica
+.fvec u_glitch
 
-; We don't need custom uniforms for this simple effect
+.in inpos v0
+.in intex v1
 
-; Inputs (Provided by Citro2D)
-.in inpos v0      ; Position
-.in intex v1      ; Texture Coordinates
-
-; Outputs
 .out outpos position
 .out outtc0 texcoord0
 
 .proc main
-    ; 1. Pass the position through directly
     mov outpos, inpos
-    
-    ; 2. Create a glitch effect on the texture coordinates
-    ; We will shift the X coordinate based on the Y coordinate
-    ; This creates a "horizontal tear" effect
-    
-    mov r0, intex           ; r0 = original texcoords
-    
-    ; Check if we are in the middle of the sprite (simple hack)
-    ; If tex Y is between 0.4 and 0.6, shift X by 0.1
-    ; (PICA200 assembly is very low level, so we do simple math)
-    
-    add r1.x, r0.y, -0.4    ; r1.x = texY - 0.4
-    sge r1.x, r1.x, 0.0     ; if (texY >= 0.4) r1.x = 1.0 else 0.0
-    
-    add r1.y, r0.y, -0.6    ; r1.y = texY - 0.6
-    slt r1.y, r1.y, 0.0     ; if (texY < 0.6) r1.y = 1.0 else 0.0
-    
-    mul r1.x, r1.x, r1.y    ; r1.x = 1.0 if we are in the middle band
-    
-    mul r1.x, r1.x, 0.1     ; r1.x = 0.1 if in band, else 0.0
-    
-    add outtc0.x, r0.x, r1.x ; Shift texture X
-    mov outtc0.y, r0.y       ; Keep texture Y
-    
+    mov r0, intex
+    add r1.x, r0.x, u_glitch.x
+    mov r1.y, r0.y
+    mov outtc0, r1
     end
 .end

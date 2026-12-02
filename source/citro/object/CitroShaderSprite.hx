@@ -31,8 +31,8 @@ class CitroShaderSprite extends CitroSprite
             shader.bind();
             for (name in shaderParams.keys()) {
                 var val = shaderParams.get(name);
-                if (Std.isOfType(val, Float)) {
-                    shader.setFloat(name, val);
+                if (Std.isOfType(val, Float) || Std.isOfType(val, Int)) {
+                    shader.setFloat(name, Std.parseFloat(Std.string(val)));
                 } else if (Std.isOfType(val, Array)) {
                     var arr:Array<Float> = cast val;
                     shader.setVec2(name, arr[0], arr[1]);
