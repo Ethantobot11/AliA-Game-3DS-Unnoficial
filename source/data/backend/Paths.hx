@@ -121,6 +121,7 @@ class Paths
 
 	inline static public function txt(key:String, ?library:String):String return getPath('$key.txt', library);
 	inline static public function xml(key:String, ?library:String):String return getPath('$key.xml', library);
+	inline static public function cea(key:String, ?library:String):String return getPath('$key.cea', library);
 	inline static public function json(key:String, ?library:String):String return getPath('$key.json', library);
 	inline static public function ellawy(key:String, ?library:String):String return getPath('scripts/$key.ellawy', library);
 	inline static public function shader(key:String, ?library:String):String return getPath('shaders/$key.shbin', library);
