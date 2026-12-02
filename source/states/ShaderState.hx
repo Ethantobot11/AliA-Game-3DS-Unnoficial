@@ -14,6 +14,7 @@ class ShaderState extends GameState
     private var glitchIntensity:Float = 0.0;
     private var isGlitching:Bool = false;
     private var rightSprite:CitroShaderSprite;
+    private var fontPath:String = "romfs:/assets/fonts/alafandy.bcfnt";
 
     override public function create()
     {
@@ -23,7 +24,7 @@ class ShaderState extends GameState
         leftSprite.bottom = false;
         add(leftSprite);
 
-        rightSprite = new CitroShaderSprite(200, 60, Paths.shader('glitch.shbin'));
+        rightSprite = new CitroShaderSprite(200, 60, Paths.shader('glitch'));
         rightSprite.loadGraphic(Paths.imagePath('menus/Menus/play_button'));
         rightSprite.bottom = false;
         add(rightSprite);
@@ -31,17 +32,20 @@ class ShaderState extends GameState
         var title = new CitroText(0, 10, "3DS VERTEX SHADER TEST");
         title.alignment = Align.CENTER;
         title.bottom = false;
+        title.loadFont(fontPath);
         add(title);
 
         var statusTxt = new CitroText(0, 180, "GLITCH: OFF");
         statusTxt.alignment = Align.CENTER;
         statusTxt.bottom = false;
         statusTxt.color = 0xFF00FF00;
+        statusTxt.loadFont(fontPath);
         add(statusTxt);
 
         var instructions = new CitroText(0, 210, "Press A to Toggle | B to Exit");
         instructions.alignment = Align.CENTER;
         instructions.bottom = false;
+        instructions.loadFont(fontPath);
         add(instructions);
     }
 

@@ -86,7 +86,13 @@ class CitroText extends CitroObject {
 		if (text.length == 0 || !super.update()) return false;
 
 		untyped __cpp__('
-			if (this->defaultFont == NULL && fnt == NULL) return true;
+			if (this->defaultFont == NULL) {
+				this->defaultFont = fnt;
+			}
+
+			if (this->defaultFont == NULL) {
+				return true;
+			}
 			
 			textUtil::createText(this);
 			float newX = x, sw = scale->x, sh = scale->y;
