@@ -54,7 +54,7 @@ class CitroShader
         return isLoaded();
     }
 
-    public inline function isLoaded():Bool return untyped __cpp__('this->loaded');
+    public function isLoaded():Bool return untyped __cpp__('this->loaded');
 
     public function bind():Void
     {
