@@ -1,10 +1,10 @@
-out float v_texcoord_x;
-out float v_texcoord_y;
-out vec4 v_color;
+out float v_tex_x;
+out float v_tex_y;
 
 void main() {
-    v_texcoord_x = texcoord0.x;
-    v_texcoord_y = texcoord0.y;
-    v_color = color;
+    v_tex_x = texcoord0.x;
+    v_tex_y = texcoord0.y;
+    
+    // Standard Citro2D position transform
     gl_Position = fvec4(position.xyz, 1.0);
 }
