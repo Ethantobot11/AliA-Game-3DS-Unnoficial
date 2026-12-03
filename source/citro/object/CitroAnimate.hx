@@ -31,22 +31,23 @@ class CitroAnimate extends CitroObject {
     public var frame:Int = 0;
     public var curAnim:String = "";
     public var finished:Bool = false;
-    public var looped:Bool = false;
+    public var looped:Bool = true;
     public var animations:Map<String, Array<Int>>;
+    var frameCountCache:Map<String, Int> = new Map();
 
     public function new(?ceaFile:String, defaultAnim:String = "") {
         super();
         frames = new Map();
         animations = new Map();
-        if (ceaFile != null) {
-            loadCEA(ceaFile, defaultAnim);
-        }
+        frameCountCache = new Map();
+        if (ceaFile != null) loadCEA(ceaFile, defaultAnim);
     }
 
     function loadCEA(ceaFile:String, defaultAnim:String):Void {
         if (atlasSprite != null) { atlasSprite.destroy(); atlasSprite = null; }
         frames = new Map();
         animations = new Map();
+        frameCountCache = new Map();
         atlasPath = "";
 
         try {
@@ -58,8 +59,8 @@ class CitroAnimate extends CitroObject {
                 var firstAnimFound:String = "";
                 for (line in file.split("\n")) {
                     line = line.trim();
-                    if (line == "" || line.startsWith("#")) continue; 
-                    
+                    if (line == "" || line.startsWith("#")) continue;
+
                     final row:Array<String> = line.split("?");
                     if (row.length < 10) continue;
 
@@ -80,13 +81,13 @@ class CitroAnimate extends CitroObject {
                         if (!atlasSprite.loadGraphic(atlasPath)) {
                             atlasSprite.destroy();
                             atlasSprite = null;
-                            return; 
+                            return;
                         }
                     }
 
-                    var separatorIndex:Int = fullKey.lastIndexOf("-");
-                    if (separatorIndex == -1) separatorIndex = fullKey.lastIndexOf("_");
-                    final animName:String = separatorIndex != -1 ? fullKey.substr(0, separatorIndex) : fullKey;
+                    var sep:Int = fullKey.lastIndexOf("-");
+                    if (sep == -1) sep = fullKey.lastIndexOf("_");
+                    final animName:String = sep != -1 ? fullKey.substr(0, sep) : fullKey;
                     if (firstAnimFound == "") firstAnimFound = animName;
 
                     frames.set(fullKey, {
@@ -98,37 +99,36 @@ class CitroAnimate extends CitroObject {
             }
             play(defaultAnim);
         } catch (e:Dynamic) {
-            trace("⚠️ CRITICAL: Could not load CEA file: " + ceaFile);
-            trace("️ Error: " + e);
-            
+            trace("CRITICAL: Could not load CEA file: " + ceaFile + " | " + e);
             atlasSprite = new CitroSprite();
             atlasSprite.makeGraphic(32, 32, 0xFFFF00FF);
             frames.set("placeholder-0", { srcX: 0, srcY: 0, srcWidth: 32, srcHeight: 32, offsetX: 0, offsetY: 0, frameWidth: 32, frameHeight: 32 });
             play("placeholder");
         }
     }
-    
+
     public function reloadCEA(ceaFile:String, defaultAnim:String):Void {
         if (atlasSprite != null) { atlasSprite.destroy(); atlasSprite = null; }
         frames = new Map();
         animations = new Map();
+        frameCountCache = new Map();
         atlasPath = "";
         loadCEA(ceaFile, defaultAnim);
     }
-    
+
     public function loadFromAtlas(atlas:CitroAtlas, animPrefix:String, totalFrames:Int):Void {
         if (atlasSprite != null) { atlasSprite.destroy(); atlasSprite = null; }
         frames = new Map();
         animations = new Map();
+        frameCountCache = new Map();
         atlasPath = atlas.texturePath;
-        
+
         atlasSprite = new CitroSprite();
         if (!atlasSprite.loadGraphic(atlasPath)) {
             atlasSprite.destroy();
             atlasSprite = null;
             return;
         }
-
         for (i in 0...totalFrames) {
             final frameName = '$animPrefix$i';
             final rect = atlas.getFrame(frameName);
@@ -142,89 +142,88 @@ class CitroAnimate extends CitroObject {
         play(animPrefix);
     }
 
-    public function addAnim(name:String, frames:Array<Int>):Void {
-        animations.set(name, frames);
+    public function addAnim(prefix:String, indices:Array<Int>):Void {
+        animations.set(prefix, indices);
+    }
+
+    function countFrames(prefix:String):Int {
+        if (frameCountCache.exists(prefix)) return frameCountCache.get(prefix);
+        var n = 0;
+        for (key in frames.keys())
+            if (key.startsWith('$prefix-')) n++;
+        frameCountCache.set(prefix, n);
+        return n;
     }
 
     public function play(animation:String):Bool {
         if (isDestroyed || atlasSprite == null) return false;
+
+        curAnim = animation;
+        frame = 0;
+        timeLeft = 1000 / framerate;
+        finished = false;
+
         if (animations.exists(animation)) {
-            curAnim = animation;
-            frame = 0;
-            timeLeft = 1000 / framerate;
-            finished = false;
-            
-            final frameIndices = animations[animation];
-            if (frameIndices.length > 0) {
-                final frameKey = 'frame-${frameIndices[0]}';
-                if (frames.exists(frameKey)) {
-                    final frm = frames[frameKey];
+            final fi = animations[animation];
+            if (fi.length > 0) {
+                final firstKey = '$animation-${fi[0]}';
+                if (frames.exists(firstKey)) {
+                    final frm = frames[firstKey];
                     width = frm.frameWidth;
                     height = frm.frameHeight;
                     return true;
                 }
             }
         }
-        
-        final animFormat:String = '$animation-0';
-        if (frames.exists(animFormat)) {
-            timeLeft = 1000 / framerate;
-            finished = false;
-            curAnim = animation;
-            frame = 0;
-            final frm = frames[animFormat];
+
+        final firstKey = '$animation-0';
+        if (frames.exists(firstKey)) {
+            final frm = frames[firstKey];
             width = frm.frameWidth;
             height = frm.frameHeight;
             return true;
         }
-        
+
         var foundAny = false;
         for (key => value in frames) {
             if (key.startsWith('$animation-')) {
-                curAnim = animation;
-                frame = 0;
-                timeLeft = 1000 / framerate;
-                finished = false;
                 width = value.frameWidth;
                 height = value.frameHeight;
                 foundAny = true;
                 break;
             }
         }
-        
+
         if (!foundAny) {
-            trace("WARNING: Animation '" + animation + "' not found!");
-            return false; 
+            trace("WARNING: Animation '" + animation + "' not found in atlas!");
+            return false;
         }
         return true;
     }
 
     inline function format():String {
         if (animations.exists(curAnim)) {
-            final frameIndices = animations[curAnim];
-            final actualFrame = frame < frameIndices.length ? frameIndices[frame] : frameIndices[frameIndices.length - 1];
-            return 'frame-$actualFrame';
+            final fi = animations[curAnim];
+            final n = frame < fi.length ? fi[frame] : fi[fi.length - 1];
+            return curAnim + '-' + n;
         }
-        return '${curAnim}-$frame';
+        return curAnim + '-' + frame;
+    }
+
+    inline function maxFrameFor(curAnim:String):Int {
+        if (animations.exists(curAnim)) return animations[curAnim].length;
+        return countFrames(curAnim);
     }
 
     override function update():Bool {
         if (isDestroyed || atlasSprite == null) return false;
         if (!visible || alpha <= 0) return false;
-        super.update(); 
+        super.update();
 
         if ((timeLeft -= CitroG.deltaTime) < 1) {
             timeLeft = 1000 / framerate;
             frame++;
-            var maxFrame:Int = 0;
-            if (animations.exists(curAnim)) {
-                maxFrame = animations[curAnim].length;
-            } else {
-                for (key in frames.keys()) {
-                    if (key.startsWith('$curAnim-')) maxFrame++;
-                }
-            }
-            
+            final maxFrame = maxFrameFor(curAnim);
             if (frame >= maxFrame) {
                 finished = true;
                 frame = looped ? 0 : maxFrame - 1;
@@ -243,7 +242,6 @@ class CitroAnimate extends CitroObject {
             atlasSprite.alpha = alpha;
             atlasSprite.color = color;
             atlasSprite.setSourceRect(frm.srcX, frm.srcY, frm.srcWidth, frm.srcHeight);
-            
             return atlasSprite.update();
         }
         return false;
@@ -253,6 +251,7 @@ class CitroAnimate extends CitroObject {
         if (atlasSprite != null) { atlasSprite.destroy(); atlasSprite = null; }
         frames = new Map();
         animations = new Map();
+        frameCountCache = new Map();
         super.destroy();
     }
 }

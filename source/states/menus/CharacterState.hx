@@ -37,11 +37,13 @@ class CharacterState extends GameState
 		super.create();
 		CitroG.sound.playMusic(Paths.music('menus/select_character'), 1.0, true);
 
-		var bg = new CitroSprite(0, 0);
-		if (!bg.loadGraphic(Paths.imagePath('menus/background')))
-			bg.makeGraphic(CitroG.WIDTH, CitroG.HEIGHT, 0xFF101722);
+		var bg = Paths.image('menus/background');
 		bg.bottom = false;
 		add(bg);
+
+		var bgBottom = Paths.image('menus/background');
+		bgBottom.bottom = true;
+		add(bgBottom);
 
 		nameTxt = new CitroText(0, 40, "Select Character");
 		nameTxt.alignment = Align.CENTER;

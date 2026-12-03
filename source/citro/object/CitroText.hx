@@ -83,27 +83,22 @@ class CitroText extends CitroObject {
 	}
 
 	override function update():Bool {
-		if (text.length == 0 || !super.update()) return false;
+		if (text.length == 0 || isDestroyed) return false;
 
 		untyped __cpp__('
-			if (this->defaultFont == NULL) {
-				this->defaultFont = fnt;
-			}
-
-			if (this->defaultFont == NULL) {
-				return true;
-			}
-			
+			if (this->defaultFont == NULL) this->defaultFont = fnt;
+			if (this->defaultFont == NULL) return true;
 			textUtil::createText(this);
+			if (!this->isOnScreen()) return false;
+
 			float newX = x, sw = scale->x, sh = scale->y;
-			
 			u32 fl = C2D_WithColor;
 			switch (alignment) {
 				case 0: break;
 				case 1: newX += {0} ? (320 - width) / 2 : (400 - width) / 2; break;
 				case 2: newX += {0} ? 320 - width : 400 - width; break;
 			}
-			
+
 			C3D_Mtx matrix;
 			Mtx_Diagonal(&matrix, 1.0f, 1.0f, 1.0f, 1.0f);
 			C2D_ViewSave(&matrix);
@@ -112,24 +107,17 @@ class CitroText extends CitroObject {
 			C2D_ViewRotateDegrees(angle);
 			C2D_ViewScale(sw, sh);
 			C2D_ViewTranslate(-width / 2.0, -height / 2.0);
-			
+
 			if (borderStyle != 0 && borderSize >= 0) {
 				CONVERT_TO_COMPATIBLE_COLOR(borderColor)
 				switch(borderStyle) {
-					case 1: {
-						for (int i = 0; i < 8; i++) C2D_DrawText(&c2dText, fl, (offsets[i][0] * borderSize), (offsets[i][1] * borderSize), 0, 1, 1, finalColor);
-						break;
-					}
-					case 2: {
-						for (int i = 1; i < borderSize + 1; i++) C2D_DrawText(&c2dText, fl, -i, i, 0, 1, 1, finalColor);
-						break;
-					}
+					case 1: { for (int i=0;i<8;i++) C2D_DrawText(&this->c2dText, fl, (offsets[i][0]*borderSize),(offsets[i][1]*borderSize),0,1,1,finalColor); break; }
+					case 2: { for (int i=1;i<borderSize+1;i++) C2D_DrawText(&this->c2dText, fl,-i,i,0,1,1,finalColor); break; }
 				}
 			}
-			
 			CONVERT_TO_COMPATIBLE_COLOR(color)
-			C2D_DrawText(&c2dText, fl, 0, 0, 0, 1, 1, finalColor);
-			C2D_ViewRestore(&matrix)
+			C2D_DrawText(&this->c2dText, fl, 0, 0, 0, 1, 1, finalColor);
+			C2D_ViewRestore(&matrix);
 		', bottom);
 
 		return true;

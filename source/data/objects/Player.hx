@@ -37,6 +37,7 @@ class Player extends CitroAnimate
 	public var animOffsets:Map<String, Array<Dynamic>> = new Map();
 	public var animScales:Map<String, Float> = new Map();
 	public var animPrefixes:Map<String, String> = new Map();
+	public var animLoops:Map<String, Bool> = new Map();
 	public var animationsArray:Array<AnimArray> = [];
 
 	public var isPartner:Bool = false;
@@ -195,10 +196,14 @@ class Player extends CitroAnimate
 
 			animScales.set(anim.name, s);
 			animPrefixes.set(anim.name, prefix);
+			animLoops.set(anim.name, anim.loop);
+
 			if (anim.offsets != null && anim.offsets.length >= 2) addOffset(anim.name, anim.offsets[0], anim.offsets[1]);
 			else addOffset(anim.name, 0, 0);
 
 			if (firstImage == null) { firstImage = imageName; firstAnim = prefix; }
+			if (anim.indices != null && anim.indices.length > 0)
+				addAnim(prefix, anim.indices);
 		}
 
 		if (firstImage != null)
@@ -326,15 +331,18 @@ class Player extends CitroAnimate
 		if (grounded) { isJumping = false; hasJumped = false; }
 	}
 
+	public static inline var DS_SCALE_DIV:Float = 2.0;
+
 	public function playAnim(AnimName:String, Force:Bool = false, Reversed:Bool = false, Frame:Int = 0):Void
 	{
 		var target:String = AnimName;
 		if (!hasAnim(target) && animPrefixes.exists(AnimName)) target = animPrefixes.get(AnimName);
 		if (!play(target)) return;
+		looped = animLoops.exists(AnimName) ? animLoops.get(AnimName) : true;
 
 		if (animScales.exists(AnimName))
 		{
-			var s:Float = animScales.get(AnimName);
+			var s:Float = animScales.get(AnimName) / DS_SCALE_DIV;
 			scale.set(s, s);
 		}
 		if (bodyWidth <= 0 || bodyHeight <= 0) { bodyWidth = width; bodyHeight = height; }

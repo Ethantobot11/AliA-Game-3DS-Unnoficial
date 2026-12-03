@@ -33,20 +33,13 @@ class SelectState extends GameState
         if (CitroG.sound.currentMusic == null || !CitroG.sound.currentMusic.isPlaying)
             CitroG.sound.playMusic(Paths.music('menus/menu'), 1.0, true);
 
-        // Fix: Use lowercase path and add to 'this' not CitroG.state
-        var bg = new CitroSprite(0, 0);
-        if (!bg.loadGraphic(Paths.imagePath('menus/background'))) {
-            bg.makeGraphic(CitroG.WIDTH, CitroG.HEIGHT, 0xFF101722);
-        }
-        bg.bottom = false;
-        add(bg);
+        var bg = Paths.image('menus/background');
+		bg.bottom = false;
+		add(bg);
 
-        var bg2 = new CitroSprite(0, 0);
-        if (!bg2.loadGraphic(Paths.imagePath('menus/background'))) {
-            bg2.makeGraphic(CitroG.BOTTOM_WIDTH, CitroG.HEIGHT, 0xFF101722);
-        }
-        bg2.bottom = true;
-        add(bg2);
+		var bgBottom = Paths.image('menus/background');
+		bgBottom.bottom = true;
+		add(bgBottom);
 
         t = new CitroText(0, 20, "");
         t.alignment = Align.CENTER;

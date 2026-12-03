@@ -48,6 +48,7 @@ class PlayState extends GameState
 	public var player:Player;
 	public var partner:Player;
 	public static var curStage:String = 'ATown';
+	public static inline var WORLD_SCALE:Float = 400.0 / 1280.0;
 	public static var saveSlot:Int = 0;
 	public static var noSave:Bool = true;
 	public static var instance:PlayState;
@@ -92,16 +93,19 @@ class PlayState extends GameState
 			return;
 		}
 		worldWidth = levelData.worldWidth > 0 ? levelData.worldWidth : 1920;
+
 		camera = new CitroCamera(false);
 		camera.lerp = 0.05;
-		camera.zoom = levelData.cameraZoom > 0 ? levelData.cameraZoom / 1000 : 1;
+		camera.zoom = levelData.cameraZoom > 0 ? levelData.cameraZoom / 1000 : WORLD_SCALE;
 		add(camera);
+
 		for (bg in levelData.backgrounds)
 		{
 			var key = bg.image;
 			if (key.toLowerCase().endsWith('.png')) key = key.substr(0, key.length - 4);
 			var layer = new BGSprite(key, bg.x, bg.y, bg.scrollX / 1000, bg.scrollY / 1000);
 			layer.bottom = false;
+
 			if (layer.width > 0)
 			{
 				var sc:Float = CitroG.WIDTH / layer.width;
@@ -109,7 +113,7 @@ class PlayState extends GameState
 			}
 			else
 			{
-				trace('[PlayState] BG failed to load: ' + key);
+				trace('[PlayState] BG t3x failed to load: ' + key);
 			}
 
 			layer.attachCamera(camera);
