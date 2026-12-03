@@ -34,12 +34,15 @@ class SelectState extends GameState
             CitroG.sound.playMusic(Paths.music('menus/menu'), 1.0, true);
 
         var bg = Paths.image('menus/background');
-		bg.bottom = false;
-		add(bg);
+        bg.bottom = false;
+        add(bg);
 
-		var bgBottom = Paths.image('menus/background');
-		bgBottom.bottom = true;
-		add(bgBottom);
+        var bgBottom = Paths.image('menus/background');
+        bgBottom.bottom = true;
+        if (bgBottom.width > 0) {
+            bgBottom.scale.set(CitroG.BOTTOM_WIDTH / bgBottom.width, CitroG.HEIGHT / bgBottom.height);
+        }
+        add(bgBottom);
 
         t = new CitroText(0, 20, "");
         t.alignment = Align.CENTER;
@@ -142,8 +145,23 @@ class SelectState extends GameState
     private function refresh()
     {
         var output = "SELECT SAVE\n\n";
+        var maxLen = 0;
+        for (s in saves) if (s.length > maxLen) maxLen = s.length;
+        var targetLen = maxLen + 4;
+
         for (i in 0...saves.length)
-            output += (i == selected ? "> " : "  ") + saves[i] + "\n";
+        {
+            var line = saves[i];
+            var prefix = i == selected ? "> " : "  ";
+            var suffix = i == selected ? " <" : "  ";
+            var currentLen = prefix.length + line.length + suffix.length;
+            while (currentLen < targetLen) {
+                line += " ";
+                currentLen++;
+            }
+            
+            output += prefix + line + suffix + "\n";
+        }
         t.text = output;
         statusTxt.text = saveStatus;
     }

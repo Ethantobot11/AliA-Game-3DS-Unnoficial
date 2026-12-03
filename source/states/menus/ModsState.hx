@@ -62,6 +62,9 @@ class ModsState extends GameState
 
 		var bgBottom = Paths.image('menus/background');
 		bgBottom.bottom = true;
+		if (bgBottom.width > 0) {
+			bgBottom.scale.set(CitroG.BOTTOM_WIDTH / bgBottom.width, CitroG.HEIGHT / bgBottom.height);
+		}
 		add(bgBottom);
 
 		var header = new CitroSprite(0, 0);

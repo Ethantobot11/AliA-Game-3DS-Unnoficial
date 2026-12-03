@@ -59,7 +59,7 @@ class BaseOptionsMenu extends CitroSubState
 
 		heading = new CitroText(0, 8, title);
 		heading.alignment = Align.CENTER;
-		heading.scale.set(0.55, 0.55);
+		heading.scale.set(0.5, 0.5);
 		heading.color = 0xFFFFFFFF;
 		heading.bottom = true;
 		add(heading);
