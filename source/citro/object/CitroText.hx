@@ -19,10 +19,8 @@ enum abstract BorderStyle(Int) {
 
 @:cppFileCode('
 #include "haxe3ds_Utils.h"
-
 static C2D_Font fnt = NULL;
 static C2D_TextBuf sbuf = NULL;
-C2D_Text c2dText;
 
 const Float offsets[8][2] = {{-1, -1}, {1, -1}, {-1, 1}, {1, 1}, {1, 0}, {-1, 0}, {0, 1}, {0, -1}};
 
@@ -36,11 +34,11 @@ void createText(citro::object::CitroText_obj* value) {
     }
 
     C2D_TextBufClear(sbuf);
-    C2D_TextFontParse(&c2dText, value->defaultFont, sbuf, value->text.utf8_str());
-    C2D_TextOptimize(&c2dText);
+    C2D_TextFontParse(&value->c2dText, value->defaultFont, sbuf, value->text.utf8_str());
+    C2D_TextOptimize(&value->c2dText);
 
     float width, height;
-    C2D_TextGetDimensions(&c2dText, value->scale->x, value->scale->y, &width, &height);
+    C2D_TextGetDimensions(&value->c2dText, value->scale->x, value->scale->y, &width, &height);
     value->width = width;
     value->height = height;
 }
@@ -50,8 +48,8 @@ void createText(citro::object::CitroText_obj* value) {
 #include <citro2d.h>
 #include <citro3d.h>
 ')
-@:headerInclude("citro/object/CitroVector2D.h") 
-@:headerClassCode('C2D_Font defaultFont = NULL;')
+@:headerInclude("citro/object/CitroVector2D.h")
+@:headerClassCode('C2D_Font defaultFont = NULL; C2D_Text c2dText;')
 class CitroText extends CitroObject {
 	public var text:String = "";
 	public var alignment:Align = LEFT;
