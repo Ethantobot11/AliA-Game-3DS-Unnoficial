@@ -170,11 +170,51 @@ class OnlineState extends GameState
             if (HID.keyPressed(HIDKey.UP)) { selectedMod--; if (selectedMod < 0) selectedMod = mods.length - 1; refreshList(); }
             if (HID.keyPressed(HIDKey.DOWN)) { selectedMod++; if (selectedMod >= mods.length) selectedMod = 0; refreshList(); }
             
-            if (HID.keyPressed(HIDKey.A) && mods.length > 0)
+                        if (HID.keyPressed(HIDKey.A) && mods.length > 0)
             {
                 var mod = mods[selectedMod];
                 statusText.text = "Downloading " + mod.name + "...";
-                Network.downloadFile(mod.download_url, "sdmc:/Ali-A_Game/mods/" + mod.id + ".zip", ...);
+                Network.downloadFile(
+                    mod.download_url, 
+                    "sdmc:/Ali-A_Game/mods/" + mod.id + ".zip",
+                    function(loaded:Int, total:Int) {
+                        if (total > 0) {
+                            var percent = Std.int(loaded / total * 100);
+                            statusText.text = "Downloading... " + percent + "%";
+                        }
+                    },
+                    
+                    function(path:String) {
+                        statusText.text = "Installing...";
+                        var meta:states.online.mods.ModInstaller.ModMeta = {
+                            id: mod.id != null ? mod.id : "mod_" + selectedMod,
+                            name: mod.name,
+                            version: "1.0.0",
+                            author: mod.uploader != null ? mod.uploader : "Unknown",
+                            description: mod.description != null ? mod.description : ""
+                        };
+
+                        var result = ModInstaller.install(path, false, meta);
+                        
+                        switch (result) {
+                            case Success(m):
+                                statusText.text = "Installed: " + m.name;
+                                ModLoader.loadAllMods();
+                            case AlreadyInstalled(m):
+                                statusText.text = "Already installed: " + m.name;
+                            case InvalidZip(r):
+                                statusText.text = "Invalid ZIP file";
+                            case MissingMeta:
+                                statusText.text = "Missing mod.json in ZIP";
+                            case Failed(r):
+                                statusText.text = "Install failed: " + r;
+                        }
+                    },
+                    
+                    function(reason:String) {
+                        statusText.text = "Download failed: " + reason;
+                    }
+                );
             }
         }
         else
