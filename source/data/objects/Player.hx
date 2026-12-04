@@ -190,7 +190,8 @@ class Player extends CitroAnimate
 		{
 			if (anim == null || anim.name == null || anim.name.length == 0) continue;
 			var imageName:String = anim.image != null && anim.image.length > 0 ? anim.image : curCharacter;
-			var prefix:String = anim.prefix != null && anim.prefix.length > 0 ? anim.prefix : anim.name;
+			var prefix:String = stripTrailingDigits(
+				anim.prefix != null && anim.prefix.length > 0 ? anim.prefix : anim.name);
 			var s:Float = anim.scale > 0 ? anim.scale : 1;
 
 			animScales.set(anim.name, s);
