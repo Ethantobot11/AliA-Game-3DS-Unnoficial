@@ -3,6 +3,7 @@ package data.controls;
 import haxe3ds.services.HID;
 import haxe3ds.services.HID.HIDKey;
 import cpp.UInt32;
+import data.backend.ClientPrefs;
 
 @:headerInclude("3ds.h")
 class Controls
@@ -13,19 +14,10 @@ class Controls
 	public function new()
 	{
 		binds = new Map();
-		binds.set('ui_up', [HIDKey.UP, HIDKey.CPAD_UP]);
-		binds.set('ui_down', [HIDKey.DOWN, HIDKey.CPAD_DOWN]);
-		binds.set('ui_left', [HIDKey.LEFT, HIDKey.CPAD_LEFT]);
-		binds.set('ui_right', [HIDKey.RIGHT, HIDKey.CPAD_RIGHT]);
-		
-		binds.set('game_up', [HIDKey.UP, HIDKey.CPAD_UP]);
-		binds.set('game_down', [HIDKey.DOWN, HIDKey.CPAD_DOWN]);
-		binds.set('game_left', [HIDKey.LEFT, HIDKey.CPAD_LEFT]);
-		binds.set('game_right', [HIDKey.RIGHT, HIDKey.CPAD_RIGHT]);
-		
-		binds.set('accept', [HIDKey.A]);
-		binds.set('back', [HIDKey.B]);
-		binds.set('pause', [HIDKey.START, HIDKey.SELECT]);
+		for (key in ClientPrefs.keyBinds.keys())
+		{
+			binds.set(key, ClientPrefs.keyBinds.get(key));
+		}
 	}
 
 	public function justPressed(action:String):Bool
@@ -67,4 +59,6 @@ class Controls
 	public var ACCEPT(get, never):Bool; private function get_ACCEPT() return justPressed('accept');
 	public var BACK(get, never):Bool; private function get_BACK() return justPressed('back');
 	public var PAUSE(get, never):Bool; private function get_PAUSE() return justPressed('pause');
+	public var JUMP(get, never):Bool; private function get_JUMP() return justPressed('jump');
+	public var POWER(get, never):Bool; private function get_POWER() return pressed('power');
 }

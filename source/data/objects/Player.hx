@@ -190,8 +190,7 @@ class Player extends CitroAnimate
 		{
 			if (anim == null || anim.name == null || anim.name.length == 0) continue;
 			var imageName:String = anim.image != null && anim.image.length > 0 ? anim.image : curCharacter;
-			var prefix:String = stripTrailingDigits(
-				anim.prefix != null && anim.prefix.length > 0 ? anim.prefix : anim.name);
+			var prefix:String = anim.prefix != null && anim.prefix.length > 0 ? anim.prefix : anim.name;
 			var s:Float = anim.scale > 0 ? anim.scale : 1;
 
 			animScales.set(anim.name, s);
@@ -331,7 +330,7 @@ class Player extends CitroAnimate
 		if (grounded) { isJumping = false; hasJumped = false; }
 	}
 
-	public static inline var DS_SCALE_DIV:Float = 2.0;
+	public static inline var DS_SCALE_DIV:Float = 4.0;
 
 	public function playAnim(AnimName:String, Force:Bool = false, Reversed:Bool = false, Frame:Int = 0):Void
 	{

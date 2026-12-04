@@ -256,8 +256,8 @@ class PlayState extends GameState
 	{
 		var left = controls.GAME_LEFT;
 		var right = controls.GAME_RIGHT;
-		var jump = controls.justPressed('jump');
-		var power = controls.pressed('power');
+		var jump = controls.JUMP;
+		var power = controls.POWER;
 		var up = controls.GAME_UP;
 		var down = controls.GAME_DOWN;
 

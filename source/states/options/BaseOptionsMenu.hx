@@ -57,11 +57,14 @@ class BaseOptionsMenu extends CitroSubState
 	{
 		super.create();
 
+		var fontPath = "romfs:/assets/fonts/alafandy.bcfnt";
+
 		heading = new CitroText(0, 8, title);
 		heading.alignment = Align.CENTER;
 		heading.scale.set(0.5, 0.5);
 		heading.color = 0xFFFFFFFF;
 		heading.bottom = true;
+		heading.loadFont(fontPath);
 		add(heading);
 
 		for (i in 0...rows.length)
@@ -71,6 +74,7 @@ class BaseOptionsMenu extends CitroSubState
 			label.scale.set(0.42, 0.42);
 			label.color = 0xFFFFFFFF;
 			label.bottom = true;
+			label.loadFont(fontPath);
 			labels.push(label);
 			add(label);
 		}
@@ -80,6 +84,7 @@ class BaseOptionsMenu extends CitroSubState
 		help.scale.set(0.32, 0.32);
 		help.color = 0xFFAAAAAA;
 		help.bottom = true;
+		help.loadFont(fontPath);
 		add(help);
 		refresh();
 	}

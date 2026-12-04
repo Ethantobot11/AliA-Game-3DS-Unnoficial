@@ -77,24 +77,28 @@ class ModsState extends GameState
 		title.scale.set(0.6, 0.6);
 		title.color = 0xFFFFFFFF;
 		title.bottom = false;
+		title.loadFont("romfs:/assets/fonts/alafandy.bcfnt");
 		add(title);
 
 		detailText = new CitroText(10, 36, "");
 		detailText.scale.set(0.45, 0.45);
 		detailText.color = 0xFFB7C5D8;
 		detailText.bottom = false;
+		detailText.loadFont("romfs:/assets/fonts/alafandy.bcfnt");
 		add(detailText);
 
 		listText = new CitroText(8, 8, "");
 		listText.scale.set(0.45, 0.45);
 		listText.color = 0xFFFFFFFF;
 		listText.bottom = true;
+		listText.loadFont("romfs:/assets/fonts/alafandy.bcfnt");
 		add(listText);
 
 		statusText = new CitroText(8, 210, "A Toggle  Y Uninstall  X Reload  B Back");
 		statusText.scale.set(0.35, 0.35);
 		statusText.color = 0xFF9EADC2;
 		statusText.bottom = true;
+		statusText.loadFont("romfs:/assets/fonts/alafandy.bcfnt");
 		add(statusText);
 
 		scanMods();
