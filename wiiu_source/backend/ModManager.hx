@@ -16,6 +16,8 @@ class ModManager {
 
 	public static var mods:Array<ModManager> = [];
 
+	public function new() {}
+
 	public static function activePaths():Array<String> {
 		var out:Array<String> = [];
 		for (m in mods) {
