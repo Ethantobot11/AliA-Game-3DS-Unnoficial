@@ -1,0 +1,210 @@
+name: Build Consoles
+
+on:
+  workflow_call:
+    inputs:
+      name:
+        required: true
+        type: string
+      os:
+        required: true
+        type: string
+      buildArgs:
+        required: true
+        type: string
+      artifactName:
+        required: true
+        type: string
+      artifactPath:
+        required: true
+        type: string
+
+env:
+  HAXE_VERSION: 4.3.6
+
+jobs:
+  build-console:
+    name: Build
+    runs-on: ${{ inputs.os }}
+    container:
+      image: ${{ inputs.name == 'Nintendo 3DS' && 'devkitpro/devkitarm:latest' || 'devkitpro/devkitppc:latest' }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@main
+
+      - name: Setup Haxe
+        uses: krdlab/setup-haxe@master
+        with:
+          haxe-version: ${{ env.HAXE_VERSION }}
+
+      - name: Install System Dependencies (Wii U)
+        if: inputs.name == 'Wii U'
+        run: |
+          apt-get update && apt-get install -y build-essential git wget curl zip
+
+      - name: Install Console Toolchains & Dependencies
+        run: |
+          if [ "${{ inputs.name }}" = "Nintendo 3DS" ]; then
+            dkp-pacman -S --noconfirm --needed 3ds-dev citro3d citro2d 3ds-portlibs general-tools
+            git clone https://github.com/PabloMK7/libcwav.git --recursive
+            cd libcwav
+            make install
+            cp lib/libcwav.a /opt/devkitpro/portlibs/3ds/lib/libcwav.a
+            cp include/cwav.h /opt/devkitpro/portlibs/3ds/include/
+            cd .. && rm -rf libcwav
+            wget -q https://github.com/diasurgical/bannertool/releases/download/1.2.0/bannertool.zip -O bannertool.zip
+            unzip -q bannertool.zip -d bannertool_extracted
+            find bannertool_extracted -type f -name "bannertool" -exec cp {} /opt/devkitpro/tools/bin/ \;
+            chmod +x /opt/devkitpro/tools/bin/bannertool
+            wget -q https://github.com/3DSGuy/Project_CTR/releases/download/makerom-v0.16/makerom-linux_x86_64-v0.16.zip -O makerom.zip
+            unzip -q makerom.zip -d makerom_extracted
+            find makerom_extracted -type f -name "makerom" -exec cp {} /opt/devkitpro/tools/bin/ \;
+            chmod +x /opt/devkitpro/tools/bin/makerom
+            rm -rf bannertool.zip bannertool_extracted makerom.zip makerom_extracted
+          elif [ "${{ inputs.name }}" = "Wii U" ]; then
+            dkp-pacman -S --noconfirm --needed devkitppc-gcc wut wut-tools general-tools wiiu-dev
+            sudo DEBIAN_FRONTEND=noninteractive apt-get update
+            sudo DEBIAN_FRONTEND=noninteractive apt-get install -y openjdk-17-jre-headless imagemagick
+            sudo mkdir -p /opt/devkitpro/tools/bin
+            sudo wget -q https://raw.githubusercontent.com/Ethantobot11/nuspacker/master/NUSPacker.jar -O /opt/devkitpro/tools/bin/NUSPacker.jar
+            dkp-pacman -S --noconfirm --needed wiiu-sdl2 wiiu-sdl2_image wiiu-sdl2_ttf wiiu-sdl2_mixer
+          fi
+
+      - name: Setup HXCPP 3DS
+        if: inputs.name == 'Nintendo 3DS'
+        run: |
+          mkdir -p .haxelib
+          haxelib setup .haxelib
+          haxelib git hxcpp https://github.com/PsychEngine-report/hxcpp --quiet
+          cd .haxelib/hxcpp/git/tools/run
+          haxe compile.hxml
+          cd ../hxcpp
+          haxe compile.hxml
+          cd $GITHUB_WORKSPACE
+
+      - name: Setup HXCPP Wii U
+        if: inputs.name == 'Wii U'
+        run: |
+          mkdir -p .haxelib
+          haxelib setup .haxelib
+          haxelib git hxcpp https://github.com/Ethantobot11/hxcpp-wiiu --quiet
+          cd .haxelib/hxcpp/git/tools/run
+          haxe compile.hxml
+          cd ../hxcpp
+          haxe compile.hxml
+          cd $GITHUB_WORKSPACE
+
+      - name: Setup Virtual Environment and Install Pillow (3DS)
+        if: inputs.name == 'Nintendo 3DS'
+        run: |
+          sudo apt-get update && sudo apt-get install -y python3-pip
+          pip install Pillow --break-system-packages
+          sudo apt-get update && sudo apt-get install -y ffmpeg
+          export PATH=/opt/devkitpro/tools/bin:$PATH
+
+      - name: Convert Images, XMLs & Audio Files (3DS)
+        if: inputs.name == 'Nintendo 3DS'
+        run: |
+          python3 convert_assets.py
+
+      - name: Prepare Banner Audio (3DS)
+        if: inputs.name == 'Nintendo 3DS'
+        run: |
+          echo "=== Checking for banner audio ==="
+          ls -lh assets/resources/ || echo "resources dir not found"
+          if [ -f "assets/resources/audio_banner.wav" ]; then
+            echo "Copying audio_banner.wav to audio.wav..."
+            cp assets/resources/audio_banner.wav assets/resources/audio.wav
+          else
+            echo "Creating silent fallback..."
+            ffmpeg -y -f lavfi -i anullsrc=r=32768:cl=mono -t 3 -c:a pcm_s16le assets/resources/audio.wav
+          fi
+
+      - name: Verify Banner Audio Format (3DS)
+        if: inputs.name == 'Nintendo 3DS'
+        run: |
+          ffprobe -v error -show_entries stream=sample_rate,channels,bits_per_sample,codec_name \
+            -of default=noprint_wrappers=1 assets/resources/audio.wav
+          SAMPLE_RATE=$(ffprobe -v error -select_streams a:0 -show_entries stream=sample_rate -of csv=p=0 assets/resources/audio.wav)
+          CHANNELS=$(ffprobe -v error -select_streams a:0 -show_entries stream=channels -of csv=p=0 assets/resources/audio.wav)
+          echo "Sample rate: $SAMPLE_RATE (need 44100)"
+          echo "Channels: $CHANNELS (need 2)"
+          if [ "$SAMPLE_RATE" != "44100" ] || [ "$CHANNELS" != "2" ]; then
+            echo "::warning::Banner audio format is incorrect!"
+          else
+            echo "Banner audio format matches!"
+          fi
+
+      - name: Build and Install 3DS Audio Libraries (3DS)
+        if: inputs.name == 'Nintendo 3DS'
+        run: |
+          export DEVKITPRO=/opt/devkitpro
+          export DEVKITARM=${DEVKITPRO}/devkitARM
+          export PATH=${DEVKITARM}/bin:${DEVKITPRO}/tools/bin:$PATH
+          export CXX=arm-none-eabi-g++
+          export CC=arm-none-eabi-gcc
+          export AR=arm-none-eabi-ar
+          export RANLIB=arm-none-eabi-ranlib
+          haxelib git libcwav https://github.com/PabloMK7/libcwav.git --quiet
+          haxelib git libncsnd https://github.com/PabloMK7/libncsnd.git --quiet
+          haxelib git haxe3ds https://github.com/Ethantobot11/Haxe3DS.git --quiet
+          haxelib run haxe3ds -c -Dnx -Dno_pch
+
+      - name: Compile Application (Unified via haxe3ds tool)
+        run: |
+          export DEVKITPRO=/opt/devkitpro
+          export PATH=${DEVKITPRO}/tools/bin:$PATH
+          rm -rf export/obj
+          if [ "${{ inputs.name }}" = "Nintendo 3DS" ]; then
+            export DEVKITARM=${DEVKITPRO}/devkitARM
+            export PATH=${DEVKITARM}/bin:$PATH
+            export CXX=arm-none-eabi-g++
+            export CC=arm-none-eabi-gcc
+            export AR=arm-none-eabi-ar
+            export RANLIB=arm-none-eabi-ranlib
+            haxelib run haxe3ds -c -Dnx -Dno_pch
+          else
+            export DEVKITPPC=${DEVKITPRO}/devkitPPC
+            export PATH=${DEVKITPPC}/bin:${DEVKITPRO}/wut/bin:$PATH
+            export CXX=powerpc-eabi-g++
+            export CC=powerpc-eabi-gcc
+            export AR=powerpc-eabi-ar
+            export RANLIB=powerpc-eabi-ranlib
+            haxelib run haxe3ds -c -Dwiiu -Dno_pch -Dwiiu -Dwup
+          fi
+
+      - name: Verify Build Output
+        if: always()
+        run: |
+          echo "=== Checking build output ==="
+          ls -lh export/output/ 2>/dev/null || echo "No output directory"
+          ls -lh buildFiles/ 2>/dev/null || echo "No buildFiles directory"
+
+      - name: Archive and Upload Workspace for Inspection
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: workspace-debug-${{ inputs.name == 'Nintendo 3DS' && '3ds' || 'wiiu' }}
+          path: |
+            export/
+            buildFiles/
+          if-no-files-found: ignore
+
+      - name: Zip Wii U Build (if applicable)
+        if: inputs.name == 'Wii U'
+        run: |
+          echo "Searching for installable_build directory..."
+          DIR=$(find . -type d -name "installable_build" | head -n 1)
+          if [ -n "$DIR" ]; then
+            echo "Found at: $DIR"
+            zip -r WiiU_WUP_Build.zip "$DIR"
+          else
+            echo "WARNING: Could not find installable_build directory!"
+          fi
+
+      - name: Upload Final Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ inputs.artifactName }}
+          path: ${{ inputs.name == 'Wii U' && 'WiiU_WUP_Build.zip' || inputs.artifactPath }}
+          if-no-files-found: warn

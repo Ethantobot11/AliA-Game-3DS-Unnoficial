@@ -1,0 +1,28 @@
+{
+	"settings": {
+		"linkOptions": {
+			"ip": "",
+			"openEmuIfTransferFailed": false,
+			"link3dsToConsole": true
+		},
+		"libraries": [
+			"haxe3ds",
+			"libcwav",
+			"libncsnd"
+		],
+		"defines": [
+			"-D LUA_ALLOWED"
+		],
+		"compileAsCIA": true,
+		"optimizations": {
+			"o2Flag": false,
+			"gFlag": false
+		},
+		"deleteTempFiles": true
+	},
+	"metadata": {
+		"title": "AliA-Game",
+		"description": "AliA-Game for Nintendo 3DS",
+		"author": "Alafandy"
+	}
+}

@@ -1,0 +1,8 @@
+{
+	"[HAXE3DS_FLAGS]": [
+		"-lcitro3d",
+		"-lcitro2d",
+		"-lctru",
+		"-lm"
+	]
+}
