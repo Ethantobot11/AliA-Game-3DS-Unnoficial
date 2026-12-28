@@ -1,4 +1,4 @@
-name: Main
+name: Main + Consoles
 
 on:
   workflow_dispatch:
@@ -55,3 +55,102 @@ jobs:
       buildArgs: ${{ matrix.buildArgs }}
       artifactName: ${{ matrix.artifactName }}
       artifactPath: ${{ matrix.artifactPath }}
+
+  build-wiiu:
+    name: Wii U
+    uses: ./.github/workflows/wiiu.yml
+    with:
+      version: 'latest'
+    secrets: inherit
+
+  build-3ds:
+    name: Nintendo 3DS
+    uses: ./.github/workflows/3ds.yml
+    with:
+      version: 'latest'
+    secrets: inherit
+
+  Releaser:
+    needs: [Build, build-wiiu, build-3ds]
+    runs-on: ubuntu-latest
+    permissions: write-all
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Download Windows x64 Build
+        uses: actions/download-artifact@main
+        with:
+          name: Windows x64
+          path: /home/runner/windows64
+
+      - name: Download Windows x32 Build
+        uses: actions/download-artifact@main
+        with:
+          name: Windows x32
+          path: /home/runner/windows32
+
+      - name: Download Linux Build
+        uses: actions/download-artifact@main
+        with:
+          name: Linux
+          path: /home/runner/linux
+
+      - name: Download MacOS Build
+        uses: actions/download-artifact@main
+        with:
+          name: MacOS
+          path: /home/runner/macos
+
+      - name: Download Android x64 Build
+        uses: actions/download-artifact@main
+        with:
+          name: Android x64
+          path: /home/runner/android64
+
+      - name: Download Android x32 Build
+        uses: actions/download-artifact@main
+        with:
+          name: Android x32
+          path: /home/runner/android32
+
+      - name: Download iOS Build
+        uses: actions/download-artifact@main
+        with:
+          name: iOS
+          path: /home/runner/ios
+
+      - name: Download Wii U Build
+        uses: actions/download-artifact@main
+        with:
+          name: WiiUBuild
+          path: /home/runner/wiiuBuild
+
+      - name: Download 3DS Build
+        uses: actions/download-artifact@main
+        with:
+          name: 3DSBuild
+          path: /home/runner/threeDSBuild
+
+      - name: Publish The Release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: "AliA-Game Release"
+          tag_name: "release-latest"
+          make_latest: true
+          files: |
+            /home/runner/windows64/*
+            /home/runner/windows32/*
+            /home/runner/linux/*
+            /home/runner/macos/*
+            /home/runner/android64/*.apk
+            /home/runner/android32/*.apk
+            /home/runner/ios/*.ipa
+            /home/runner/wiiuBuild/*.wuhb
+            /home/runner/wiiuBuild/*-wiiu.zip
+            /home/runner/wiiuBuild/*-WUP.zip
+            /home/runner/threeDSBuild/*.cia
+            /home/runner/threeDSBuild/*.3dsx
+            /home/runner/threeDSBuild/*-assets.zip

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<cos>
+    <title_id type="hexBinary" length="8">@TITLE_ID@</title_id>
+    <group_id type="hexBinary" length="4">@GROUP_ID@</group_id>
+    <rpx_name type="string" length="64">@RPX_NAME@</rpx_name>
+</cos>

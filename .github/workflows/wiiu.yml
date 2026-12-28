@@ -1,0 +1,108 @@
+name: Build Wii U (WUHB + WUP + Bundle)
+
+on:
+  push:
+    branches: [wiiu]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Release label, eg 0.1 (creates the wiiu-<version> release)'
+        required: false
+        default: '0.1'
+
+permissions:
+  contents: write
+
+env:
+  PROJECT_NAME: AliA-Game
+  TITLE_ID: 0005000014F4E003
+
+jobs:
+  build-wiiu:
+    name: Build Wii U
+    runs-on: ubuntu-latest
+    container:
+      image: devkitpro/devkitppc:latest
+    steps:
+      - name: Checkout (wiiu branch)
+        uses: actions/checkout@main
+
+      - name: Setup Haxe
+        uses: krdlab/setup-haxe@master
+        with:
+          haxe-version: 4.3.6
+
+      - name: Install system deps
+        run: |
+          apt-get update && apt-get install -y build-essential git wget curl make python3 openjdk-17-jre-headless zip unzip imagemagick
+
+      - name: Install Wii U toolchain
+        run: |
+          dkp-pacman -S --noconfirm --needed devkitppc-gcc wut wut-tools general-tools wiiu-sdl2 wiiu-sdl2_image wiiu-sdl2_mixer
+
+      - name: Set up haxelib (hxcpp-wiiu + G2X-WiiU)
+        run: |
+          mkdir -p .haxelib
+          haxelib setup .haxelib
+          haxelib git hxcpp https://github.com/Ethantobot11/hxcpp-wiiu --quiet
+          (cd .haxelib/hxcpp/git/tools/hxcpp && haxe compile.hxml)
+          haxelib git g2x https://github.com/Ethantobot11/G2X-WiiU --quiet
+          haxelib list
+
+      - name: Build Wii U (RPX + WUHB + WUP + Bundle)
+        run: |
+          export DEVKITPRO=/opt/devkitpro
+          export DEVKITPPC=${DEVKITPRO}/devkitPPC
+          export PATH=${DEVKITPPC}/bin:${DEVKITPRO}/tools/bin:$PATH
+          haxe build.hxml
+          make wuhb
+          wget -q https://raw.githubusercontent.com/ihaveamac/nuspacker/master/NUSPacker.jar -O NUSPacker.jar
+          make wup NUSPACKER="java -jar $(pwd)/NUSPacker.jar" 2>/dev/null || true
+          mkdir -p wup_zip/${TITLE_ID}
+          [ -d export/wup_out ] && cp export/wup_out/* wup_zip/${TITLE_ID}/ || true
+          (cd wup_zip && zip -r ../AliA-Game-WUP.zip ${TITLE_ID}) 2>/dev/null || true
+          cp export/Main.wuhb AliA-Game.wuhb
+          make bundle
+          cp export/AliA-Game-wiiu.zip AliA-Game-wiiu.zip
+          ls -lh AliA-Game.wuhb AliA-Game-wiiu.zip
+
+      - name: Archive and Upload Workspace for Inspection (Wii U)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: workspace-debug-wiiu
+          path: |
+            export/
+          if-no-files-found: ignore
+
+      - name: Upload Artifact
+        uses: actions/upload-artifact@main
+        with:
+          name: WiiUBuild
+          path: |
+            AliA-Game.wuhb
+            AliA-Game-wiiu.zip
+            AliA-Game-WUP.zip
+          if-no-files-found: error
+
+  release:
+    needs: [build-wiiu]
+    runs-on: ubuntu-latest
+    permissions: write-all
+    steps:
+      - name: Download Wii U Build
+        uses: actions/download-artifact@main
+        with:
+          name: WiiUBuild
+          path: wiiuFiles/
+
+      - name: Publish The Release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: "AliA-Game Wii U ${{ github.event.inputs.version || '0.1' }}"
+          tag_name: "wiiu-${{ github.event.inputs.version || '0.1' }}"
+          make_latest: true
+          files: |
+            wiiuFiles/AliA-Game.wuhb
+            wiiuFiles/AliA-Game-wiiu.zip
+            wiiuFiles/AliA-Game-WUP.zip

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<app>
+    <title_id type="hexBinary" length="8">@TITLE_ID@</title_id>
+    <group_id type="hexBinary" length="4">@GROUP_ID@</group_id>
+    <access_rights type="hexBinary" length="4">00010002</access_rights>
+    <title_version type="uint16">1</title_version>
+    <boot_content type="hexBinary" length="4">0000</boot_content>
+</app>

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<app>
+    <name>@APP_NAME@</name>
+    <coder>@APP_AUTHOR@</coder>
+    <version>0.1</version>
+    <release_date>20261228000000</release_date>
+    <arguments>
+        <arg>--app</arg>
+    </arguments>
+    <access>
+        <hw_fs access="all" />
+        <hw_sdcard access="all" />
+    </access>
+    <ahb_prot>
+        <xorflash />
+    </ahb_prot>
+</app>
