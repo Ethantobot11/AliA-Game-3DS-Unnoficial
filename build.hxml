@@ -1,28 +1,22 @@
-# AliA-Game - Wii U build (G2X-WiiU directly, no Citro)
-# PNG+XML atlases, OGG/MP3 audio
+# AliA-Game - 3DS build (citro engine + haxe3ds)
+# Uses T3X + CEA atlases, CWAV audio, romfs:// paths
 
 -cp source
--cp wiiu_source
 -main Main
 
 -lib hxcpp
--lib g2x
+-lib haxe3ds
 
-# Wii U
--D wiiu
--D cafe
--D HAXEWIIU
+# 3DS
+-D nx
+-D no_pch
 
-# SDL2 backend (video/GX2, PNG loading, audio)
--D sdl
--D sdl_image
--D sdl_mixer
+# Citros engine
+-D citro
 
--D HXCPP_STACK_TRACE
--D HXCPP_STACK_LINE
--D message.reporting=pretty
-
-# Broadcast boot markers and the G2X boot log on UDP 4405
--D HXCPP_WIIU_UDP_LOG
+# Features
+-D MODS_ALLOWED
+-D ELLAWY_ALLOWED
+-D HSCRIPT_ALLOWED
 
 -cpp export
