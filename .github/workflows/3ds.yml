@@ -55,6 +55,7 @@ jobs:
       buildArgs: ${{ matrix.buildArgs }}
       artifactName: ${{ matrix.artifactName }}
       artifactPath: ${{ matrix.artifactPath }}
+      ref: 3ds
     secrets: inherit
 
   Releaser:
