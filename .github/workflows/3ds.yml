@@ -1,6 +1,8 @@
 name: Build 3DS
 
 on:
+  push:
+    branches: [3ds]
   workflow_dispatch:
     inputs:
       version:
