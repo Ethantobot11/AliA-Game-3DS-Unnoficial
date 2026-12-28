@@ -36,7 +36,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@main
         with:
-          ref: ${{ inputs.ref }}
+          ref: ${{ github.ref }}
 
       - name: Setup Haxe
         uses: krdlab/setup-haxe@master
