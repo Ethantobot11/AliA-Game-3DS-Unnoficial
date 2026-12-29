@@ -2,12 +2,13 @@ package data.objects;
 
 import citro.backend.CitroGradient;
 import citro.state.CitroSubState;
+import citro.object.CitroSprite;
 
 class CustomFadeTransition extends CitroSubState {
 	public static var finishCallback:Void->Void;
 	var isTransIn:Bool = false;
-	var transBlack:FlxSprite;
-	var transGradient:FlxSprite;
+	var transBlack:CitroSprite;
+	var transGradient:CitroSprite;
 
 	var duration:Float;
 	public function new(duration:Float, isTransIn:Bool)
