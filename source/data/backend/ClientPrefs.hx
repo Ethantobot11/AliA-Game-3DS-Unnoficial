@@ -1,8 +1,5 @@
 package data.backend;
 
-import flixel.util.FlxSave;
-import flixel.input.keyboard.FlxKey;
-import flixel.input.gamepad.FlxGamepadInputID;
 import mobile.data.MobileInputID;
 
 import states.TitleState;

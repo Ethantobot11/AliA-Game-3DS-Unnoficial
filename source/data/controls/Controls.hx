@@ -1,12 +1,5 @@
 package data.controls;
 
-import flixel.input.gamepad.FlxGamepadButton;
-import flixel.input.gamepad.FlxGamepadInputID;
-import flixel.input.gamepad.FlxGamepad;
-import flixel.input.gamepad.mappings.FlxGamepadMapping;
-import flixel.input.keyboard.FlxKey;
-import flixel.math.FlxMath;
-
 import data.backend.GameState;
 import data.backend.GameSubState;
 
