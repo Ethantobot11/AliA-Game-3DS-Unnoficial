@@ -36,7 +36,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@main
         with:
-          ref: ${{ github.ref }}
+          ref: ${{ inputs.ref }}
 
       - name: Setup Haxe
         uses: krdlab/setup-haxe@master
@@ -154,7 +154,6 @@ jobs:
           haxelib git libcwav https://github.com/PabloMK7/libcwav.git --quiet
           haxelib git libncsnd https://github.com/PabloMK7/libncsnd.git --quiet
           haxelib git haxe3ds https://github.com/Ethantobot11/Haxe3DS.git --quiet
-          haxelib run haxe3ds -c -Dnx -Dno_pch
 
       - name: Compile Application (Unified via haxe3ds tool)
         run: |
@@ -168,7 +167,70 @@ jobs:
             export CC=arm-none-eabi-gcc
             export AR=arm-none-eabi-ar
             export RANLIB=arm-none-eabi-ranlib
-            haxelib run haxe3ds -c -Dnx -Dno_pch
+            export HAXE_LIBRARY_PATH=$PWD/.haxelib
+            haxelib setup $PWD/.haxelib
+            haxelib git haxe3ds https://github.com/Ethantobot11/Haxe3DS.git --quiet
+            haxelib git libcwav https://github.com/PabloMK7/libcwav.git --quiet
+            haxelib git libncsnd https://github.com/PabloMK7/libncsnd.git --quiet
+
+            # Create build.hxml
+            cat > build.hxml << 'HXML'
+            -cp source
+            -main Main
+            -lib hxcpp
+            -D loop_unroll_max_cost=0
+            -D no_ssl
+            -D no_pch
+            -D nx
+            -D haxe3ds
+            -D HAXE3DS
+            -D MODS_ALLOWED
+            -D CITROENGINE
+            -D HAXE_OUTPUT_PART=HAXE3DS
+            -D HXCPP_SINGLE_THREADED_APP
+            -D HXCPP_STACK_TRACE
+            -D HXCPP_STACK_LINE
+            -D static_link
+            -D message.reporting=pretty
+            -D IS_CIA
+            -lib haxe3ds
+            -D HAXE3DS
+            -lib libcwav
+            -D LIBCWAV
+            -lib libncsnd
+            -D LIBNCSND
+            -cpp export
+            HXML
+
+            # Set up haxe3ds toolchain
+            HXCPP_CURRENT=$(cat .haxelib/hxcpp/.current 2>/dev/null || echo "git")
+            TOOLCHAIN_DIR=".haxelib/hxcpp/${HXCPP_CURRENT}/toolchain"
+            if [ -f "$TOOLCHAIN_DIR/haxe3ds-setup.xml" ]; then
+              sed -e "s|\[DKP_PATH\]|/opt/devkitpro|g" \
+                  -e "s|\[HAXE3DS_FLAGS\]|<flag value='-I\/opt\/devkitpro\/portlibs\/3ds\/include'/>|g" \
+                  "$TOOLCHAIN_DIR/haxe3ds-setup.xml" > "$TOOLCHAIN_DIR/linux-toolchain.xml"
+            fi
+
+            # Copy library includes to export/include
+            mkdir -p export/include
+            cp -r .haxelib/haxe3ds/git/assets/* export/ 2>/dev/null || true
+            cp -r .haxelib/libcwav/git/include/* export/include/ 2>/dev/null || true
+            cp -r .haxelib/libncsnd/git/include/* export/include/ 2>/dev/null || true
+            mkdir -p export/romfs
+
+            # Compile Haxe to C++
+            haxe build.hxml
+
+            # Fix Makefile placeholders
+            cd export
+            sed -i "s|\\[HAXE3DS_FLAGS\\]|-Lexport -lhxcpp -lHAXE3DS -lcitro2d -lcitro3d -Iexport/include -I$PWD/../.haxelib/haxe3ds/git/assets/include -I$PWD/../.haxelib/libcwav/git/include -I$PWD/../.haxelib/libncsnd/git/include -L$PWD/../.haxelib/libcwav/git/lib -L$PWD/../.haxelib/libncsnd/git/lib -L/opt/devkitpro/portlibs/3ds/lib -I/opt/devkitpro/portlibs/3ds/include -lz|g" Makefile
+            sed -i "s|\\[HAXE3DS_3DSLINK\\]|-DHAXE3DS_LINKTO3DS|g" Makefile
+            sed -i "s|\\[DKP_PATH\\]|/opt/devkitpro|g" Makefile
+
+            # Build CIA with make
+            make clean && make cia
+            cp -r output/* ../buildFiles/
+            cd ..
           else
             export DEVKITPPC=${DEVKITPRO}/devkitPPC
             export PATH=${DEVKITPPC}/bin:${DEVKITPRO}/wut/bin:$PATH
