@@ -1,6 +1,9 @@
 package data.controls;
 
 import citro.backend.CitroKey;
+import citro.backend.CitroGamepadInputID;
+import citro.backend.CitroGamepad;
+import citro.backend.ICitroInput as IMobileControls;
 import data.backend.GameState;
 import data.backend.GameSubState;
 
