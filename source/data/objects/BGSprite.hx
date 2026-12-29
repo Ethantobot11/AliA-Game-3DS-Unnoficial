@@ -1,5 +1,7 @@
 package data.objects;
 
+import citro.object.CitroSprite;
+
 class BGSprite extends CitroSprite
 {
 	private var idleAnim:String;
