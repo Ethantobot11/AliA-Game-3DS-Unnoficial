@@ -10,6 +10,7 @@ import citro.backend.CitroSystem;
 import citro.backend.CitroAssetType as AssetType;
 import citro.backend.CitroSound as Sound;
 import citro.backend.CitroBitmapData as BitmapData;
+import citro.backend.CitroRectangleTexture as RectangleTexture;
 
 import haxe.Json;
 
@@ -627,7 +628,7 @@ class Paths
 		if(FileSystem.exists(file)) {
 			if(!currentTrackedSounds.exists(file))
 			{
-				currentTrackedSounds.set(file, CitroSound.fromFile(file));
+				currentTrackedSounds.set(file, Sound.fromFile(file));
 			}
 			localTrackedAssets.push(file);
 			return currentTrackedSounds.get(file);
@@ -655,7 +656,7 @@ class Paths
 		{
 			var retKey:String = (path != null) ? '$path/$key' : key;
 			retKey = ((path == 'music') ? 'music:' : '') + getPath('$retKey.$SOUND_EXT', SOUND, library);
-			if(CitroAssets.exists(retKey, SOUND))
+			if(CitroAssets.exists(retKey))
 			{
 				currentTrackedSounds.set(assetPath, CitroAssets.getSound(retKey));
 			}
