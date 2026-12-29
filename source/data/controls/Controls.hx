@@ -49,7 +49,7 @@ class Controls
 	#end
 
 	public var controllerMode:Bool = false;
-	public var activeGamepad:FlxGamepad;
+	public var activeGamepad:CitroGamepad;
 	public static var instance:Controls;
 
 	public var UI_UP_P(get, never):Bool;
