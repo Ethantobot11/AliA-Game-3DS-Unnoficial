@@ -123,6 +123,7 @@ jobs:
       - name: Convert Images, XMLs & Audio Files (3DS)
         if: inputs.name == 'Nintendo 3DS'
         run: |
+          mkdir -p assets/resources
           python3 convert_assets.py
 
       - name: Prepare Banner Audio (3DS)
