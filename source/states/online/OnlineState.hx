@@ -5,6 +5,7 @@ import citro.object.CitroSprite;
 import citro.object.CitroGroup;
 import citro.object.CitroGroup;
 import citro.object.CitroText;
+import citro.backend.CitroTextField;
 import citro.backend.CitroButton;
 import citro.backend.CitroColor;
 import citro.backend.CitroAxes;
@@ -14,7 +15,7 @@ import states.online.mods.ModLoader;
 import citro.backend.CitroTextEvent;
 import citro.backend.CitroKeyboardEvent;
 import citro.backend.CitroEvent;
-import citro.backend.CitroTextField;
+import citro.backend.CitroCitroTextField;
 import citro.backend.CitroTextFieldType;
 import citro.backend.CitroTextFormat;
 
@@ -141,7 +142,7 @@ class OnlineState extends GameState
 	var roomInput:TextInputField;
 	var chatInput:TextInputField;
 	var activeInput:TextInputField;
-	var nativeTextInput:TextField;
+	var nativeTextInput:CitroTextField;
 
 	var connectionStatusText:CitroText;
 	var playerListText:CitroText;
@@ -202,9 +203,9 @@ class OnlineState extends GameState
 		#end
 
 		// A CitroText is only a visual label; it cannot request Android/iOS's
-		// soft keyboard. Use a real OpenFL INPUT TextField as the native editor.
+		// soft keyboard. Use a real OpenFL INPUT CitroTextField as the native editor.
 		// It is nearly transparent but remains focusable by the platform.
-		nativeTextInput = new TextField();
+		nativeTextInput = new CitroTextField();
 		nativeTextInput.type = CitroTextFieldType.INPUT;
 		nativeTextInput.defaultTextFormat = new TextFormat("_sans", 16, 0xFFFFFF);
 		nativeTextInput.text = "";
@@ -655,7 +656,7 @@ class OnlineState extends GameState
 				nativeTextInput.height = Math.max(36, field.display.height);
 				field.focus();
 
-				// Assigning stage.focus to a real INPUT TextField triggers the
+				// Assigning stage.focus to a real INPUT CitroTextField triggers the
 				// native soft keyboard on Android and iOS.
 				citro.backend.CitroApplication.current.stage.focus = nativeTextInput;
 				#if mobile
@@ -758,6 +759,7 @@ class OnlineState extends GameState
 		super.destroy();
 	}
 }
+
 
 
 

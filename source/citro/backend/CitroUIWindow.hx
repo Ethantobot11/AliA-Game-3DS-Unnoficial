@@ -16,3 +16,4 @@ class CitroUIWindow {
         this.title = title;
     }
 }
+

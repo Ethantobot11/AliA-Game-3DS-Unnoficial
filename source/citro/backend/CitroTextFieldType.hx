@@ -1,10 +1,11 @@
 package citro.backend;
 
 import citro.object.CitroText;
-enum CitroTextFieldType {
+enum CitroCitroTextFieldType {
 	DYNAMIC;
 	INPUT;
 }
+
 
 
 

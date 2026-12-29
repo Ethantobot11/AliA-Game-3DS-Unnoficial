@@ -24,7 +24,7 @@ using StringTools;
 /**
  * Visual Ellawy workspace: file browser, open-file tabs, code canvas,
  * keyboard text input, completion hints and save controls.
- * This editor handles .ellawy only; it does not embed Lua or OpenFL TextField.
+ * This editor handles .ellawy only; it does not embed Lua or OpenFL CitroTextField.
  */
 class ScriptEditorState extends GameState
 {
@@ -488,6 +488,7 @@ class ScriptEditorState extends GameState
         super.destroy();
     }
 }
+
 
 
 

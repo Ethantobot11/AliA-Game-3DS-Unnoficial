@@ -15,3 +15,4 @@ class CitroUIInput {
         this.text = text;
     }
 }
+

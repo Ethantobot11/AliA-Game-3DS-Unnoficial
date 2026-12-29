@@ -16,3 +16,4 @@ class CitroUICheckbox {
         this.label = label;
     }
 }
+

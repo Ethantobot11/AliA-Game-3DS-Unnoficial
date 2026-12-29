@@ -15,3 +15,4 @@ class CitroUIBox {
         this.label = label;
     }
 }
+
