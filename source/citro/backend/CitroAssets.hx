@@ -55,27 +55,16 @@ class CitroAssets {
 		scan(cleanDir, prefix);
 		return fields;
 	}
+
+	public static function exists(path:String, ?type:CitroAssetType):Bool {
+		return FileSystem.exists(path);
+	}
+
+	public static function getBitmapData(path:String):Dynamic {
+		return null;
+	}
+
+	public static function getSound(path:String):CitroSound {
+		return new CitroSound(path);
+	}
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-

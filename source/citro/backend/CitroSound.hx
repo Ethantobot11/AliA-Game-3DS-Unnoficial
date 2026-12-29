@@ -16,7 +16,8 @@ class CitroSound {
     public function stop():Void {
         isPlaying = false;
     }
-    public function fromFile(path:String):CitroSound {
+    public function update():Void {}
+    public static function fromFile(path:String):CitroSound {
         return new CitroSound(path);
     }
     public function playMusic(path:String, loops:Int = 0, volume:Float = 1.0):Void {
