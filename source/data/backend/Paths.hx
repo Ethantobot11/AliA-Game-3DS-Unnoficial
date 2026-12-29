@@ -286,7 +286,7 @@ class Paths
 				localTrackedAssets.push(file);
 				return currentTrackedAssets.get(file);
 			}
-			else if (CitroAssets.exists(file, IMAGE))
+			else if (CitroAssets.exists(file))
 				bitmap = CitroAssets.getBitmapData(file);
 		}
 
@@ -310,7 +310,7 @@ class Paths
 			else
 			#end
 			{
-				if (CitroAssets.exists(file, IMAGE))
+				if (CitroAssets.exists(file))
 					bitmap = CitroAssets.getBitmapData(file);
 			}
 
@@ -486,7 +486,7 @@ class Paths
 				trace('[Paths] Loaded from cache (Base): $file');
 				return currentTrackedAssets.get(file);
 			}
-			else if (CitroAssets.exists(file, IMAGE))
+			else if (CitroAssets.exists(file))
 			{
 				bitmap = CitroAssets.getBitmapData(file);
 				trace('[Paths] Loaded from CitroAssets (Base): $file');
@@ -627,7 +627,7 @@ class Paths
 		if(FileSystem.exists(file)) {
 			if(!currentTrackedSounds.exists(file))
 			{
-				currentTrackedSounds.set(file, Sound.fromFile(file));
+				currentTrackedSounds.set(file, CitroSound.fromFile(file));
 			}
 			localTrackedAssets.push(file);
 			return currentTrackedSounds.get(file);
@@ -639,7 +639,7 @@ class Paths
 		
 		var assetPath:String = getPath(gottenPath, SOUND, library);
 		
-		if (CitroAssets.exists(assetPath, SOUND)) {
+		if (CitroAssets.exists(assetPath)) {
 			if (!currentTrackedSounds.exists(assetPath)) {
 				currentTrackedSounds.set(assetPath, CitroAssets.getSound(assetPath));
 			}

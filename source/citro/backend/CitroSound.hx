@@ -7,8 +7,9 @@ class CitroSound {
     public var volume:Float = 1.0;
     
     public function new() {}
-    public function new(path:String) {
+    public function newPath(path:String):CitroSound {
         this.path = path;
+        return this;
     }
     public function play():Void {
         isPlaying = true;
@@ -18,7 +19,7 @@ class CitroSound {
     }
     public function update():Void {}
     public static function fromFile(path:String):CitroSound {
-        return new CitroSound(path);
+        return new CitroSound().newPath(path);
     }
     public function playMusic(path:String, loops:Int = 0, volume:Float = 1.0):Void {
         this.path = path;

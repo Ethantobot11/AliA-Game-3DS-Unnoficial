@@ -95,6 +95,7 @@ class CitroG {
 	 * Set from Options.generalData.fps. 60 = uncapped (vsync).
 	 */
 	public static var targetFps:Int = 60;
+	public static var onMobile:Bool = false;
 
 	/**
 	 * A global overlay object (like GameFps) that persists across state switches 

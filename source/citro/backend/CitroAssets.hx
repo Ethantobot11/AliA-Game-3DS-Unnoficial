@@ -56,12 +56,12 @@ class CitroAssets {
 		return fields;
 	}
 
-	public static function exists(path:String, ?type:CitroAssetType):Bool {
+	public static function exists(path:String):Bool {
 		return FileSystem.exists(path);
 	}
 
-	public static function getBitmapData(path:String):Dynamic {
-		return null;
+	public static function getBitmapData(path:String):CitroBitmapData {
+		return new CitroBitmapData();
 	}
 
 	public static function getSound(path:String):CitroSound {
