@@ -1,5 +1,6 @@
 package states.options;
 
+import citro.object.CitroSprite;
 import citro.CitroG;
 import citro.object.CitroText;
 import citro.backend.CitroColor;
@@ -17,7 +18,7 @@ class OptionsState extends GameState
 		'Gameplay',
     ];
 
-	public var bg:FlxSprite;
+	public var bg:CitroSprite;
     private var text:CitroText;
 
     function openSelectedSubstate(label:String) {
@@ -39,7 +40,7 @@ class OptionsState extends GameState
     {
         super.create();
 
-        bg = new FlxSprite(0, 0).loadGraphic(Paths.image('menus/Options/background'));
+        bg = new CitroSprite(0, 0).loadGraphic(Paths.image('menus/Options/background'));
 		add(bg);
 
         text = new CitroText(0, 0, CitroG.width, '', 24);
@@ -157,6 +158,7 @@ class OptionsState extends GameState
 		super.destroy();
 	}
 }
+
 
 
 

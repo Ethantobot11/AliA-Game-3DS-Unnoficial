@@ -1,5 +1,6 @@
 package data.objects;
 
+import citro.object.CitroSprite;
 import citro.object.CitroText;
 import citro.backend.CitroColor;
 import citro.CitroG;
@@ -23,11 +24,11 @@ class MusicPlayer extends CitroGroup
 	public var playingMusic:Bool = false;
 	public var curTime:Float;
 
-	var songBG:FlxSprite;
+	var songBG:CitroSprite;
 	var songTxt:CitroText;
 	var timeTxt:CitroText;
 	var progressBar:CitroBar;
-	var playbackBG:FlxSprite;
+	var playbackBG:CitroSprite;
 	var playbackSymbols:Array<CitroText> = [];
 	var playbackTxt:CitroText;
 
@@ -44,11 +45,11 @@ class MusicPlayer extends CitroGroup
 
 		var xPos:Float = CitroG.width * 0.7;
 
-		songBG = new FlxSprite(xPos - 6, 0).makeGraphic(1, 100, 0xFF000000);
+		songBG = new CitroSprite(xPos - 6, 0).makeGraphic(1, 100, 0xFF000000);
 		songBG.alpha = 0.6;
 		add(songBG);
 
-		playbackBG = new FlxSprite(xPos - 6, 0).makeGraphic(1, 100, 0xFF000000);
+		playbackBG = new CitroSprite(xPos - 6, 0).makeGraphic(1, 100, 0xFF000000);
 		playbackBG.alpha = 0.6;
 		add(playbackBG);
 
@@ -384,6 +385,7 @@ class MusicPlayer extends CitroGroup
 		return playbackRate = value;
 	}
 }
+
 
 
 

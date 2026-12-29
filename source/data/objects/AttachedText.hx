@@ -1,11 +1,12 @@
 package data.objects;
 
+import citro.object.CitroSprite;
 import citro.object.CitroText;
 class AttachedText extends CitroText
 {
 	public var offsetX:Float = 0;
 	public var offsetY:Float = 0;
-	public var sprTracker:FlxSprite;
+	public var sprTracker:CitroSprite;
 	public var copyVisible:Bool = true;
 	public var copyAlpha:Bool = false;
 	public function new(text:String = "", ?offsetX:Float = 0, ?offsetY:Float = 0, ?bold = false, ?scale:Float = 1) {
@@ -30,6 +31,7 @@ class AttachedText extends CitroText
 		super.update(elapsed);
 	}
 }
+
 
 
 

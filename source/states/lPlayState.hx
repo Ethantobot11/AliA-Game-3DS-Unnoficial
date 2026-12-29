@@ -1,5 +1,6 @@
 package states;
 
+import citro.object.CitroSprite;
 import citro.object.CitroCamera;
 import citro.backend.CitroTimer;
 import citro.CitroG;
@@ -114,7 +115,7 @@ class lPlayState extends GameState
 
 		var imagePath = StageData.getLevelAssetPath(curStage, StageData.currentAct, "background.png");
 
-		var actBackground = new FlxSprite(0, 0);
+		var actBackground = new CitroSprite(0, 0);
 
 		#if MODS_ALLOWED
 		if (sys.FileSystem.exists(imagePath)) {
@@ -691,6 +692,7 @@ class lPlayState extends GameState
 		super.destroy();
 	}
 }
+
 
 
 

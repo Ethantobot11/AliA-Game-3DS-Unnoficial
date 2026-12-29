@@ -1,5 +1,6 @@
 package states.options;
 
+import citro.object.CitroSprite;
 import citro.CitroG;
 import citro.object.CitroText;
 import citro.backend.CitroColor;
@@ -34,7 +35,7 @@ class lOptionsState extends GameState
     {
         super.create();
 
-        var bg:FlxSprite = new FlxSprite(0, 0).loadGraphic(Paths.image('menus/Options/background'));
+        var bg:CitroSprite = new CitroSprite(0, 0).loadGraphic(Paths.image('menus/Options/background'));
 		add(bg);
 
         text = new CitroText(0, 0, CitroG.width, '', 24);
@@ -202,6 +203,7 @@ class lOptionsState extends GameState
         text.screenCenter();
     }
 }
+
 
 
 

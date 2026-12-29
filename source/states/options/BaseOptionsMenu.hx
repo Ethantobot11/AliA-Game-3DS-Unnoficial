@@ -1,5 +1,6 @@
 package states.options;
 
+import citro.object.CitroSprite;
 import citro.CitroG;
 import citro.object.CitroText;
 import citro.backend.CitroColor;
@@ -86,7 +87,7 @@ class BaseOptionsMenu extends GameSubState
     override function create():Void
     {
         super.create();
-        var shade = new FlxSprite().makeGraphic(CitroG.width, CitroG.height, CitroColor.BLACK);
+        var shade = new CitroSprite().makeGraphic(CitroG.width, CitroG.height, CitroColor.BLACK);
         shade.alpha = 0.78;
         add(shade);
 
@@ -319,6 +320,7 @@ class BaseOptionsMenu extends GameSubState
         super.destroy();
     }
 }
+
 
 
 

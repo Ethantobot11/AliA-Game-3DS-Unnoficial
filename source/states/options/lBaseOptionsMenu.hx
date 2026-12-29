@@ -1,5 +1,6 @@
 package states.options;
 
+import citro.object.CitroSprite;
 import citro.object.CitroText;
 import citro.backend.CitroColor;
 import citro.CitroG;
@@ -29,13 +30,13 @@ class lBaseOptionsMenu extends GameSubState
 	private var checkboxGroup:CitroGroup;
 	private var grpTexts:CitroGroup;
 
-	private var descBox:FlxSprite;
+	private var descBox:CitroSprite;
 	private var descText:CitroText;
 
 	public var title:String;
 	public var rpcTitle:String;
 
-	public var bg:FlxSprite;
+	public var bg:CitroSprite;
 
 	#if mobile
 	public var manager:MobileInputManager;
@@ -58,7 +59,7 @@ class lBaseOptionsMenu extends GameSubState
 		DiscordClient.changePresence(rpcTitle, null);
 		#end
 
-		bg = new FlxSprite().loadGraphic(Paths.image('menuDesat'));
+		bg = new CitroSprite().loadGraphic(Paths.image('menuDesat'));
 		bg.screenCenter();
 		bg.antialiasing = ClientPrefs.data.antialiasing;
 		add(bg);
@@ -72,7 +73,7 @@ class lBaseOptionsMenu extends GameSubState
 		checkboxGroup = new CitroGroup();
 		add(checkboxGroup);
 
-		descBox = new FlxSprite().makeGraphic(1, 1, CitroColor.BLACK);
+		descBox = new CitroSprite().makeGraphic(1, 1, CitroColor.BLACK);
 		descBox.alpha = 0.6;
 		add(descBox);
 
@@ -136,7 +137,7 @@ class lBaseOptionsMenu extends GameSubState
 
 	var bindingKey:Bool = false;
 	var holdingEsc:Float = 0;
-	var bindingBlack:FlxSprite;
+	var bindingBlack:CitroSprite;
 	var bindingText:Alphabet;
 	var bindingText2:Alphabet;
 
@@ -186,7 +187,7 @@ class lBaseOptionsMenu extends GameSubState
 				{
 					if (controls.ACCEPT)
 					{
-						bindingBlack = new FlxSprite().makeGraphic(1, 1, CitroColor.WHITE);
+						bindingBlack = new CitroSprite().makeGraphic(1, 1, CitroColor.WHITE);
 						bindingBlack.scale.set(CitroG.width, CitroG.height);
 						bindingBlack.updateHitbox();
 						bindingBlack.alpha = 0;
@@ -576,6 +577,7 @@ class lBaseOptionsMenu extends GameSubState
 		#end
 	}
 }
+
 
 
 

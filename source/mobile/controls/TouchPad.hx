@@ -1,5 +1,6 @@
 package mobile.controls;
 
+import citro.object.CitroSprite;
 import citro.backend.CitroColor;
 import citro.CitroG;
 import citro.backend.ICitroInput;
@@ -157,7 +158,7 @@ class TouchPad extends MobileInputManager implements IMobileControls
 	private function createButton(X:Float, Y:Float, Graphic:String, ?Color:CitroColor = 0xFFFFFF, ?IDs:Array<MobileInputID>):TouchButton
 	{
 		var button = new TouchButton(X, Y, IDs);
-		button.label = new FlxSprite();
+		button.label = new CitroSprite();
 		button.loadGraphic(Paths.image('touchpad/bg', "mobile"));
 		button.label.loadGraphic(Paths.image('touchpad/${Graphic.toUpperCase()}', "mobile"));
 
@@ -190,6 +191,7 @@ class TouchPad extends MobileInputManager implements IMobileControls
 		return super.set_alpha(Value);
 	}
 }
+
 
 
 
