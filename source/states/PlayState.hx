@@ -843,7 +843,7 @@ class PlayState extends GameState
             var script = new data.scripts.GameEllawyScript(file, sourceCode);
 			
             script.set("PlayState", PlayState);
-            script.set("FlxG", flixel.FlxG);
+            script.set("FlxG", citro.CitroG);
             script.set("Paths", Paths);
 			script.set("Mods", Mods);
             
@@ -893,9 +893,9 @@ class PlayState extends GameState
 	{
 		if (debugGroup == null) return;
 
-		var newText:flixel.text.CitroText = debugGroup.recycle(flixel.text.CitroText, function()
+		var newText:citro.object.CitroText = debugGroup.recycle(citro.object.CitroText, function()
 		{
-			var txt = new flixel.text.CitroText(10, 0, 0, "", 12);
+			var txt = new citro.object.CitroText(10, 0, 0, "", 12);
 			txt.setFormat(null, 12, CitroColor.WHITE, LEFT, OUTLINE, CitroColor.BLACK);
 			txt.scrollFactor.set(0, 0);
 			return txt;
@@ -908,13 +908,13 @@ class PlayState extends GameState
 
 		debugGroup.add(newText);
 
-		debugGroup.forEachAlive(function(spr:flixel.text.CitroText)
+		debugGroup.forEachAlive(function(spr:citro.object.CitroText)
 		{
 			if (spr != newText)
 				spr.y += newText.height + 2;
 		});
 
-		flixel.util.FlxTimer.wait(6, function()
+		citro.backend.CitroTimer.wait(6, function()
 		{
 			if (newText != null && newText.alive)
 				newText.kill();
@@ -987,6 +987,8 @@ class PlayState extends GameState
 		super.destroy();
 	}
 }
+
+
 
 
 

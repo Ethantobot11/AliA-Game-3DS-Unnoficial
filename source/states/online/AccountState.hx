@@ -121,7 +121,7 @@ class AccountState extends GameState
             statusText.color = CitroColor.LIME;
             CitroG.save.data.loggedInUser = uname;
             CitroG.save.flush();
-            new flixel.util.FlxTimer().start(1.5, function(tmr:flixel.util.FlxTimer) {
+            new citro.backend.CitroTimer().start(1.5, function(tmr:citro.backend.CitroTimer) {
                 CitroG.switchState(new OptionsState());
             });
         }
@@ -228,6 +228,8 @@ class AccountState extends GameState
         req.request(true);
     }
 }
+
+
 
 
 

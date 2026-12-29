@@ -1,9 +1,9 @@
 package;
 
-import flixel.input.gamepad.CitroGamepadButton;
+import citro.backend.CitroGamepadButton;
 import citro.backend.CitroGamepadInputID;
 import citro.backend.CitroGamepad;
-import flixel.input.gamepad.mappings.FlxGamepadMapping;
+import citro.backend.CitroGamepadInputID;
 import citro.backend.CitroKey;
 import citro.backend.CitroMath;
 import haxe.Timer;
@@ -722,6 +722,8 @@ class Controls
 	}
 	#end
 }
+
+
 
 
 

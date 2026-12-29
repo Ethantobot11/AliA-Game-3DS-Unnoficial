@@ -236,7 +236,7 @@ class TestState extends GameState
 			if (sourceCode == null) return;
 			var script = new data.scripts.GameEllawyScript(file, sourceCode);
 			script.set("PlayState", TestState);
-			script.set("FlxG", flixel.FlxG);
+			script.set("FlxG", citro.CitroG);
 			script.set("Paths", Paths);
 			script.set("Mods", Mods);
 			ellawyScripts.push(script);
@@ -268,7 +268,7 @@ class TestState extends GameState
 		newText.color = color;
 		newText.setPosition(10, 50 + (debugGroup.length * 14));
 		debugGroup.add(newText);
-		flixel.util.FlxTimer.wait(6, function() { if (newText != null) newText.kill(); });
+		citro.backend.CitroTimer.wait(6, function() { if (newText != null) newText.kill(); });
 	}
 	#end
 
@@ -403,6 +403,8 @@ class TestState extends GameState
 		super.destroy();
 	}
 }
+
+
 
 
 

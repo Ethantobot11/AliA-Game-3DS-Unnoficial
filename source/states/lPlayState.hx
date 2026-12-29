@@ -264,9 +264,9 @@ class lPlayState extends GameState
 	{
 		if (debugGroup == null) return;
 
-		var newText:flixel.text.CitroText = debugGroup.recycle(flixel.text.CitroText, function()
+		var newText:citro.object.CitroText = debugGroup.recycle(citro.object.CitroText, function()
 		{
-			var txt = new flixel.text.CitroText(10, 0, 0, "", 12);
+			var txt = new citro.object.CitroText(10, 0, 0, "", 12);
 			txt.setFormat(null, 12, CitroColor.WHITE, LEFT, OUTLINE, CitroColor.BLACK);
 			return txt;
 		});
@@ -276,7 +276,7 @@ class lPlayState extends GameState
 		newText.alpha = 1;
 		newText.setPosition(10, 8);
 
-		debugGroup.forEachAlive(function(spr:flixel.text.CitroText)
+		debugGroup.forEachAlive(function(spr:citro.object.CitroText)
 		{
 			if (spr != newText)
 				spr.y += newText.height + 2;
@@ -284,7 +284,7 @@ class lPlayState extends GameState
 
 		debugGroup.add(newText);
 
-		flixel.util.FlxTimer.wait(6, function()
+		citro.backend.CitroTimer.wait(6, function()
 		{
 			if (newText != null && newText.alive)
 				newText.kill();
@@ -689,6 +689,8 @@ class lPlayState extends GameState
 		super.destroy();
 	}
 }
+
+
 
 
 
