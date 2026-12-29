@@ -6,6 +6,7 @@ import citro.backend.CitroGraphic;
 import citro.backend.CitroRectangle;
 import citro.backend.CitroAssets;
 import citro.backend.CitroSystem;
+import citro.backend.CitroAssetType as AssetType;
 
 import haxe.Json;
 
