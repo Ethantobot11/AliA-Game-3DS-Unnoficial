@@ -259,8 +259,7 @@ class Paths
 
 	inline static public function music(key:String, ?library:String):String
 	{
-		var file:Sound = returnSound('music', key, library);
-		return file;
+        var file:String = "music/" + key + SOUND_EXT;		return file;
 	}
 
 	public static var currentTrackedAssets:Map<String, CitroGraphic> = [];

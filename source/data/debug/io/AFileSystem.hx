@@ -1,6 +1,6 @@
 package data.debug.io;
 
-import citro.backend.CitroAssets;
+import citro.backend.CitroAssets as Assets;
 
 #if mobile
 import mobile.StorageUtil;
