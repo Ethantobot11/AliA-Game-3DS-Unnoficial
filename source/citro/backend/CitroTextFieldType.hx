@@ -1,6 +1,6 @@
 package citro.backend;
 
-enum CitroTextFieldType {
-	DYNAMIC;
-	INPUT;
+class CitroTextFieldType {
+    public static var DYNAMIC:String = "dynamic";
+    public static var INPUT:String = "input";
 }
