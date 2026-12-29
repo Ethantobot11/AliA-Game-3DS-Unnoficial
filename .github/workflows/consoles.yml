@@ -176,33 +176,33 @@ jobs:
           haxelib install format --quiet
 
           # Create build.hxml manually (haxelib run haxe3ds -c equivalent)
-          cat > build.hxml << 'HXML'
--cp source
--main Main
--lib hxcpp
--D loop_unroll_max_cost=0
--D no_ssl
--D no_pch
--D nx
--D haxe3ds
--D HAXE3DS
--D MODS_ALLOWED
--D CITROENGINE
--D HAXE_OUTPUT_PART=HAXE3DS
--D HXCPP_SINGLE_THREADED_APP
--D HXCPP_STACK_TRACE
--D HXCPP_STACK_LINE
--D static_link
--D message.reporting=pretty
--D IS_CIA
--lib haxe3ds
--D HAXE3DS
--lib libcwav
--D LIBCWAV
--lib libncsnd
--D LIBNCSND
--cpp export
-HXML
+          printf '%s\n' \
+            '-cp source' \
+            '-main Main' \
+            '-lib hxcpp' \
+            '-D loop_unroll_max_cost=0' \
+            '-D no_ssl' \
+            '-D no_pch' \
+            '-D nx' \
+            '-D haxe3ds' \
+            '-D HAXE3DS' \
+            '-D MODS_ALLOWED' \
+            '-D CITROENGINE' \
+            '-D HAXE_OUTPUT_PART=HAXE3DS' \
+            '-D HXCPP_SINGLE_THREADED_APP' \
+            '-D HXCPP_STACK_TRACE' \
+            '-D HXCPP_STACK_LINE' \
+            '-D static_link' \
+            '-D message.reporting=pretty' \
+            '-D IS_CIA' \
+            '-lib haxe3ds' \
+            '-D HAXE3DS' \
+            '-lib libcwav' \
+            '-D LIBCWAV' \
+            '-lib libncsnd' \
+            '-D LIBNCSND' \
+            '-cpp export' \
+            > build.hxml
 
           # Set up haxe3ds toolchain
           HXCPP_CURRENT=$(cat .haxelib/hxcpp/.current 2>/dev/null || echo "git")
