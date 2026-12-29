@@ -4,3 +4,4 @@ enum CitroTextFieldType {
 	DYNAMIC;
 	INPUT;
 }
+

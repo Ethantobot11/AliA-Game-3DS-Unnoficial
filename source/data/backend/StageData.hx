@@ -215,7 +215,7 @@ class StageData
 				sprite.scrollFactor.set(data.scrollX / 1000, data.scrollY / 1000);
 				sprite.scale.set(Math.max(0.01, data.scaleX / 1000), Math.max(0.01, data.scaleY / 1000));
 				sprite.updateHitbox();
-				sprite.allowCollisions = flixel.util.CitroDirectionFlags.NONE;
+				sprite.allowCollisions = citro.backend.CitroDirectionFlags.NONE;
 				group.add(sprite);
 				hasLoadedLevelImages = true;
 
@@ -227,7 +227,7 @@ class StageData
 					floorCollider.makeGraphic(floorWidth, 16, CitroColor.TRANSPARENT);
 					floorCollider.visible = false;
 					floorCollider.immovable = true;
-					floorCollider.allowCollisions = flixel.util.CitroDirectionFlags.UP;
+					floorCollider.allowCollisions = citro.backend.CitroDirectionFlags.UP;
 				}
 			}
 			catch (e:Dynamic) trace("[StageData] Missing level image " + imageKey + ": " + Std.string(e));
@@ -349,7 +349,7 @@ class LevelBin
 			sprite.scrollFactor.set(data.scrollX / 1000, data.scrollY / 1000);
 			sprite.scale.set(Math.max(0.01, data.scaleX / 1000), Math.max(0.01, data.scaleY / 1000));
 			sprite.updateHitbox();
-			sprite.allowCollisions = flixel.util.CitroDirectionFlags.NONE;
+			sprite.allowCollisions = citro.backend.CitroDirectionFlags.NONE;
 			group.add(sprite);
 			StageData.hasLoadedLevelImages = true;
 		}
@@ -367,6 +367,7 @@ class LevelBin
 		}
 	}
 }
+
 
 
 

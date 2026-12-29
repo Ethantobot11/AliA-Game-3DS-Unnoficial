@@ -68,7 +68,7 @@ class HScript extends SScript
 		set('Achievements', Achievements);
 		#end
 		#if (!flash && sys)
-		set('FlxRuntimeShader', flixel.addons.display.FlxRuntimeShader);
+		set('FlxRuntimeShader', citro.backend.CitroShader);
 		#end
 		set('ShaderFilter', openfl.filters.ShaderFilter);
 		set('StringTools', StringTools);
@@ -275,6 +275,7 @@ class HScript extends SScript
 	}
 }
 #end
+
 
 
 

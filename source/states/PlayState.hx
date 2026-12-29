@@ -230,7 +230,7 @@ class PlayState extends GameState
 
 		var deadzoneWidth = levelData.cameraDeadzoneWidth > 0 ? levelData.cameraDeadzoneWidth : 200;
 		var deadzoneHeight = levelData.cameraDeadzoneHeight > 0 ? levelData.cameraDeadzoneHeight : 200;
-		CitroG.camera.deadzone = new flixel.math.CitroRectangle(
+		CitroG.camera.deadzone = new citro.backend.CitroRectangle(
 			(CitroG.width / 2) - (deadzoneWidth / 2),
 			(CitroG.height / 2) - (deadzoneHeight / 2),
 			deadzoneWidth,
@@ -695,12 +695,12 @@ class PlayState extends GameState
 		if (upPressed && Math.abs(player.velocity.x) <= 10 && (player.grounded || player.isTouching(CitroDirectionFlags.FLOOR) || player.velocity.y == 0))
 		{
 			CitroG.camera.followLerp = 0.05;
-			CitroG.camera.focusOn(new flixel.math.CitroPoint(player.getMidpoint().x, player.getMidpoint().y - 80));
+			CitroG.camera.focusOn(new citro.backend.CitroPoint(player.getMidpoint().x, player.getMidpoint().y - 80));
 		}
 		else if (downPressed && Math.abs(player.velocity.x) <= 10 && (player.grounded || player.isTouching(CitroDirectionFlags.FLOOR) || player.velocity.y == 0))
 		{
 			CitroG.camera.followLerp = 0.05;
-			CitroG.camera.focusOn(new flixel.math.CitroPoint(player.getMidpoint().x, player.getMidpoint().y + 80));
+			CitroG.camera.focusOn(new citro.backend.CitroPoint(player.getMidpoint().x, player.getMidpoint().y + 80));
 		}
 		else
 		{
@@ -987,6 +987,7 @@ class PlayState extends GameState
 		super.destroy();
 	}
 }
+
 
 
 

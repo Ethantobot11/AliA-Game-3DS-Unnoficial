@@ -5,3 +5,4 @@ class CitroFlicker {
 	public function start(target:Dynamic, duration:Float):Void {}
 	public function stop():Void {}
 }
+

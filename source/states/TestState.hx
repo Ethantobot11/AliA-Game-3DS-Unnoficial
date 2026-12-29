@@ -130,7 +130,7 @@ class TestState extends GameState
 		}
 		CitroG.camera.follow(player, LOCKON, 0.05);
 		CitroG.camera.setScrollBounds(0, 10000, 0, CitroG.height);
-		CitroG.camera.deadzone = new flixel.math.CitroRectangle(
+		CitroG.camera.deadzone = new citro.backend.CitroRectangle(
 			(CitroG.width / 2) - 100, 
 			(CitroG.height / 2) - 100, 
 			200, 
@@ -403,6 +403,7 @@ class TestState extends GameState
 		super.destroy();
 	}
 }
+
 
 
 

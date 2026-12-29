@@ -151,7 +151,7 @@ class lPlayState extends GameState
 		player.screenCenter();
 		add(player);
 
-		CitroG.camera.follow(player, flixel.FlxCameraFollowStyle.LOCKON, 1.0);
+		CitroG.camera.follow(player, citro.backend.CitroCameraFollowStyle.LOCKON, 1.0);
 
 		/*var title:CitroText = new CitroText(0, 20, CitroG.width, 'ALI ALAFANDY GAME', 24);
 		title.setFormat(null, 24, CitroColor.WHITE, CENTER);
@@ -689,6 +689,7 @@ class lPlayState extends GameState
 		super.destroy();
 	}
 }
+
 
 
 

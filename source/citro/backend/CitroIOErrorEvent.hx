@@ -6,3 +6,4 @@ class CitroIOErrorEvent extends CitroEvent {
 		super(type);
 	}
 }
+

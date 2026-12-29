@@ -13,3 +13,4 @@ class CitroArrayUtil {
 		return arr.indexOf(value) >= 0;
 	}
 }
+

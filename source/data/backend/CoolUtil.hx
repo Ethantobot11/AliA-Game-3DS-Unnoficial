@@ -73,7 +73,7 @@ class CoolUtil
 		return newValue / tempMult;
 	}
 
-	public static function dominantColor(sprite:flixel.FlxSprite):Int
+	public static function dominantColor(sprite:citro.object.CitroSprite):Int
 	{
 		var countByColor:Map<Int, Int> = new Map();
 
@@ -150,11 +150,11 @@ class CoolUtil
 		#end
 	}
 
-	@:access(flixel.util.CitroSave.validate)
+	@:access(citro.backend.CitroSave.validate)
 	inline public static function getSavePath():String
 	{
 		final company:String = CitroG.stage.application.meta.get('company');
-		return '${company}/${flixel.util.CitroSave.validate(CitroG.stage.application.meta.get('file'))}';
+		return '${company}/${citro.backend.CitroSave.validate(CitroG.stage.application.meta.get('file'))}';
 	}
 
 	public static function setTextBorderFromString(text:CitroText, border:String):Void
@@ -181,6 +181,7 @@ class CoolUtil
 		#end
 	}
 }
+
 
 
 

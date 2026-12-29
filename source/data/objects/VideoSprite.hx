@@ -3,7 +3,7 @@ package data.objects;
 import citro.backend.CitroPieDial;
 
 #if hxvlc
-import hxvlc.flixel.FlxVideoSprite;
+import citro.backend.CitroVideoSprite;
 #end
 
 class VideoSprite extends CitroSpriteGroup {
@@ -168,6 +168,7 @@ class VideoSprite extends CitroSpriteGroup {
 	public function pause() videoSprite?.pause();
 	#end
 }
+
 
 
 

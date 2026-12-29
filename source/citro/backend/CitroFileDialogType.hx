@@ -4,3 +4,4 @@ enum CitroFileDialogType {
 	OPEN;
 	SAVE;
 }
+

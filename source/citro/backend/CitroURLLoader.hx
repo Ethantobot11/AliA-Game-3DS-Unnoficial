@@ -5,3 +5,4 @@ class CitroURLLoader {
 	public function load(request:CitroURLRequest):Void {}
 	public function close():Void {}
 }
+

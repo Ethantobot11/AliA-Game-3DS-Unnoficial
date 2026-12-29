@@ -19,7 +19,7 @@ import citro.backend.CitroBitmapData;
 import states.MenuState;
 
 #if VIDEOS_ALLOWED
-import hxvlc.flixel.FlxVideoSprite;
+import citro.backend.CitroVideoSprite;
 import hxvlc.impl.Instance;
 #end
 
@@ -126,6 +126,7 @@ class lTitleState extends GameState
 		#end
     }
 }
+
 
 
 

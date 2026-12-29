@@ -9,3 +9,4 @@ class CitroKeyboardEvent extends CitroEvent {
 		this.keyCode = keyCode;
 	}
 }
+

@@ -7,3 +7,4 @@ class CitroEvent {
 		this.type = type;
 	}
 }
+

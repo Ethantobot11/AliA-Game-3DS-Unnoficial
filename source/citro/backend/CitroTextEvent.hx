@@ -8,3 +8,4 @@ class CitroTextEvent extends CitroEvent {
 		this.text = text;
 	}
 }
+

@@ -39,3 +39,4 @@ enum abstract CitroEase(Int) {
 	var ELASTIC_OUT;
 	var ELASTIC_INOUT;
 }
+

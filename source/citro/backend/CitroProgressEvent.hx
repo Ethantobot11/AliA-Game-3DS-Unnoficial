@@ -10,3 +10,4 @@ class CitroProgressEvent extends CitroEvent {
 		this.bytesTotal = bytesTotal;
 	}
 }
+

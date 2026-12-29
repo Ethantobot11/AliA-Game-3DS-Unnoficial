@@ -8,3 +8,4 @@ class CitroURLRequest {
 		this.url = url;
 	}
 }
+

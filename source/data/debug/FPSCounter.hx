@@ -82,7 +82,7 @@ class FPSCounter
 	{
 		text = 
 		'FPS: $currentFPS' + 
-		'\nMemory: ${flixel.util.CitroStringUtil.formatBytes(memoryMegas)}' +
+		'\nMemory: ${citro.backend.CitroStringUtil.formatBytes(memoryMegas)}' +
 		// os +
 		engineVersion;
 
@@ -142,6 +142,7 @@ class FPSCounter
 	}
 	#end
 }
+
 
 
 

@@ -5,3 +5,4 @@ class CitroURLLoaderDataFormat {
 	public static var BINARY:String = "binary";
 	public static var VARIABLES:String = "variables";
 }
+

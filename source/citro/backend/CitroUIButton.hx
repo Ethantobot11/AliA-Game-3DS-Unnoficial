@@ -7,3 +7,4 @@ class CitroUIButton extends CitroButton {
 		this.label = label;
 	}
 }
+
