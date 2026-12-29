@@ -671,7 +671,7 @@ class OnlineState extends GameState
 			activeInput.focus();
 	}
 
-	private function onNativeTextChanged(event:Event):Void
+	private function onNativeTextChanged(event:CitroEvent):Void
 	{
 		if (activeInput == null || nativeTextInput == null) return;
 		var text = nativeTextInput.text;
