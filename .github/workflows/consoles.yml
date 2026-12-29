@@ -80,8 +80,8 @@ jobs:
         if: inputs.name == 'Nintendo 3DS'
         run: |
           mkdir -p .haxelib
-          haxelib setup .haxelib
-          echo "HAXE_LIBRARY_PATH=$PWD/.haxelib" >> $GITHUB_ENV
+          haxelib setup $GITHUB_WORKSPACE/.haxelib
+          echo "HAXE_LIBRARY_PATH=$GITHUB_WORKSPACE/.haxelib" >> $GITHUB_ENV
           haxelib git hxcpp https://github.com/PsychEngine-report/hxcpp --quiet
           cd .haxelib/hxcpp/git/tools/run
           haxe compile.hxml
@@ -175,6 +175,8 @@ jobs:
           haxelib install format --quiet
 
           # Run haxe3ds tool - auto-generates build.hxml from 3dsSettings.json
+          haxelib list
+          ls -la .haxelib/ 2>/dev/null || echo "No .haxelib dir"
           haxelib run haxe3ds -c -Dnx -Dno_pch
 
       - name: Verify Build Output
