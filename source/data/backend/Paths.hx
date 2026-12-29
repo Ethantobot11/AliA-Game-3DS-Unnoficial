@@ -257,7 +257,7 @@ class Paths
 		return sound(key + CitroG.random.int(min, max), library);
 	}
 
-	inline static public function music(key:String, ?library:String):Sound
+	inline static public function music(key:String, ?library:String):String
 	{
 		var file:Sound = returnSound('music', key, library);
 		return file;
@@ -319,14 +319,6 @@ class Paths
 		}
 
 		localTrackedAssets.push(file);
-		if (allowGPU && ClientPrefs.data.cacheOnGPU)
-		{
-			var texture:RectangleTexture = CitroG.stage.context3D.createRectangleTexture(bitmap.width, bitmap.height, BGRA, true);
-			texture.uploadFromBitmapData(bitmap);
-			bitmap.image.data = null;
-			bitmap.dispose();
-			bitmap.disposeImage();
-			bitmap = BitmapData.fromTexture(texture);
 		}
 		var newGraphic:CitroGraphic = CitroGraphic.fromBitmapData(bitmap, false, file);
 		newGraphic.persist = true;
@@ -662,7 +654,7 @@ class Paths
 			}
 			else {
 				var alternativeKey:String = 'assets/music/$key.$SOUND_EXT';
-				if (CitroAssets.exists(alternativeKey, SOUND)) {
+				if (CitroAssets.exists(alternativeKey)) {
 					currentTrackedSounds.set(assetPath, CitroAssets.getSound(alternativeKey));
 				}
 			}
