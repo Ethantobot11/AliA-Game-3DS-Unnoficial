@@ -1,19 +1,11 @@
 package data.backend;
 
-import flixel.graphics.frames.FlxFrame.FlxFrameAngle;
-import flixel.graphics.frames.FlxAtlasFrames;
-import flixel.graphics.FlxGraphic;
-import flixel.math.FlxRect;
-
-import openfl.display.BitmapData;
-import openfl.display3D.textures.RectangleTexture;
-import openfl.utils.AssetType;
-import openfl.utils.Assets as OpenFlAssets;
-import openfl.system.System;
-import openfl.geom.Rectangle;
-
-import lime.utils.Assets;
-import flash.media.Sound;
+import citro.backend.CitroFrameAngle;
+import citro.backend.CitroAtlasFrames;
+import citro.backend.CitroGraphic;
+import citro.backend.CitroRectangle;
+import citro.backend.CitroAssets;
+import citro.backend.CitroSystem;
 
 import haxe.Json;
 

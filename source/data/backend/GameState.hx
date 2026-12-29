@@ -1,10 +1,13 @@
 package data.backend;
 
-import flixel.addons.ui.FlxUIState;
-import flixel.addons.transition.FlxTransitionableState;
-import flixel.FlxState;
+import citro.backend.CitroUIState;
+import citro.backend.CitroTransitionableState;
+import citro.state.CitroState;
+import citro.backend.CitroDestroyUtil;
+import citro.object.CitroCamera;
+import citro.CitroG;
 
-class GameState extends FlxUIState
+class GameState extends CitroUIState
 {
 	public var controls(get, never):Controls;
 	private function get_controls()
@@ -14,13 +17,13 @@ class GameState extends FlxUIState
 
 	#if mobile
 	public var touchPad:TouchPad;
-	public var touchPadCam:FlxCamera;
+	public var touchPadCam:CitroCamera;
 
 	public var customDPad:CustomDPad;
-	public var customDPadCam:FlxCamera;
+	public var customDPadCam:CitroCamera;
 
 	public var mobileControls:IMobileControls;
-	public var mobileControlsCam:FlxCamera;
+	public var mobileControlsCam:CitroCamera;
 
 	public function addTouchPad(DPad:String, Action:String)
 	{
@@ -98,10 +101,10 @@ class GameState extends FlxUIState
 			customDPad = FlxDestroyUtil.destroy(customDPad);
 		}
 
-		if (customDPadCam != null)
+		if (touchPadCam != null)
 		{
-			FlxG.cameras.remove(customDPadCam);
-			customDPadCam = FlxDestroyUtil.destroy(customDPadCam);
+			CitroCameras.remove(customDPadCam);
+			customDPadCam = CitroDestroyUtil.destroy(customDPadCam);
 		}
 	}
 
@@ -115,8 +118,8 @@ class GameState extends FlxUIState
 
 		if (touchPadCam != null)
 		{
-			FlxG.cameras.remove(touchPadCam);
-			touchPadCam = FlxDestroyUtil.destroy(touchPadCam);
+			CitroCameras.remove(touchPadCam);
+			touchPadCam = CitroDestroyUtil.destroy(touchPadCam);
 		}
 	}
 
@@ -131,16 +134,16 @@ class GameState extends FlxUIState
 
 		if (mobileControlsCam != null)
 		{
-			FlxG.cameras.remove(mobileControlsCam);
-			mobileControlsCam = FlxDestroyUtil.destroy(mobileControlsCam);
+			CitroCameras.remove(mobileControlsCam);
+			mobileControlsCam = CitroDestroyUtil.destroy(mobileControlsCam);
 		}
 	}
 
-	private function createOverlayCamera(defaultDrawTarget:Bool):FlxCamera
+	private function createOverlayCamera(defaultDrawTarget:Bool):CitroCamera
 	{
-		var cam:FlxCamera = new FlxCamera();
+		var cam:CitroCamera = new CitroCamera();
 		cam.bgColor.alpha = 0;
-		FlxG.cameras.add(cam, defaultDrawTarget);
+		CitroCameras.add(cam, defaultDrawTarget);
 		return cam;
 	}
 	#end
@@ -179,48 +182,48 @@ class GameState extends FlxUIState
 		super.update(elapsed);
 	}
 
-	public static function switchState(nextState:FlxState = null)
+	public static function switchState(nextState:CitroState = null)
 	{
-		if (nextState == null) nextState = FlxG.state;
+		if (nextState == null) nextState = CitroG.state;
 
-		if (nextState == FlxG.state)
+		if (nextState == CitroG.state)
 		{
 			resetState();
 			return;
 		}
 
-		if (FlxTransitionableState.skipNextTransIn)
-			FlxG.switchState(nextState);
+		if (CitroTransitionableState.skipNextTransIn)
+			CitroG.switchState(nextState);
 		else
 			startTransition(nextState);
 
-		FlxTransitionableState.skipNextTransIn = false;
+		CitroTransitionableState.skipNextTransIn = false;
 	}
 
 	public static function resetState()
 	{
-		if (FlxTransitionableState.skipNextTransIn)
-			FlxG.resetState();
+		if (CitroTransitionableState.skipNextTransIn)
+			CitroG.resetState();
 		else
 			startTransition();
 
-		FlxTransitionableState.skipNextTransIn = false;
+		CitroTransitionableState.skipNextTransIn = false;
 	}
 
-	public static function startTransition(nextState:FlxState = null)
+	public static function startTransition(nextState:CitroState = null)
 	{
-		if (nextState == null) nextState = FlxG.state;
+		if (nextState == null) nextState = CitroG.state;
 
-		FlxG.state.openSubState(new CustomFadeTransition(0.6, false));
+		CitroG.state.openSubState(new CustomFadeTransition(0.6, false));
 
-		if (nextState == FlxG.state)
-			CustomFadeTransition.finishCallback = function() FlxG.resetState();
+		if (nextState == CitroG.state)
+			CustomFadeTransition.finishCallback = function() CitroG.resetState();
 		else
-			CustomFadeTransition.finishCallback = function() FlxG.switchState(nextState);
+			CustomFadeTransition.finishCallback = function() CitroG.switchState(nextState);
 	}
 
 	public static function getState():GameState
 	{
-		return Std.downcast(FlxG.state, GameState);
+		return Std.downcast(CitroG.state, GameState);
 	}
 }

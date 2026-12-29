@@ -1,0 +1,15 @@
+package citro.backend;
+
+class CitroBitmapData {
+	public var width:Int = 0;
+	public var height:Int = 0;
+	public function new(width:Int = 0, height:Int = 0) {
+		this.width = width;
+		this.height = height;
+	}
+	public function lock():Void {}
+	public function unlock():Void {}
+	public function getPixel32(x:Int, y:Int):Int {
+		return 0;
+	}
+}

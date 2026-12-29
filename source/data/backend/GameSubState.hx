@@ -1,8 +1,11 @@
 package data.backend;
 
-import flixel.FlxSubState;
+import citro.state.CitroSubState;
+import citro.object.CitroCamera;
+import citro.backend.CitroDestroyUtil;
+import citro.CitroG;
 
-class GameSubState extends FlxSubState
+class GameSubState extends CitroSubState
 {
 	public static var instance:GameSubState;
 
@@ -21,13 +24,13 @@ class GameSubState extends FlxSubState
 
     #if mobile
 	public var touchPad:TouchPad;
-	public var touchPadCam:FlxCamera;
+	public var touchPadCam:CitroCamera;
 	
 	public var customDPad:CustomDPad;
-	public var customDPadCam:FlxCamera;
+	public var customDPadCam:CitroCamera;
 	
 	public var mobileControls:IMobileControls;
-	public var mobileControlsCam:FlxCamera;
+	public var mobileControlsCam:CitroCamera;
 
 	public function addTouchPad(DPad:String, Action:String)
 	{

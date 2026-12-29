@@ -1,7 +1,8 @@
 package data.backend;
 
-import openfl.utils.Assets;
-import lime.utils.Assets as LimeAssets;
+import citro.backend.CitroAssets;
+import citro.backend.CitroSystem;
+import citro.backend.CitroColor;
 
 #if sys
 import sys.FileSystem;
@@ -37,16 +38,16 @@ class CoolUtil
 		return daList != null ? listFromString(daList) : [];
 	}
 
-	public static function colorFromString(rawColor:String):FlxColor
+	public static function colorFromString(rawColor:String):CitroColor
 	{
 		var hideChars = ~/[\t\n\r]/;
 		var color:String = hideChars.split(rawColor).join('').trim();
 
 		if (color.startsWith('0x')) color = color.substring(2);
 
-		var colorNum:Null<FlxColor> = FlxColor.fromString(color);
-		if (colorNum == null) colorNum = FlxColor.fromString('#$color');
-		return colorNum != null ? colorNum : FlxColor.WHITE;
+		var colorNum:Null<CitroColor> = CitroColor.fromString(color);
+		if (colorNum == null) colorNum = CitroColor.fromString('#$color');
+		return colorNum != null ? colorNum : CitroColor.WHITE;
 	}
 
 	public static function listFromString(string:String):Array<String>
