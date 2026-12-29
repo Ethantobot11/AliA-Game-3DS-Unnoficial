@@ -129,7 +129,8 @@ jobs:
         if: inputs.name == 'Nintendo 3DS'
         run: |
           echo "=== Checking for banner audio ==="
-          ls -lh assets/resources/ || echo "resources dir not found"
+          mkdir -p assets/resources
+          ls -lh assets/resources/ || echo "resources dir is empty"
           if [ -f "assets/resources/audio_banner.wav" ]; then
             echo "Copying audio_banner.wav to audio.wav..."
             cp assets/resources/audio_banner.wav assets/resources/audio.wav
