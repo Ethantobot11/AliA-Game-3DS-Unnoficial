@@ -1,20 +1,20 @@
 package states;
 
-import flixel.FlxG;
-import flixel.FlxSprite;
-import flixel.FlxObject;
+import citro.CitroG;
+import citro.object.CitroSprite;
+import citro.object.CitroObject;
 import flixel.group.FlxGroup.FlxTypedGroup;
 import flixel.text.FlxText;
 import flixel.util.FlxColor;
-import flixel.addons.transition.FlxTransitionableState;
+import citro.backend.CitroTransitionableState;
 import flixel.effects.FlxFlicker;
-import flixel.tweens.FlxEase;
-import flixel.tweens.FlxTween;
-import flixel.input.keyboard.FlxKey;
+import citro.backend.CitroEase;
+import citro.backend.CitroTween;
+import citro.backend.CitroKey;
 import flixel.graphics.frames.FlxFramesCollection;
 
-import lime.system.System as LimeSystem;
-import lime.app.Application;
+import citro.backend.CitroSystem as CitroSystem;
+import citro.backend.CitroApplication;
 
 import states.menus.SelectState;
 import states.online.OnlineState;
@@ -63,10 +63,10 @@ class MenuState extends GameState
 
 	override function create()
 	{
-		if (FlxG.sound.music == null || !FlxG.sound.music.playing) {
-		    FlxG.sound.playMusic(Paths.music('menus/menu'), 1, true);
-		} else if (FlxG.sound.music != null || !FlxG.sound.music.playing) {
-			FlxG.sound.music.resume();
+		if (CitroG.sound.music == null || !CitroG.sound.music.playing) {
+		    CitroG.sound.playMusic(Paths.music('menus/menu'), 1, true);
+		} else if (CitroG.sound.music != null || !CitroG.sound.music.playing) {
+			CitroG.sound.music.resume();
 		}
 		
 		#if MODS_ALLOWED
@@ -106,7 +106,7 @@ class MenuState extends GameState
 			menuItem.updateHitbox();
 		}
 
-		/*var version:FlxText = new FlxText(12, FlxG.height - 24, 0, 'Ali Alafandy Game v' + Application.current.meta.get('version'), 12);
+		/*var version:FlxText = new FlxText(12, CitroG.height - 24, 0, 'Ali Alafandy Game v' + Application.current.meta.get('version'), 12);
 		version.scrollFactor.set();
 		version.setFormat("VCR OSD Mono", 16, FlxColor.WHITE, LEFT, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
 		add(version);*/
@@ -123,11 +123,11 @@ class MenuState extends GameState
 
 	override function update(elapsed:Float)
 	{
-		/*if (FlxG.sound.music == null || !FlxG.sound.music.playing)
+		/*if (CitroG.sound.music == null || !CitroG.sound.music.playing)
 		{
-		    FlxG.sound.playMusic(Paths.music('menus/menu'), 1, true);
-		} else if (FlxG.sound.music != null || !FlxG.sound.music.playing) {
-			FlxG.sound.music.resume();
+		    CitroG.sound.playMusic(Paths.music('menus/menu'), 1, true);
+		} else if (CitroG.sound.music != null || !CitroG.sound.music.playing) {
+			CitroG.sound.music.resume();
 		}*/
 
 		if (!selectedSomethin)
@@ -153,16 +153,16 @@ class MenuState extends GameState
 
 			if (controls.BACK)
 			{
-				FlxG.sound.music.stop();
+				CitroG.sound.music.stop();
 				selectedSomethin = true;
-				FlxG.sound.play(Paths.sound('cancel_sound'));
+				CitroG.sound.play(Paths.sound('cancel_sound'));
 				GameState.switchState(new states.TitleState());
 			}
 
 			if (controls.ACCEPT)
 			{
-				//FlxG.sound.music.pause(); ?
-				FlxG.sound.play(Paths.sound('confirm_sound'));
+				//CitroG.sound.music.pause(); ?
+				CitroG.sound.play(Paths.sound('confirm_sound'));
 				selectedSomethin = true;
 
 				FlxFlicker.flicker(menuItems.members[curSelected], 1, 0.06, false, false, function(flick:FlxFlicker)
@@ -183,9 +183,9 @@ class MenuState extends GameState
 					if (i == curSelected)
 						continue;
 
-					FlxTween.tween(menuItems.members[i], {alpha: 0}, 0.4, {
-						ease: FlxEase.quadOut,
-						onComplete: function(twn:FlxTween)
+					CitroTween.tween(menuItems.members[i], {alpha: 0}, 0.4, {
+						ease: CitroEase.quadOut,
+						onComplete: function(twn:CitroTween)
 						{
 							menuItems.members[i].kill();
 						}
@@ -193,7 +193,7 @@ class MenuState extends GameState
 				}
 			}
 
-			if (FlxG.keys.justPressed.E #if mobile || customDPad.secretButton.justPressed #end)
+			if (CitroG.keys.justPressed.E #if mobile || customDPad.secretButton.justPressed #end)
 			{
 				GameState.switchState(new EditorState());
 			}
@@ -206,7 +206,7 @@ class MenuState extends GameState
 	private function activateMobileItem(index:Int):Void
 	{
 		if (selectedSomethin || index < 0 || index >= optionShit.length) return;
-		FlxG.sound.play(Paths.sound('confirm_sound'));
+		CitroG.sound.play(Paths.sound('confirm_sound'));
 		selectedSomethin = true;
 
 		FlxFlicker.flicker(menuItems.members[index], 1, 0.06, false, false, function(flick:FlxFlicker)
@@ -227,9 +227,9 @@ class MenuState extends GameState
 			if (i == curSelected)
 				continue;
 
-			FlxTween.tween(menuItems.members[i], {alpha: 0}, 0.4, {
-			    ease: FlxEase.quadOut,
-			    onComplete: function(twn:FlxTween)
+			CitroTween.tween(menuItems.members[i], {alpha: 0}, 0.4, {
+			    ease: CitroEase.quadOut,
+			    onComplete: function(twn:CitroTween)
 			    {
 			        menuItems.members[i].kill();
 			    }
@@ -240,7 +240,7 @@ class MenuState extends GameState
 
 	function changeItem(huh:Int = 0)
 	{
-	    FlxG.sound.play(Paths.sound('scroll_sound'));
+	    CitroG.sound.play(Paths.sound('scroll_sound'));
 	
 	    curSelected += huh;
 	
@@ -271,3 +271,6 @@ class MenuState extends GameState
 	    }
 	}
 }
+
+
+

@@ -129,3 +129,5 @@ class AttachedSprite extends CitroGroup
 		super.destroy();
 	}
 }
+
+

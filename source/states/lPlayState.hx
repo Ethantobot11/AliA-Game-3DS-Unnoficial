@@ -1,6 +1,6 @@
 package states;
 
-import flixel.FlxG;
+import citro.CitroG;
 import flixel.text.FlxText;
 import flixel.util.FlxColor;
 import flixel.group.FlxGroup;
@@ -141,7 +141,7 @@ class lPlayState extends GameState
 			}
 		}
 
-		FlxG.camera.bgColor = FlxColor.BLACK;
+		CitroG.camera.bgColor = FlxColor.BLACK;
 
 		var character:String = CharacterState.selectedCharacter;
 		if (character == null || character.length == 0)
@@ -151,17 +151,17 @@ class lPlayState extends GameState
 		player.screenCenter();
 		add(player);
 
-		FlxG.camera.follow(player, flixel.FlxCameraFollowStyle.LOCKON, 1.0);
+		CitroG.camera.follow(player, flixel.FlxCameraFollowStyle.LOCKON, 1.0);
 
-		/*var title:FlxText = new FlxText(0, 20, FlxG.width, 'ALI ALAFANDY GAME', 24);
+		/*var title:FlxText = new FlxText(0, 20, CitroG.width, 'ALI ALAFANDY GAME', 24);
 		title.setFormat(null, 24, FlxColor.WHITE, CENTER);
 		add(title);
 
-		var help:FlxText = new FlxText(0, FlxG.height - 50, FlxG.width, 'ARROW KEYS / WASD    PAUSE: ESC', 16);
+		var help:FlxText = new FlxText(0, CitroG.height - 50, CitroG.width, 'ARROW KEYS / WASD    PAUSE: ESC', 16);
 		help.setFormat(null, 16, FlxColor.WHITE, CENTER);
 		add(help);*/
 
-		FlxG.sound.music.resume();
+		CitroG.sound.music.resume();
 
 		#if mobile
 		addCustomDPad('EXITE', 'PLAY');
@@ -185,7 +185,7 @@ class lPlayState extends GameState
 		add(ghostGroup);
 		add(nameTagGroup);
 
-		chatOverlay = new FlxText(10, 70, FlxG.width - 20, "", 14);
+		chatOverlay = new FlxText(10, 70, CitroG.width - 20, "", 14);
 		chatOverlay.setFormat(null, 14, FlxColor.WHITE, LEFT, OUTLINE, FlxColor.BLACK);
 		add(chatOverlay);
 
@@ -314,16 +314,16 @@ class lPlayState extends GameState
 		callOnScripts('onUpdate', [elapsed]);
 		#end
 
-		if (!paused && (FlxG.keys.justPressed.ESCAPE || FlxG.keys.justPressed.P
+		if (!paused && (CitroG.keys.justPressed.ESCAPE || CitroG.keys.justPressed.P
 						#if mobile 
 						#if android
-						|| FlxG.android.justReleased.BACK || customDPad.pauseButton.justPressed
+						|| CitroG.android.justReleased.BACK || customDPad.pauseButton.justPressed
 						#else
 						|| customDPad.pauseButton.justPressed
 						#end
 						#end))
         {
-			FlxG.sound.play(Paths.sound('cancel_sound'));
+			CitroG.sound.play(Paths.sound('cancel_sound'));
             openPauseMenu();
             return;
 		}
@@ -361,7 +361,7 @@ class lPlayState extends GameState
 
 		if (chatInputActive)
 			handleChatControlKeys();
-		else if (FlxG.keys.justPressed.T)
+		else if (CitroG.keys.justPressed.T)
 			toggleChatInput(true);
 	}
 
@@ -373,7 +373,7 @@ class lPlayState extends GameState
 
 	private function handleChatControlKeys():Void
 	{
-		if (FlxG.keys.justPressed.ENTER)
+		if (CitroG.keys.justPressed.ENTER)
 		{
 			if (chatBuffer.length > 0)
 			{
@@ -382,11 +382,11 @@ class lPlayState extends GameState
 			}
 			toggleChatInput(false);
 		}
-		else if (FlxG.keys.justPressed.ESCAPE)
+		else if (CitroG.keys.justPressed.ESCAPE)
 		{
 			toggleChatInput(false);
 		}
-		else if (FlxG.keys.justPressed.BACKSPACE && chatBuffer.length > 0)
+		else if (CitroG.keys.justPressed.BACKSPACE && chatBuffer.length > 0)
 		{
 			chatBuffer = chatBuffer.substr(0, chatBuffer.length - 1);
 		}
@@ -441,7 +441,7 @@ class lPlayState extends GameState
 		
 		if (nextActFile != null) {
 			StageData.loadDirectory(curStage, StageData.currentAct);
-			FlxG.switchState(new PlayState());
+			CitroG.switchState(new PlayState());
 		} else {
 			//endLevel();
 		}
@@ -624,7 +624,7 @@ class lPlayState extends GameState
             return;
 
         paused = true;
-        FlxG.sound.music.pause();
+        CitroG.sound.music.pause();
         openSubState(new PauseSubState());
 
 		#if mobile
@@ -635,7 +635,7 @@ class lPlayState extends GameState
     override public function closeSubState():Void
     {
         paused = false;
-        FlxG.sound.music.resume();
+        CitroG.sound.music.resume();
         super.closeSubState();
 
 		#if mobile
@@ -689,3 +689,6 @@ class lPlayState extends GameState
 		super.destroy();
 	}
 }
+
+
+

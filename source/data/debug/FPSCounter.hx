@@ -1,7 +1,7 @@
 package data.debug;
 
-import lime.system.System as LimeSystem;
-import lime.app.Application;
+import citro.backend.CitroSystem as CitroSystem;
+import citro.backend.CitroApplication;
 
 /**
 	The FPS class provides an easy-to-use monitor to display
@@ -51,7 +51,7 @@ class FPSCounter extends TextField
 		selectable = false;
 		mouseEnabled = false;
 		defaultTextFormat = new TextFormat("_sans", 14, color);
-		width = FlxG.width;
+		width = CitroG.width;
 		multiline = true;
 		text = "FPS: ";
 
@@ -73,7 +73,7 @@ class FPSCounter extends TextField
 		times.push(now);
 		while (times[0] < now - 1000) times.shift();
 
-		currentFPS = times.length < FlxG.updateFramerate ? times.length : FlxG.updateFramerate;		
+		currentFPS = times.length < CitroG.updateFramerate ? times.length : CitroG.updateFramerate;		
 		updateText();
 		deltaTimeout += deltaTime;
 	}
@@ -82,12 +82,12 @@ class FPSCounter extends TextField
 	{
 		text = 
 		'FPS: $currentFPS' + 
-		'\nMemory: ${flixel.util.FlxStringUtil.formatBytes(memoryMegas)}' +
+		'\nMemory: ${flixel.util.CitroStringUtil.formatBytes(memoryMegas)}' +
 		// os +
 		engineVersion;
 
 		textColor = 0xFFFFFFFF;
-		if (currentFPS < FlxG.drawFramerate * 0.5)
+		if (currentFPS < CitroG.drawFramerate * 0.5)
 			textColor = 0xFFFF0000;
 	}
 
@@ -96,8 +96,8 @@ class FPSCounter extends TextField
 
 	public inline function positionFPS(X:Float, Y:Float, ?scale:Float = 1){
 		scaleX = scaleY = #if android (scale > 1 ? scale : 1) #else (scale < 1 ? scale : 1) #end;
-		x = FlxG.game.x + X;
-		y = FlxG.game.y + Y;
+		x = CitroG.game.x + X;
+		y = CitroG.game.y + Y;
 	}
 
 	#if cpp
@@ -142,3 +142,6 @@ class FPSCounter extends TextField
 	}
 	#end
 }
+
+
+

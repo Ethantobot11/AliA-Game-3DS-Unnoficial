@@ -1,6 +1,6 @@
 package data.objects;
 
-class AttachedText extends FlxText
+class AttachedText extends CitroText
 {
 	public var offsetX:Float = 0;
 	public var offsetY:Float = 0;
@@ -29,3 +29,6 @@ class AttachedText extends FlxText
 		super.update(elapsed);
 	}
 }
+
+
+

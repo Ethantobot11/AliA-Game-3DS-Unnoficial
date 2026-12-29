@@ -1,11 +1,11 @@
 package states.editors;
 
-import flixel.FlxG;
-import flixel.FlxSprite;
+import citro.CitroG;
+import citro.object.CitroSprite;
 import flixel.text.FlxText;
 import flixel.util.FlxColor;
 import flixel.math.FlxMath;
-import flixel.math.FlxRect;
+import citro.backend.CitroRectangle;
 import flixel.ui.AUIBox;
 import flixel.ui.AUIButton;
 import openfl.events.TextEvent;
@@ -44,7 +44,7 @@ class ScriptEditorState extends GameState
     private var completion:FlxText;
     private var lineNumbers:FlxText;
 
-    private var codeAreaRect:FlxRect;
+    private var codeAreaRect:CitroRectangle;
     private var isFocused:Bool = false;
 
     #if sys
@@ -66,47 +66,47 @@ class ScriptEditorState extends GameState
     override public function create():Void
     {
         super.create();
-        FlxG.camera.bgColor = 0xFF101722;
+        CitroG.camera.bgColor = 0xFF101722;
 
-        add(new FlxSprite().makeGraphic(FlxG.width, FlxG.height, 0xFF101722));
-        add(new FlxSprite(0, 0).makeGraphic(FlxG.width, 48, 0xFF202D40));
+        add(new FlxSprite().makeGraphic(CitroG.width, CitroG.height, 0xFF101722));
+        add(new FlxSprite(0, 0).makeGraphic(CitroG.width, 48, 0xFF202D40));
 
-        var heading = new FlxText(14, 13, FlxG.width - 28, "ELLAWY WORKSPACE     .ellawy", 20);
+        var heading = new FlxText(14, 13, CitroG.width - 28, "ELLAWY WORKSPACE     .ellawy", 20);
         heading.setFormat(null, 20, FlxColor.WHITE, LEFT);
         add(heading);
 
-        var filePanelWidth = Std.int(FlxG.width * 0.28);
-        add(new AUIBox(10, 60, filePanelWidth, FlxG.height - 126, "FILES"));
-        add(new AUIBox(Std.int(FlxG.width * 0.30), 92, Std.int(FlxG.width * 0.69) - 10, FlxG.height - 158));
+        var filePanelWidth = Std.int(CitroG.width * 0.28);
+        add(new AUIBox(10, 60, filePanelWidth, CitroG.height - 126, "FILES"));
+        add(new AUIBox(Std.int(CitroG.width * 0.30), 92, Std.int(CitroG.width * 0.69) - 10, CitroG.height - 158));
 
         fileText = new FlxText(20, 96, filePanelWidth - 22, "", 12);
         fileText.setFormat("_typewriter", 12, FlxColor.WHITE, LEFT);
         add(fileText);
 
-        tabText = new FlxText(Std.int(FlxG.width * 0.30) + 8, 62, FlxG.width * 0.68, "No file open", 12);
+        tabText = new FlxText(Std.int(CitroG.width * 0.30) + 8, 62, CitroG.width * 0.68, "No file open", 12);
         tabText.setFormat(null, 12, FlxColor.YELLOW, LEFT);
         add(tabText);
 
-        lineNumbers = new FlxText(Std.int(FlxG.width * 0.30) + 12, 102, 38, "1", 12);
+        lineNumbers = new FlxText(Std.int(CitroG.width * 0.30) + 12, 102, 38, "1", 12);
         lineNumbers.setFormat("_typewriter", 12, 0xFF6F829B, RIGHT);
         add(lineNumbers);
 
-        var codeX = Std.int(FlxG.width * 0.30) + 58;
+        var codeX = Std.int(CitroG.width * 0.30) + 58;
         var codeY = 102;
-        var codeW = Std.int(FlxG.width * 0.66);
-        var codeH = FlxG.height - 168;
+        var codeW = Std.int(CitroG.width * 0.66);
+        var codeH = CitroG.height - 168;
         
         codeText = new FlxText(codeX, codeY, codeW, "", 14);
         codeText.setFormat("_typewriter", 14, 0xFFE5EDF7, LEFT);
         add(codeText);
         
-        codeAreaRect = new FlxRect(codeX, codeY, codeW, codeH);
+        codeAreaRect = new CitroRectangle(codeX, codeY, codeW, codeH);
 
-        completion = new FlxText(codeX, FlxG.height - 82, codeW, "", 12);
+        completion = new FlxText(codeX, CitroG.height - 82, codeW, "", 12);
         completion.setFormat(null, 12, FlxColor.YELLOW, LEFT);
         add(completion);
 
-        status = new FlxText(12, FlxG.height - 28, FlxG.width - 24, "Click code area to type | UP/DOWN files | ENTER open | CTRL+S save | N new script | ESC back", 12);
+        status = new FlxText(12, CitroG.height - 28, CitroG.width - 24, "Click code area to type | UP/DOWN files | ENTER open | CTRL+S save | N new script | ESC back", 12);
         status.setFormat(null, 12, 0xFF9EADC2, LEFT);
         add(status);
 
@@ -118,14 +118,14 @@ class ScriptEditorState extends GameState
         refreshCode();
 
         #if (js || sys)
-        FlxG.stage.addEventListener(TextEvent.TEXT_INPUT, onTextInput);
-        FlxG.stage.addEventListener(KeyboardEvent.KEY_DOWN, onKeyDown);
+        CitroG.stage.addEventListener(TextEvent.TEXT_INPUT, onTextInput);
+        CitroG.stage.addEventListener(KeyboardEvent.KEY_DOWN, onKeyDown);
         #end
 
-        addEditorButton(12, FlxG.height - 66, "OPEN", openWithDialog);
-        addEditorButton(102, FlxG.height - 66, "SAVE", saveWithDialog);
-        addEditorButton(192, FlxG.height - 66, "NEW", createScript);
-        addEditorButton(282, FlxG.height - 66, "BACK", function() GameState.switchState(new EditorState()));
+        addEditorButton(12, CitroG.height - 66, "OPEN", openWithDialog);
+        addEditorButton(102, CitroG.height - 66, "SAVE", saveWithDialog);
+        addEditorButton(192, CitroG.height - 66, "NEW", createScript);
+        addEditorButton(282, CitroG.height - 66, "BACK", function() GameState.switchState(new EditorState()));
 
         #if mobile
         addCustomDPad("NONE", "BACK");
@@ -439,9 +439,9 @@ class ScriptEditorState extends GameState
     override public function update(elapsed:Float):Void
     {
         super.update(elapsed);
-        if (FlxG.mouse.justPressed)
+        if (CitroG.mouse.justPressed)
         {
-            if (codeAreaRect != null && codeAreaRect.contains(FlxG.mouse.x, FlxG.mouse.y))
+            if (codeAreaRect != null && codeAreaRect.contains(CitroG.mouse.x, CitroG.mouse.y))
             {
                 isFocused = true;
                 status.text = "Editor focused. Type to edit. Click outside or press ESC to unfocus.";
@@ -455,7 +455,7 @@ class ScriptEditorState extends GameState
 
         if (isFocused)
         {
-            if (FlxG.keys.justPressed.ESCAPE)
+            if (CitroG.keys.justPressed.ESCAPE)
             {
                 isFocused = false;
                 status.text = "Editor unfocused.";
@@ -473,18 +473,21 @@ class ScriptEditorState extends GameState
                     else if (files.length > 0) openFile(files[selectedFile]);
                 }
             }
-            if (FlxG.keys.justPressed.N) createScript();
-            if (FlxG.keys.justPressed.F5) saveFile();
-            if (FlxG.keys.justPressed.TAB && FlxG.keys.pressed.CONTROL) switchTab();
+            if (CitroG.keys.justPressed.N) createScript();
+            if (CitroG.keys.justPressed.F5) saveFile();
+            if (CitroG.keys.justPressed.TAB && CitroG.keys.pressed.CONTROL) switchTab();
         }
     }
 
     override public function destroy():Void
     {
         #if (js || sys)
-        FlxG.stage.removeEventListener(TextEvent.TEXT_INPUT, onTextInput);
-        FlxG.stage.removeEventListener(KeyboardEvent.KEY_DOWN, onKeyDown);
+        CitroG.stage.removeEventListener(TextEvent.TEXT_INPUT, onTextInput);
+        CitroG.stage.removeEventListener(KeyboardEvent.KEY_DOWN, onKeyDown);
         #end
         super.destroy();
     }
 }
+
+
+

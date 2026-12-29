@@ -101,7 +101,7 @@ class CitroG {
 	public static var globalOverlay2:citro.object.CitroObject;
 
 	/**
-     * Global sound manager, similar to FlxG.sound in HaxeFlixel.
+     * Global sound manager, similar to CitroG.sound in HaxeFlixel.
      * Use this to load and play sounds globally.
      * Example: CitroG.sound.play("romfs:/assets/sounds/select.cwav");
      */
@@ -188,7 +188,7 @@ class CitroG {
 	}
 
 	/**
-	 * A function wrapper to Open an URL, based on [HaxeFlixel](https://haxeflixel.com/)'s [`FlxG.openURL`](https://api.haxeflixel.com/flixel/FlxG.html#openURL) but by launching the Web Browser Applet.
+	 * A function wrapper to Open an URL, based on [HaxeFlixel](https://haxeflixel.com/)'s [`CitroG.openURL`](https://api.haxeflixel.com/flixel/CitroG.html#openURL) but by launching the Web Browser Applet.
 	 * 
 	 * This can **Return** bad results if it has failed, You should check the `WebBrowser.launchURL` documentation.
 	 * 
@@ -244,3 +244,6 @@ class CitroG {
 	}
 	#end
 }
+
+
+

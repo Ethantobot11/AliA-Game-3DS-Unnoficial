@@ -6,3 +6,6 @@ class CitroBINValue {
 		this.value = value;
 	}
 }
+
+
+

@@ -5,3 +5,6 @@ class CitroGamepadButton {
 	public var justPressed:Bool = false;
 	public var justReleased:Bool = false;
 }
+
+
+

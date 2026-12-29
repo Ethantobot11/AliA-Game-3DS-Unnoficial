@@ -1,6 +1,6 @@
 package substates;
 
-import flixel.FlxG;
+import citro.CitroG;
 import flixel.text.FlxText;
 import flixel.util.FlxColor;
 
@@ -36,16 +36,16 @@ class PauseSubState extends GameSubState
 		manager = new MobileInputManager();
 		#end
 
-        FlxG.camera.stopFX();
+        CitroG.camera.stopFX();
 
-        var background:FlxText = new FlxText(0, 0, FlxG.width, '', 1);
+        var background:FlxText = new FlxText(0, 0, CitroG.width, '', 1);
         background.scrollFactor.set();
         background.color = FlxColor.BLACK;
         background.alpha = 0.65;
-        background.makeGraphic(FlxG.width, FlxG.height, FlxColor.BLACK);
+        background.makeGraphic(CitroG.width, CitroG.height, FlxColor.BLACK);
         add(background);
 
-        menuText = new FlxText(0, 120, FlxG.width, '', 28);
+        menuText = new FlxText(0, 120, CitroG.width, '', 28);
         menuText.setFormat(null, 28, FlxColor.WHITE, CENTER);
         menuText.scrollFactor.set();
         add(menuText);
@@ -67,7 +67,7 @@ class PauseSubState extends GameSubState
             if (selected < 0)
                 selected = options.length - 1;
 
-			FlxG.sound.play(Paths.sound('scroll_sound'));
+			CitroG.sound.play(Paths.sound('scroll_sound'));
 
             refresh();
         }
@@ -79,7 +79,7 @@ class PauseSubState extends GameSubState
             if (selected >= options.length)
                 selected = 0;
 			
-			FlxG.sound.play(Paths.sound('scroll_sound'));
+			CitroG.sound.play(Paths.sound('scroll_sound'));
 
             refresh();
         }
@@ -87,7 +87,7 @@ class PauseSubState extends GameSubState
         #if mobile
         if (TouchUtil.justPressed)
         {
-            for (touch in FlxG.touches.list)
+            for (touch in CitroG.touches.list)
             {
                 if (!touch.justPressed) continue;
 
@@ -97,7 +97,7 @@ class PauseSubState extends GameSubState
                 {
                     selected = row;
                     refresh();
-                    FlxG.sound.play(Paths.sound('confirm_sound'));
+                    CitroG.sound.play(Paths.sound('confirm_sound'));
                     select();
                     break;
                 }
@@ -143,16 +143,16 @@ class PauseSubState extends GameSubState
         {
             case 'RESUME':
                 close();
-				FlxG.sound.music.resume();
+				CitroG.sound.music.resume();
 
             case 'RESTART':
                 close();
-				FlxG.sound.music.resume();
+				CitroG.sound.music.resume();
                 GameState.resetState();
 
             case 'QUIT':
                 close();
-				FlxG.sound.music.stop();
+				CitroG.sound.music.stop();
                 GameState.switchState(new MenuState());
         }
     }
@@ -166,3 +166,6 @@ class PauseSubState extends GameSubState
 		#end*/
     }
 }
+
+
+

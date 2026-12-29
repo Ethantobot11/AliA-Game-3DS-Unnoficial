@@ -2,9 +2,9 @@ package data.backend;
 
 import sys.io.File;
 import sys.FileSystem;
-import bin.BIN;
-import bin.BINValue;
-import bin.BINObject;
+import citro.backend.CitroBIN;
+import citro.backend.CitroBINValue;
+import citro.backend.CitroBINObject;
 import data.scripts.GameEllawyScript;
 
 typedef LevelBackgroundData = {
@@ -142,3 +142,5 @@ class StageData
 		return order[index + 1];
 	}
 }
+
+

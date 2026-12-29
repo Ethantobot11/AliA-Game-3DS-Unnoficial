@@ -5,3 +5,6 @@ class CitroGradient {
 	public static var VERTICAL:Int = 1;
 	public static var HORIZONTAL:Int = 2;
 }
+
+
+

@@ -98,7 +98,7 @@ class GameState extends CitroUIState
 		if (customDPad != null)
 		{
 			remove(customDPad);
-			customDPad = FlxDestroyUtil.destroy(customDPad);
+			customDPad = CitroDestroyUtil.destroy(customDPad);
 		}
 
 		if (touchPadCam != null)
@@ -113,7 +113,7 @@ class GameState extends CitroUIState
 		if (touchPad != null)
 		{
 			remove(touchPad);
-			touchPad = FlxDestroyUtil.destroy(touchPad);
+			touchPad = CitroDestroyUtil.destroy(touchPad);
 		}
 
 		if (touchPadCam != null)
@@ -128,7 +128,7 @@ class GameState extends CitroUIState
 		if (mobileControls != null)
 		{
 			remove(mobileControls.instance);
-			mobileControls.instance = FlxDestroyUtil.destroy(mobileControls.instance);
+			mobileControls.instance = CitroDestroyUtil.destroy(mobileControls.instance);
 			mobileControls = null;
 		}
 
@@ -178,7 +178,7 @@ class GameState extends CitroUIState
 	override function update(elapsed:Float)
 	{
 		timePassedOnState += elapsed;
-		if(FlxG.save.data != null) FlxG.save.data.fullscreen = FlxG.fullscreen;
+		if(CitroG.save.data != null) CitroG.save.data.fullscreen = CitroG.fullscreen;
 		super.update(elapsed);
 	}
 
@@ -227,3 +227,6 @@ class GameState extends CitroUIState
 		return Std.downcast(CitroG.state, GameState);
 	}
 }
+
+
+

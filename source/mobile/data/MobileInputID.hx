@@ -1,12 +1,12 @@
 package mobile.data;
 
-import flixel.system.macros.FlxMacroUtil;
+import flixel.system.macros.CitroMacroUtil;
 
 @:runtimeValue
 enum abstract MobileInputID(Int) from Int to Int
 {
-	public static var fromStringMap(default, null):Map<String, MobileInputID> = FlxMacroUtil.buildMap("mobile.data.MobileInputID");
-	public static var toStringMap(default, null):Map<MobileInputID, String> = FlxMacroUtil.buildMap("mobile.data.MobileInputID", true);
+	public static var fromStringMap(default, null):Map<String, MobileInputID> = CitroMacroUtil.buildMap("mobile.data.MobileInputID");
+	public static var toStringMap(default, null):Map<MobileInputID, String> = CitroMacroUtil.buildMap("mobile.data.MobileInputID", true);
 
 	// Nothing & Anything
 	var ANY = -2;
@@ -79,3 +79,6 @@ enum abstract MobileInputID(Int) from Int to Int
 		return toStringMap.get(this);
 	}
 }
+
+
+

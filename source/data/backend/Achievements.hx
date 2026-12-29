@@ -55,11 +55,11 @@ class Achievements {
 
 		if(_originalLength < 0) init();
 
-		if(FlxG.save.data != null) {
-			if(FlxG.save.data.achievementsUnlocked != null)
-				achievementsUnlocked = FlxG.save.data.achievementsUnlocked;
+		if(CitroG.save.data != null) {
+			if(CitroG.save.data.achievementsUnlocked != null)
+				achievementsUnlocked = CitroG.save.data.achievementsUnlocked;
 
-			var savedMap:Map<String, Float> = cast FlxG.save.data.achievementsVariables;
+			var savedMap:Map<String, Float> = cast CitroG.save.data.achievementsVariables;
 			if(savedMap != null)
 			{
 				for (key => value in savedMap)
@@ -73,8 +73,8 @@ class Achievements {
 
 	public static function save():Void
 	{
-		FlxG.save.data.achievementsUnlocked = achievementsUnlocked;
-		FlxG.save.data.achievementsVariables = variables;
+		CitroG.save.data.achievementsUnlocked = achievementsUnlocked;
+		CitroG.save.data.achievementsVariables = variables;
 	}
 	
 	public static function getScore(name:String):Float
@@ -114,7 +114,7 @@ class Achievements {
 			variables.set(name, val);
 
 			Achievements.save();
-			if(saveIfNotUnlocked || val >= achievement.maxScore) FlxG.save.flush();
+			if(saveIfNotUnlocked || val >= achievement.maxScore) CitroG.save.flush();
 			return val;
 		}
 		return -1;
@@ -124,7 +124,7 @@ class Achievements {
 	public static function unlock(name:String, autoStartPopup:Bool = true):String {
 		if(!achievements.exists(name))
 		{
-			FlxG.log.error('Achievement "$name" does not exists!');
+			CitroG.log.error('Achievement "$name" does not exists!');
 			throw new Exception('Achievement "$name" does not exists!');
 			return null;
 		}
@@ -138,12 +138,12 @@ class Achievements {
 		var time:Int = openfl.Lib.getTimer();
 		if(Math.abs(time - _lastUnlock) >= 100) //If last unlocked happened in less than 100 ms (0.1s) ago, then don't play sound
 		{
-			FlxG.sound.play(Paths.sound('confirmMenu'), 0.5);
+			CitroG.sound.play(Paths.sound('confirmMenu'), 0.5);
 			_lastUnlock = time;
 		}
 
 		Achievements.save();
-		FlxG.save.flush();
+		CitroG.save.flush();
 
 		if(autoStartPopup) startPopup(name);
 		return name;
@@ -302,3 +302,6 @@ class Achievements {
 	#end
 }
 #end
+
+
+

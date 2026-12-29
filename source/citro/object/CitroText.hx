@@ -161,3 +161,5 @@ class CitroText extends CitroObject {
 		untyped __cpp__('defaultFont = nullptr;');
 	}
 }
+
+

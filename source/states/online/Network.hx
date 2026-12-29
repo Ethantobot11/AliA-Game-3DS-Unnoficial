@@ -158,3 +158,6 @@ class Network {
         fetchJson(testUrl, function(_) onResult(true), function(_) onResult(false), 0);
     }
 }
+
+
+

@@ -4,10 +4,10 @@ import data.debug.FPSCounter;
 import data.debug.CrashHandler;
 
 import data.backend.Audio;
-import flixel.graphics.FlxGraphic;
+import citro.backend.CitroGraphic;
 import flixel.FlxGame;
-import flixel.FlxG;
-import flixel.FlxState;
+import citro.CitroG;
+import citro.state.CitroState;
 import haxe.io.Path;
 import openfl.Assets;
 import openfl.Lib;
@@ -15,9 +15,9 @@ import openfl.display.Sprite;
 import openfl.display.StageScaleMode;
 import openfl.events.Event;
 import openfl.events.KeyboardEvent;
-import openfl.events.UncaughtErrorEvent;
-import lime.system.System as LimeSystem;
-import lime.app.Application;
+import citro.backend.CitroErrorEvent;
+import citro.backend.CitroSystem as CitroSystem;
+import citro.backend.CitroApplication;
 
 #if mobile
 import mobile.StorageUtil;
@@ -170,12 +170,12 @@ class Main extends Sprite {
 		#end
 
 		#if desktop
-		FlxG.stage.addEventListener(KeyboardEvent.KEY_UP, toggleFullScreen);
+		CitroG.stage.addEventListener(KeyboardEvent.KEY_UP, toggleFullScreen);
 		#end
 
 		#if html5
-		FlxG.autoPause = false;
-		FlxG.mouse.visible = false;
+		CitroG.autoPause = false;
+		CitroG.mouse.visible = false;
 		#end
 
 		#if DISCORD_ALLOWED
@@ -183,14 +183,14 @@ class Main extends Sprite {
 		#end
 
 		#if android
-		FlxG.android.preventDefaultKeys = [BACK];
+		CitroG.android.preventDefaultKeys = [BACK];
 		#end
 
 		#if mobile
 		LimeSystem.allowScreenTimeout = ClientPrefs.data.screensaver;
 		#end
 
-		FlxG.signals.gameResized.add(onGameResized);
+		CitroG.signals.gameResized.add(onGameResized);
 	}
 
 	#if linux
@@ -209,13 +209,13 @@ class Main extends Sprite {
 	{
 		if (fpsVar != null)
 		{
-			var scale = Math.min(Lib.current.stage.stageWidth / FlxG.width, Lib.current.stage.stageHeight / FlxG.height);
+			var scale = Math.min(Lib.current.stage.stageWidth / CitroG.width, Lib.current.stage.stageHeight / CitroG.height);
 			fpsVar.positionFPS(10, 3, scale);
 		}
 
-		if (FlxG.cameras != null)
+		if (CitroG.cameras != null)
 		{
-			for (cam in FlxG.cameras.list)
+			for (cam in CitroG.cameras.list)
 			{
 				if (cam != null && cam.filters != null)
 				{
@@ -224,9 +224,9 @@ class Main extends Sprite {
 			}
 		}
 
-		if (FlxG.game != null)
+		if (CitroG.game != null)
 		{
-			resetSpriteCache(FlxG.game);
+			resetSpriteCache(CitroG.game);
 		}
 	}
 
@@ -241,7 +241,10 @@ class Main extends Sprite {
 	{
 		if (Controls.instance.justReleased('fullscreen'))
 		{
-			FlxG.fullscreen = !FlxG.fullscreen;
+			CitroG.fullscreen = !CitroG.fullscreen;
 		}
 	}
 }
+
+
+

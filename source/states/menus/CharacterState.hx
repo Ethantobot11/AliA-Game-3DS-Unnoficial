@@ -1,12 +1,12 @@
 package states.menus;
 
-import flixel.FlxG;
-import flixel.FlxSprite;
+import citro.CitroG;
+import citro.object.CitroSprite;
 import flixel.group.FlxGroup.FlxTypedGroup;
 import flixel.text.FlxText;
 import flixel.util.FlxColor;
-import flixel.util.FlxAxes;
-import flixel.graphics.frames.FlxAtlasFrames;
+import citro.backend.CitroAxes;
+import citro.backend.CitroAtlasFrames;
 
 #if MODS_ALLOWED
 import sys.FileSystem;
@@ -53,7 +53,7 @@ class CharacterState extends GameState
 	public function new():Void
 	{
 		super();
-		// FlxG.sound.music.stop();
+		// CitroG.sound.music.stop();
 		#if mobile
 		manager = new MobileInputManager();
 		#end
@@ -62,9 +62,9 @@ class CharacterState extends GameState
 	override public function create()
 	{
 		var selectMusic = Paths.music('menus/select_character');
-		// if (FlxG.sound.music == null || !FlxG.sound.music.playing) {
+		// if (CitroG.sound.music == null || !CitroG.sound.music.playing) {
 			// if (selectMusic != null) {
-				FlxG.sound.playMusic(selectMusic, 1, true);
+				CitroG.sound.playMusic(selectMusic, 1, true);
 			// }
 		// }
 
@@ -80,7 +80,7 @@ class CharacterState extends GameState
 
 		createGrid();
 
-		nameTxt = new FlxText(0, 60, FlxG.width, "Select Character", 22);
+		nameTxt = new FlxText(0, 60, CitroG.width, "Select Character", 22);
 		nameTxt.setFormat(null, 22, FlxColor.WHITE, CENTER, OUTLINE, FlxColor.BLACK);
 		add(nameTxt);
 
@@ -102,8 +102,8 @@ class CharacterState extends GameState
 		charOpen = false;
 		var activeBox = characterBoxes[index];
 		if (activeBox != null && activeBox.animation.exists('press')) activeBox.animation.play('press');
-		new FlxTimer().start(1, function(tmr:FlxTimer) { FlxG.sound.music.stop(); GameState.switchState(new PlayState()); });
-		FlxG.sound.play(Paths.sound('confirm_sound'));
+		new FlxTimer().start(1, function(tmr:FlxTimer) { CitroG.sound.music.stop(); GameState.switchState(new PlayState()); });
+		CitroG.sound.play(Paths.sound('confirm_sound'));
 	}
 
 	private function loadCharactersList():Void
@@ -188,7 +188,7 @@ class CharacterState extends GameState
 
 		var totalSLOTS:Int = SLOTS;
 		var gridWidth:Float = (totalSLOTS * BOX_SIZE) + ((totalSLOTS - 1) * SPACING_X);
-		var startX:Float = (FlxG.width - gridWidth) / 2;
+		var startX:Float = (CitroG.width - gridWidth) / 2;
 		var startY:Float = 140;
 
 		for (i in 0...chars.length) {
@@ -199,7 +199,7 @@ class CharacterState extends GameState
 			var posY:Float = startY + row * (BOX_SIZE + SPACING_Y);
 
 			var box:FlxSprite = new FlxSprite(posX, posY);
-			var atlas:FlxAtlasFrames = Paths.getSparrowAtlas('menus/Selects/char_place');
+			var atlas:CitroAtlasFrames = Paths.getSparrowAtlas('menus/Selects/char_place');
 			// box.loadGraphic(Paths.image('menus/Selects/char_place_old'));
 
 			box.frames = atlas;
@@ -266,9 +266,9 @@ class CharacterState extends GameState
 		super.update(elapsed);
 
 		/*var selectMusic = Paths.music('menus/select_character');
-		if (FlxG.sound.music == null || !FlxG.sound.music.playing) {
+		if (CitroG.sound.music == null || !CitroG.sound.music.playing) {
 			if (selectMusic != null) {
-				FlxG.sound.playMusic(selectMusic, 1, true);
+				CitroG.sound.playMusic(selectMusic, 1, true);
 			}
 		}*/
 
@@ -305,16 +305,19 @@ class CharacterState extends GameState
 		}
 
 		if (oldIndex != index) {
-			FlxG.sound.play(Paths.sound('scrollMenu'));
+			CitroG.sound.play(Paths.sound('scrollMenu'));
 			updateSelection();
 		}
 
 		if (controls.ACCEPT) confirmCharacter();
 
 		if (controls.BACK && !confirmingSelection) {
-			FlxG.sound.music.stop();
-			FlxG.sound.play(Paths.sound('cancel_sound'));
+			CitroG.sound.music.stop();
+			CitroG.sound.play(Paths.sound('cancel_sound'));
 			GameState.switchState(new SelectState());
 		}
 	}
 }
+
+
+

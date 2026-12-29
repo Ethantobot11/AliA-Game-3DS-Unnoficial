@@ -1,8 +1,8 @@
 package data.scripts;
 
-import ellawy.Ellawy;
-import ellawy.Interpreter;
-import ellawy.AST.Stmt;
+import citro.backend.CitroEllawy;
+import citro.backend.CitroInterpreter;
+import citro.backend.CitroStmt;
 
 class GameEllawyScript
 {
@@ -73,3 +73,6 @@ class GameEllawyScript
         return defaultValue;
     }
 }
+
+
+

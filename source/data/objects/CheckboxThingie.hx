@@ -1,6 +1,6 @@
 package data.objects;
 
-class CheckboxThingie extends FlxSprite
+class CheckboxThingie extends CitroSprite
 {
 	public var sprTracker:FlxSprite;
 	public var daValue(default, set):Bool;
@@ -62,3 +62,6 @@ class CheckboxThingie extends FlxSprite
 		}
 	}
 }
+
+
+

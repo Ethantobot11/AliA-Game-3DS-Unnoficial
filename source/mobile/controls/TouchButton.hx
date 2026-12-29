@@ -1,12 +1,12 @@
 package mobile.controls;
 
-import flixel.input.FlxInput;
-import flixel.input.FlxPointer;
-import flixel.input.IFlxInput;
-import flixel.util.FlxDestroyUtil.IFlxDestroyable;
+import flixel.input.CitroInput;
+import flixel.input.CitroPointer;
+import flixel.input.ICitroInput;
+import flixel.util.FlxDestroyUtil.ICitroDestroyable;
 
 #if mac
-import flixel.input.mouse.FlxMouseButton;
+import flixel.input.mouse.CitroMouseButton;
 #end
 
 class TouchButton extends TypedTouchButton<FlxSprite>
@@ -73,7 +73,7 @@ class TouchButton extends TypedTouchButton<FlxSprite>
 #if !display
 @:generic
 #end
-class TypedTouchButton<T:FlxSprite> extends FlxSprite implements IFlxInput
+class TypedTouchButton<T:FlxSprite> extends CitroSprite implements ICitroInput
 {
 	/**
 	 * The label that appears on the button. Can be any `FlxSprite`.
@@ -161,12 +161,12 @@ class TypedTouchButton<T:FlxSprite> extends FlxSprite implements IFlxInput
 	/** 
 	 * We don't need an ID here, so let's just use `Int` as the type.
 	 */
-	var input:FlxInput<Int>;
+	var input:CitroInput<Int>;
 
 	/**
 	 * The input currently pressing this button, if none, it's `null`. Needed to check for its release.
 	 */
-	var currentInput:IFlxInput;
+	var currentInput:ICitroInput;
 
 	public var canChangeLabelAlpha:Bool = true;
 
@@ -193,7 +193,7 @@ class TypedTouchButton<T:FlxSprite> extends FlxSprite implements IFlxInput
 		// Since this is a UI element, the default scrollFactor is (0, 0)
 		scrollFactor.set();
 
-		input = new FlxInput(0);
+		input = new CitroInput(0);
 	}
 
 	/**
@@ -201,13 +201,13 @@ class TypedTouchButton<T:FlxSprite> extends FlxSprite implements IFlxInput
 	 */
 	override public function destroy():Void
 	{
-		label = FlxDestroyUtil.destroy(label);
+		label = CitroDestroyUtil.destroy(label);
 		_spriteLabel = null;
 
-		onUp = FlxDestroyUtil.destroy(onUp);
-		onDown = FlxDestroyUtil.destroy(onDown);
-		onOver = FlxDestroyUtil.destroy(onOver);
-		onOut = FlxDestroyUtil.destroy(onOut);
+		onUp = CitroDestroyUtil.destroy(onUp);
+		onDown = CitroDestroyUtil.destroy(onDown);
+		onOver = CitroDestroyUtil.destroy(onOver);
+		onOut = CitroDestroyUtil.destroy(onOut);
 
 		currentInput = null;
 		input = null;
@@ -283,10 +283,10 @@ class TypedTouchButton<T:FlxSprite> extends FlxSprite implements IFlxInput
 		for (camera in cameras)
 		{
 			#if mac
-			var button = FlxMouseButton.getByID(FlxMouseButtonID.LEFT);
-			if (checkInput(FlxG.mouse, button, button.justPressedPosition, camera))
+			var button = CitroMouseButton.getByID(FlxMouseButtonID.LEFT);
+			if (checkInput(CitroG.mouse, button, button.justPressedPosition, camera))
 			#else
-			for (touch in FlxG.touches.list)
+			for (touch in CitroG.touches.list)
 				if (checkInput(touch, touch, touch.justPressedPosition, camera))
 			#end
 			overlap = true;
@@ -295,10 +295,10 @@ class TypedTouchButton<T:FlxSprite> extends FlxSprite implements IFlxInput
 		return overlap;
 	}
 
-	public function checkInput(pointer:FlxPointer, input:IFlxInput, justPressedPosition:FlxPoint, camera:FlxCamera):Bool
+	public function checkInput(pointer:CitroPointer, input:ICitroInput, justPressedPosition:CitroPoint, camera:CitroCamera):Bool
 	{
 		if (maxInputMovement != Math.POSITIVE_INFINITY
-			&& justPressedPosition.distanceTo(pointer.getScreenPosition(FlxPoint.weak())) > maxInputMovement
+			&& justPressedPosition.distanceTo(pointer.getScreenPosition(CitroPoint.weak())) > maxInputMovement
 			&& input == currentInput)
 		{
 			currentInput = null;
@@ -315,7 +315,7 @@ class TypedTouchButton<T:FlxSprite> extends FlxSprite implements IFlxInput
 	/**
 	 * Updates the button status by calling the respective event handler function.
 	 */
-	public function updateStatus(input:IFlxInput):Void
+	public function updateStatus(input:ICitroInput):Void
 	{
 		if (input.justPressed)
 		{
@@ -403,7 +403,7 @@ class TypedTouchButton<T:FlxSprite> extends FlxSprite implements IFlxInput
 	{
 		if (Value != null)
 		{
-			// use the same FlxPoint object for both
+			// use the same CitroPoint object for both
 			Value.scrollFactor.put();
 			Value.scrollFactor = scrollFactor;
 		}
@@ -532,7 +532,7 @@ class TypedTouchButton<T:FlxSprite> extends FlxSprite implements IFlxInput
 /** 
  * Helper function for `TouchButton` which handles its events.
  */
-private class TouchButtonEvent implements IFlxDestroyable
+private class TouchButtonEvent implements ICitroDestroyable
 {
 	/**
 	 * The callback function to call when this even fires.
@@ -567,7 +567,7 @@ private class TouchButtonEvent implements IFlxDestroyable
 		callback = null;
 
 		#if FLX_SOUND_SYSTEM
-		sound = FlxDestroyUtil.destroy(sound);
+		sound = CitroDestroyUtil.destroy(sound);
 		#end
 	}
 
@@ -586,7 +586,7 @@ private class TouchButtonEvent implements IFlxDestroyable
 	}
 }
 
-class ButtonBrightnessShader extends FlxShader
+class ButtonBrightnessShader extends CitroShader
 {
 	public var color(default, set):Null<FlxColor> = FlxColor.WHITE;
 
@@ -631,3 +631,6 @@ enum StatusIndicators
 	// used when u make ur own status indicator like in hitbox
 	NONE;
 }
+
+
+

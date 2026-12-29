@@ -18,7 +18,7 @@ class CitroRandom {
 	}
 
 	/**
-	 * Alias for `integer` to perfectly match HaxeFlixel's `FlxG.random.int`.
+	 * Alias for `integer` to perfectly match HaxeFlixel's `CitroG.random.int`.
 	 * @param from The minimum value that should be returned.
 	 * @param to The maximum value that should be returned.
 	 * @return A Random integer.
@@ -62,3 +62,5 @@ class CitroRandom {
 
 	public function new() {}
 }
+
+

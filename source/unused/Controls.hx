@@ -1,10 +1,10 @@
 package;
 
-import flixel.input.gamepad.FlxGamepadButton;
-import flixel.input.gamepad.FlxGamepadInputID;
-import flixel.input.gamepad.FlxGamepad;
+import flixel.input.gamepad.CitroGamepadButton;
+import citro.backend.CitroGamepadInputID;
+import citro.backend.CitroGamepad;
 import flixel.input.gamepad.mappings.FlxGamepadMapping;
-import flixel.input.keyboard.FlxKey;
+import citro.backend.CitroKey;
 import flixel.math.FlxMath;
 import haxe.Timer;
 
@@ -22,15 +22,15 @@ enum abstract InputState(Int)
 class ActionBinding
 {
 	public var name:String;
-	public var keyboardKeys:Array<FlxKey> = [];
-	public var gamepadButtons:Array<FlxGamepadInputID> = [];
+	public var keyboardKeys:Array<CitroKey> = [];
+	public var gamepadButtons:Array<CitroGamepadInputID> = [];
 	#if mobile
 	public var mobileButtons:Array<MobileInputID> = [];
 	#end
 	public var state:InputState = IDLE;
 	public var bufferedFrames:Int = 0;
 	public var heldTime:Float = 0;
-	public var analogAxis:Null<FlxGamepadInputID> = null;
+	public var analogAxis:Null<CitroGamepadInputID> = null;
 	public var analogThreshold:Float = 0.5;
 	public var analogInverted:Bool = false;
 	public var contexts:Array<String> = ["gameplay"];
@@ -77,8 +77,8 @@ class Controls
 	public static inline var DEFAULT_CONTEXT:String = "gameplay";
 
 	public var actions:Map<String, ActionBinding> = new Map();
-	public var keyboardBinds:Map<String, Array<FlxKey>>;
-	public var gamepadBinds:Map<String, Array<FlxGamepadInputID>>;
+	public var keyboardBinds:Map<String, Array<CitroKey>>;
+	public var gamepadBinds:Map<String, Array<CitroGamepadInputID>>;
 	#if mobile
 	public var mobileBinds:Map<String, Array<MobileInputID>>;
 	#end
@@ -192,14 +192,14 @@ class Controls
 		return binding;
 	}
 
-	public function rebindKeyboard(action:String, keys:Array<FlxKey>):Void
+	public function rebindKeyboard(action:String, keys:Array<CitroKey>):Void
 	{
 		keyboardBinds.set(action, keys);
 		if (actions.exists(action))
 			actions.get(action).keyboardKeys = keys;
 	}
 
-	public function rebindGamepad(action:String, buttons:Array<FlxGamepadInputID>):Void
+	public function rebindGamepad(action:String, buttons:Array<CitroGamepadInputID>):Void
 	{
 		gamepadBinds.set(action, buttons);
 		if (actions.exists(action))
@@ -435,7 +435,7 @@ class Controls
 		if (!isActionAllowed(key))
 			return false;
 
-		var result = FlxG.keys.anyJustPressed(keyboardBinds[key]) == true;
+		var result = CitroG.keys.anyJustPressed(keyboardBinds[key]) == true;
 		if (result) controllerMode = false;
 
 		return result || _myGamepadJustPressed(gamepadBinds[key]) == true
@@ -450,7 +450,7 @@ class Controls
 		if (!isActionAllowed(key))
 			return false;
 
-		var result = FlxG.keys.anyPressed(keyboardBinds[key]) == true;
+		var result = CitroG.keys.anyPressed(keyboardBinds[key]) == true;
 		if (result) controllerMode = false;
 
 		return result || _myGamepadPressed(gamepadBinds[key]) == true
@@ -465,7 +465,7 @@ class Controls
 		if (!isActionAllowed(key))
 			return false;
 
-		var result = FlxG.keys.anyJustReleased(keyboardBinds[key]) == true;
+		var result = CitroG.keys.anyJustReleased(keyboardBinds[key]) == true;
 		if (result) controllerMode = false;
 
 		return result || _myGamepadJustReleased(gamepadBinds[key]) == true
@@ -496,7 +496,7 @@ class Controls
 		return actions.exists(action) ? actions.get(action).heldTime : 0;
 	}
 
-	public function bindAnalog(action:String, axis:FlxGamepadInputID, threshold:Float = 0.5, inverted:Bool = false):Void
+	public function bindAnalog(action:String, axis:CitroGamepadInputID, threshold:Float = 0.5, inverted:Bool = false):Void
 	{
 		var binding = registerAction(action);
 		binding.analogAxis = axis;
@@ -523,7 +523,7 @@ class Controls
 		gamepad.rumble(strength, strength, Math.round(duration * 1000));
 	}
 
-	private function analogValue(axis:FlxGamepadInputID, inverted:Bool):Float
+	private function analogValue(axis:CitroGamepadInputID, inverted:Bool):Float
 	{
 		if (activeGamepad == null)
 			return 0;
@@ -535,43 +535,43 @@ class Controls
 		return inverted ? -value : value;
 	}
 
-	private function rawJustPressed(keys:Array<FlxKey>, gpButtons:Array<FlxGamepadInputID> #if mobile , mBinds:Array<MobileInputID> #end):Bool
+	private function rawJustPressed(keys:Array<CitroKey>, gpButtons:Array<CitroGamepadInputID> #if mobile , mBinds:Array<MobileInputID> #end):Bool
 	{
-		var result = keys != null && FlxG.keys.anyJustPressed(keys);
+		var result = keys != null && CitroG.keys.anyJustPressed(keys);
 		if (result) controllerMode = false;
 
 		return result || _myGamepadJustPressed(gpButtons)
 			#if mobile || mobileCJustPressed(mBinds) || touchPadJustPressed(mBinds) || customDPadJustPressed(mBinds) #end;
 	}
 
-	private function rawPressedState(keys:Array<FlxKey>, gpButtons:Array<FlxGamepadInputID> #if mobile , mBinds:Array<MobileInputID> #end):Bool
+	private function rawPressedState(keys:Array<CitroKey>, gpButtons:Array<CitroGamepadInputID> #if mobile , mBinds:Array<MobileInputID> #end):Bool
 	{
-		var result = keys != null && FlxG.keys.anyPressed(keys);
+		var result = keys != null && CitroG.keys.anyPressed(keys);
 		if (result) controllerMode = false;
 
 		return result || _myGamepadPressed(gpButtons)
 			#if mobile || mobileCPressed(mBinds) || touchPadPressed(mBinds) || customDPadPressed(mBinds) #end;
 	}
 
-	private function rawJustReleased(keys:Array<FlxKey>, gpButtons:Array<FlxGamepadInputID> #if mobile , mBinds:Array<MobileInputID> #end):Bool
+	private function rawJustReleased(keys:Array<CitroKey>, gpButtons:Array<CitroGamepadInputID> #if mobile , mBinds:Array<MobileInputID> #end):Bool
 	{
-		var result = keys != null && FlxG.keys.anyJustReleased(keys);
+		var result = keys != null && CitroG.keys.anyJustReleased(keys);
 		if (result) controllerMode = false;
 
 		return result || _myGamepadJustReleased(gpButtons)
 			#if mobile || mobileCJustReleased(mBinds) || touchPadJustReleased(mBinds) || customDPadJustReleased(mBinds) #end;
 	}
 
-	private function _myGamepadJustPressed(keys:Array<FlxGamepadInputID>):Bool
+	private function _myGamepadJustPressed(keys:Array<CitroGamepadInputID>):Bool
 	{
 		if (keys != null)
 		{
 			for (key in keys)
 			{
-				if (FlxG.gamepads.anyJustPressed(key))
+				if (CitroG.gamepads.anyJustPressed(key))
 				{
 					controllerMode = true;
-					activeGamepad = FlxG.gamepads.getFirstActiveGamepad();
+					activeGamepad = CitroG.gamepads.getFirstActiveGamepad();
 					return true;
 				}
 			}
@@ -579,16 +579,16 @@ class Controls
 		return false;
 	}
 
-	private function _myGamepadPressed(keys:Array<FlxGamepadInputID>):Bool
+	private function _myGamepadPressed(keys:Array<CitroGamepadInputID>):Bool
 	{
 		if (keys != null)
 		{
 			for (key in keys)
 			{
-				if (FlxG.gamepads.anyPressed(key))
+				if (CitroG.gamepads.anyPressed(key))
 				{
 					controllerMode = true;
-					activeGamepad = FlxG.gamepads.getFirstActiveGamepad();
+					activeGamepad = CitroG.gamepads.getFirstActiveGamepad();
 					return true;
 				}
 			}
@@ -596,13 +596,13 @@ class Controls
 		return false;
 	}
 
-	private function _myGamepadJustReleased(keys:Array<FlxGamepadInputID>):Bool
+	private function _myGamepadJustReleased(keys:Array<CitroGamepadInputID>):Bool
 	{
 		if (keys != null)
 		{
 			for (key in keys)
 			{
-				if (FlxG.gamepads.anyJustReleased(key))
+				if (CitroG.gamepads.anyJustReleased(key))
 				{
 					controllerMode = true;
 					return true;
@@ -722,3 +722,6 @@ class Controls
 	}
 	#end
 }
+
+
+

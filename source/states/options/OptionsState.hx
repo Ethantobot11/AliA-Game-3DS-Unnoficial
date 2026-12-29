@@ -1,6 +1,6 @@
 package states.options;
 
-import flixel.FlxG;
+import citro.CitroG;
 import flixel.text.FlxText;
 import flixel.util.FlxColor;
 import states.MenuState;
@@ -42,7 +42,7 @@ class OptionsState extends GameState
         bg = new FlxSprite(0, 0).loadGraphic(Paths.image('menus/Options/background'));
 		add(bg);
 
-        text = new FlxText(0, 0, FlxG.width, '', 24);
+        text = new FlxText(0, 0, CitroG.width, '', 24);
         text.setFormat(null, 24, FlxColor.WHITE, CENTER);
         add(text);
 
@@ -74,8 +74,8 @@ class OptionsState extends GameState
     {
         super.update(elapsed);
 
-		if (FlxG.sound.music == null)
-			FlxG.sound.playMusic(Paths.music('menus/menu'));
+		if (CitroG.sound.music == null)
+			CitroG.sound.playMusic(Paths.music('menus/menu'));
 
         if (controls.UI_UP_P)
 		{
@@ -84,7 +84,7 @@ class OptionsState extends GameState
 			if (selected < 0)
 				selected = options.length - 1;
 
-			FlxG.sound.play(Paths.sound('scroll_sound'));
+			CitroG.sound.play(Paths.sound('scroll_sound'));
 
 			refresh();
 		}
@@ -96,7 +96,7 @@ class OptionsState extends GameState
 			if (selected >= options.length)
 				selected = 0;
 
-			FlxG.sound.play(Paths.sound('scroll_sound'));
+			CitroG.sound.play(Paths.sound('scroll_sound'));
 
 			refresh();
 		}
@@ -104,7 +104,7 @@ class OptionsState extends GameState
         #if mobile
         if (TouchUtil.justPressed)
         {
-            for (touch in FlxG.touches.list)
+            for (touch in CitroG.touches.list)
             {
                 if (!touch.justPressed) continue;
                 var row = Std.int((touch.y - text.y) / 34) - 2;
@@ -112,7 +112,7 @@ class OptionsState extends GameState
                 {
                     selected = row;
                     refresh();
-                    FlxG.sound.play(Paths.sound('confirm_sound'));
+                    CitroG.sound.play(Paths.sound('confirm_sound'));
                     openSelectedSubstate(options[selected]);
                     break;
                 }
@@ -122,13 +122,13 @@ class OptionsState extends GameState
 
         if (controls.ACCEPT)
         {
-			FlxG.sound.play(Paths.sound('confirm_sound'));
+			CitroG.sound.play(Paths.sound('confirm_sound'));
             openSelectedSubstate(options[selected]);
         }
 
         if (controls.BACK)
         {
-			FlxG.sound.play(Paths.sound('cancel_sound'));
+			CitroG.sound.play(Paths.sound('cancel_sound'));
             GameState.switchState(new MenuState());
         }
     }
@@ -157,3 +157,6 @@ class OptionsState extends GameState
 		super.destroy();
 	}
 }
+
+
+

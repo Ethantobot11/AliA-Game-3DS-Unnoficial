@@ -1,9 +1,9 @@
 package data.objects;
 
-import flixel.util.FlxGradient;
-import flixel.FlxSubState;
+import citro.backend.CitroGradient;
+import citro.state.CitroSubState;
 
-class CustomFadeTransition extends FlxSubState {
+class CustomFadeTransition extends CitroSubState {
 	public static var finishCallback:Void->Void;
 	var isTransIn:Bool = false;
 	var transBlack:FlxSprite;
@@ -19,10 +19,10 @@ class CustomFadeTransition extends FlxSubState {
 
 	override function create()
 	{
-		cameras = [FlxG.cameras.list[FlxG.cameras.list.length-1]];
-		var width:Int = Std.int(FlxG.width / Math.max(camera.zoom, 0.001));
-		var height:Int = Std.int(FlxG.height / Math.max(camera.zoom, 0.001));
-		transGradient = FlxGradient.createGradientFlxSprite(1, height, (isTransIn ? [0x0, FlxColor.BLACK] : [FlxColor.BLACK, 0x0]));
+		cameras = [CitroG.cameras.list[CitroG.cameras.list.length-1]];
+		var width:Int = Std.int(CitroG.width / Math.max(camera.zoom, 0.001));
+		var height:Int = Std.int(CitroG.height / Math.max(camera.zoom, 0.001));
+		transGradient = CitroGradient.createGradientFlxSprite(1, height, (isTransIn ? [0x0, FlxColor.BLACK] : [FlxColor.BLACK, 0x0]));
 		transGradient.scale.x = width;
 		transGradient.updateHitbox();
 		transGradient.scrollFactor.set();
@@ -47,7 +47,7 @@ class CustomFadeTransition extends FlxSubState {
 	override function update(elapsed:Float) {
 		super.update(elapsed);
 
-		final height:Float = FlxG.height * Math.max(camera.zoom, 0.001);
+		final height:Float = CitroG.height * Math.max(camera.zoom, 0.001);
 		final targetPos:Float = transGradient.height + 50 * Math.max(camera.zoom, 0.001);
 		if(duration > 0)
 			transGradient.y += (height + targetPos) * elapsed / duration;
@@ -67,3 +67,6 @@ class CustomFadeTransition extends FlxSubState {
 		}
 	}
 }
+
+
+

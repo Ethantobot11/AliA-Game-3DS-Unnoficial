@@ -1,14 +1,14 @@
 package states.menus;
 
-import flixel.FlxG;
-import flixel.FlxSprite;
-import flixel.FlxState;
-import flixel.group.FlxSpriteGroup;
+import citro.CitroG;
+import citro.object.CitroSprite;
+import citro.state.CitroState;
+import citro.object.CitroGroup;
 import haxe.Json;
 import StringTools;
 import flixel.text.FlxText;
 import flixel.ui.FlxButton;
-import flixel.util.FlxAxes;
+import citro.backend.CitroAxes;
 import flixel.util.FlxColor;
 #if sys
 import sys.FileSystem;
@@ -42,13 +42,13 @@ class ModsState extends GameState
         add(bg);
 
         var titleText = new FlxText(0, 20, 0, "MOD MANAGER", 24);
-        titleText.screenCenter(FlxAxes.X);
+        titleText.screenCenter(CitroAxes.X);
         add(titleText);
 
         reloadModList();
 
-		if (FlxG.sound.music == null)
-			FlxG.sound.playMusic(Paths.music('menus/menu'));
+		if (CitroG.sound.music == null)
+			CitroG.sound.playMusic(Paths.music('menus/menu'));
 
         #if mobile
         addCustomDPad('NONE', 'BACK');
@@ -63,8 +63,8 @@ class ModsState extends GameState
         if (!FileSystem.exists(modsDir)) FileSystem.createDirectory(modsDir);
         #end
 
-        var cardWidth:Int = Std.int(Math.min(720, FlxG.width - 36));
-        var cardX:Float = (FlxG.width - cardWidth) * 0.5;
+        var cardWidth:Int = Std.int(Math.min(720, CitroG.width - 36));
+        var cardX:Float = (CitroG.width - cardWidth) * 0.5;
         var yPos:Float = 76;
         var foundMods:Bool = false;
 
@@ -147,7 +147,7 @@ class ModsState extends GameState
             var enableBtn = new FlxButton(textX, yPos + 66, enabled ? "Disable" : "Enable", function() {
                 if (enabled) ModLoader.disable(item);
                 else ModLoader.enable(item);
-                FlxG.resetState();
+                CitroG.resetState();
             });
             add(enableBtn);
             yPos += 112;
@@ -173,18 +173,18 @@ class ModsState extends GameState
                     case MissingMeta: trace("Missing or invalid mod.json.");
                     case Failed(reason): trace("Installation failed: " + reason);
                 }
-                FlxG.resetState();
+                CitroG.resetState();
             });
             fileDialog.open("zip", null, "Select Mod ZIP");
         });
-        installBtn.screenCenter(FlxAxes.X);
+        installBtn.screenCenter(CitroAxes.X);
         add(installBtn);
 
         var reloadBtn = new FlxButton(0, yPos + 52, "Reload Mods", function() {
             ModLoader.loadAllMods();
-            FlxG.resetState();
+            CitroG.resetState();
         });
-        reloadBtn.screenCenter(FlxAxes.X);
+        reloadBtn.screenCenter(CitroAxes.X);
         add(reloadBtn);
     }
 
@@ -201,17 +201,17 @@ class ModsState extends GameState
     override public function update(elapsed:Float) {
         super.update(elapsed);
 
-        if (FlxG.sound.music == null)
-			FlxG.sound.playMusic(Paths.music('menus/menu'));
+        if (CitroG.sound.music == null)
+			CitroG.sound.playMusic(Paths.music('menus/menu'));
 
         if (controls.BACK) {
-            FlxG.sound.play(Paths.sound('cancel_sound'));
+            CitroG.sound.play(Paths.sound('cancel_sound'));
             GameState.switchState(new MenuState());
         }
     }
 }
 
-class ModPack extends FlxSpriteGroup
+class ModPack extends CitroSpriteGroup
 {
 	public var folder:String = 'unknownMod';
 	public var icon:FlxSprite;
@@ -228,3 +228,6 @@ class ModPack extends FlxSpriteGroup
 		super();
 	}
 }
+
+
+

@@ -30,7 +30,7 @@ typedef AnimArray = {
 	var indices:Array<Int>;
 }
 
-class lPlayer extends FlxSprite
+class lPlayer extends CitroSprite
 {
 	public static final DEFAULT_CHARACTER:String = 'Ellawy';
 
@@ -65,7 +65,7 @@ class lPlayer extends FlxSprite
 		}
 		catch (e:Dynamic)
 		{
-			FlxG.log.warn('Could not load character json: $e');
+			CitroG.log.warn('Could not load character json: $e');
 		}
 	
 		if (animationsArray.length > 0)
@@ -106,14 +106,14 @@ class lPlayer extends FlxSprite
 					#end
 						xmlContent = Assets.getText(xmlPath);
 
-					var spritemap = FlxAtlasFrames.fromSparrow(imageLoaded, xmlContent);
+					var spritemap = CitroAtlasFrames.fromSparrow(imageLoaded, xmlContent);
 					if (frames == null)
 					{
 					    frames = spritemap;
 					}
 					else
 					{
-					    cast(frames, FlxAtlasFrames).addAtlas(spritemap);
+					    cast(frames, CitroAtlasFrames).addAtlas(spritemap);
 					}
 				}
 
@@ -155,3 +155,6 @@ class lPlayer extends FlxSprite
 		super.update(elapsed);
 	}
 }
+
+
+

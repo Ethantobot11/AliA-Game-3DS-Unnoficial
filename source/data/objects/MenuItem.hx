@@ -1,6 +1,6 @@
 package data.objects;
 
-class MenuItem extends FlxSprite
+class MenuItem extends CitroSprite
 {
 	public var targetY:Float = 0;
 
@@ -33,7 +33,10 @@ class MenuItem extends FlxSprite
 		if (isFlashing)
 		{
 			_flashingElapsed += elapsed;
-			color = (Math.floor(_flashingElapsed * FlxG.updateFramerate * flashes_ps) % 2 == 0) ? _flashColor : FlxColor.WHITE;
+			color = (Math.floor(_flashingElapsed * CitroG.updateFramerate * flashes_ps) % 2 == 0) ? _flashColor : FlxColor.WHITE;
 		}
 	}
 }
+
+
+

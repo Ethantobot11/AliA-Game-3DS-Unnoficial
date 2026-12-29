@@ -16,3 +16,6 @@ interface IMobileControls
 	public var onButtonDown:FlxTypedSignal<TouchButton->Void>;
 	public var onButtonUp:FlxTypedSignal<TouchButton->Void>;
 }
+
+
+

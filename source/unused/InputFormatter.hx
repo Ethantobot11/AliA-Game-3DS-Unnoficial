@@ -1,9 +1,9 @@
 package;
 
-import flixel.input.keyboard.FlxKey;
-import flixel.input.gamepad.FlxGamepad;
-import flixel.input.gamepad.FlxGamepadInputID;
-import flixel.input.gamepad.FlxGamepadManager;
+import citro.backend.CitroKey;
+import citro.backend.CitroGamepad;
+import citro.backend.CitroGamepadInputID;
+import citro.backend.CitroGamepadManager;
 
 enum abstract LabelStyle(Int)
 {
@@ -17,7 +17,7 @@ class InputFormatter
 	private static var cachedModel:FlxGamepadModel = UNKNOWN;
 	private static var cachedGamepadId:Int = -1;
 
-	public static function getKeyName(key:FlxKey, ?style:LabelStyle = FULL):String
+	public static function getKeyName(key:CitroKey, ?style:LabelStyle = FULL):String
 	{
 		switch (key)
 		{
@@ -109,7 +109,7 @@ class InputFormatter
 
 	public static function getGamepadModel():FlxGamepadModel
 	{
-		var gamepad:FlxGamepad = FlxG.gamepads.firstActive;
+		var gamepad:FlxGamepad = CitroG.gamepads.firstActive;
 		if (gamepad == null)
 			return UNKNOWN;
 
@@ -127,7 +127,7 @@ class InputFormatter
 		cachedModel = UNKNOWN;
 	}
 
-	public static function getGamepadName(key:FlxGamepadInputID, ?style:LabelStyle = FULL):String
+	public static function getGamepadName(key:CitroGamepadInputID, ?style:LabelStyle = FULL):String
 	{
 		var model:FlxGamepadModel = getGamepadModel();
 
@@ -283,7 +283,7 @@ class InputFormatter
 		}
 	}
 
-	public static function getGlyphPath(key:FlxGamepadInputID):String
+	public static function getGlyphPath(key:CitroGamepadInputID):String
 	{
 		var model:FlxGamepadModel = getGamepadModel();
 		var modelFolder:String = switch (model)
@@ -299,7 +299,7 @@ class InputFormatter
 		return 'images/glyphs/$modelFolder/$buttonId';
 	}
 
-	public static function formatBinding(keyboardKeys:Array<FlxKey>, gamepadButtons:Array<FlxGamepadInputID>, ?style:LabelStyle = FULL, ?separator:String = " / "):String
+	public static function formatBinding(keyboardKeys:Array<CitroKey>, gamepadButtons:Array<CitroGamepadInputID>, ?style:LabelStyle = FULL, ?separator:String = " / "):String
 	{
 		var parts:Array<String> = [];
 
@@ -313,7 +313,7 @@ class InputFormatter
 			}
 		}
 
-		if (gamepadButtons != null && FlxG.gamepads.firstActive != null)
+		if (gamepadButtons != null && CitroG.gamepads.firstActive != null)
 		{
 			for (button in gamepadButtons)
 			{
@@ -326,12 +326,12 @@ class InputFormatter
 		return parts.length > 0 ? parts.join(separator) : '---';
 	}
 
-	public static function isConflicting(keyA:FlxKey, keyB:FlxKey):Bool
+	public static function isConflicting(keyA:CitroKey, keyB:CitroKey):Bool
 	{
 		return keyA != NONE && keyA == keyB;
 	}
 
-	public static function findConflicts(action:String, key:FlxKey, allBinds:Map<String, Array<FlxKey>>):Array<String>
+	public static function findConflicts(action:String, key:CitroKey, allBinds:Map<String, Array<CitroKey>>):Array<String>
 	{
 		var conflicts:Array<String> = [];
 
@@ -353,3 +353,6 @@ class InputFormatter
 		return conflicts;
 	}
 }
+
+
+

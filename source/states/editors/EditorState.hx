@@ -1,11 +1,11 @@
 package states.editors;
 
-import flixel.FlxG;
-import flixel.FlxSprite;
+import citro.CitroG;
+import citro.object.CitroSprite;
 import flixel.text.FlxText;
 import flixel.util.FlxColor;
-import flixel.tweens.FlxTween;
-import flixel.tweens.FlxEase;
+import citro.backend.CitroTween;
+import citro.backend.CitroEase;
 import flixel.group.FlxGroup.FlxTypedGroup;
 import flixel.ui.AUIBox;
 import flixel.ui.AUIButton;
@@ -39,20 +39,20 @@ class EditorState extends GameState
 	{
 		super.create();
 
-		if (FlxG.sound.music == null || !FlxG.sound.music.playing) {
-		    FlxG.sound.playMusic(Paths.music('menus/menu'), 1, true);
-		} else if (FlxG.sound.music != null || !FlxG.sound.music.playing) {
-			FlxG.sound.music.resume();
+		if (CitroG.sound.music == null || !CitroG.sound.music.playing) {
+		    CitroG.sound.playMusic(Paths.music('menus/menu'), 1, true);
+		} else if (CitroG.sound.music != null || !CitroG.sound.music.playing) {
+			CitroG.sound.music.resume();
 		}
 
-		FlxG.camera.bgColor = 0xFF101722;
+		CitroG.camera.bgColor = 0xFF101722;
 
-		var background = new FlxSprite().makeGraphic(FlxG.width, FlxG.height, 0xFF101722);
+		var background = new FlxSprite().makeGraphic(CitroG.width, CitroG.height, 0xFF101722);
 		add(background);
 		// Keep the editor header clear of the engine's top-left debug overlay.
-		add(new AUIBox(0, 48, FlxG.width, 58, "ALI A-GAME / EDITOR ZONE"));
+		add(new AUIBox(0, 48, CitroG.width, 58, "ALI A-GAME / EDITOR ZONE"));
 
-		var subtitle = new FlxText(22, 118, FlxG.width - 44, "Choose a workspace", 16);
+		var subtitle = new FlxText(22, 118, CitroG.width - 44, "Choose a workspace", 16);
 		subtitle.setFormat(null, 16, 0xFF9EADC2, LEFT);
 		add(subtitle);
 
@@ -66,14 +66,14 @@ class EditorState extends GameState
 		descriptions = new FlxTypedGroup<FlxText>();
 		add(descriptions);
 
-		var cardW = FlxG.width - 44;
-		var cardH = Std.int(Math.min(82, (FlxG.height - 226) / 4));
+		var cardW = CitroG.width - 44;
+		var cardH = Std.int(Math.min(82, (CitroG.height - 226) / 4));
 		for (i in 0...options.length)
 		{
 			var y = 154 + i * (cardH + 10);
 			var option = options[i];
 			var button = new AUIButton(22, y, cardW, cardH, option.label, function() {
-				FlxG.sound.play(Paths.sound("confirm_sound"));
+				CitroG.sound.play(Paths.sound("confirm_sound"));
 				option.action();
 			});
 			// Keep hit testing in AUIButton, but render labels as state-level
@@ -93,7 +93,7 @@ class EditorState extends GameState
 			descriptions.add(desc);
 		}
 
-		footer = new FlxText(20, FlxG.height - 32, FlxG.width - 40, "UP / DOWN  SELECT     ENTER  OPEN     BACK  MENU", 12);
+		footer = new FlxText(20, CitroG.height - 32, CitroG.width - 40, "UP / DOWN  SELECT     ENTER  OPEN     BACK  MENU", 12);
 		footer.setFormat(null, 12, 0xFF8798AE, CENTER);
 		add(footer);
 
@@ -116,7 +116,7 @@ class EditorState extends GameState
 	private function moveSelection(amount:Int):Void
 	{
 		selectedIndex = FlxMath.wrap(selectedIndex + amount, 0, options.length - 1);
-		FlxG.sound.play(Paths.sound("scroll_sound"));
+		CitroG.sound.play(Paths.sound("scroll_sound"));
 		refreshSelection();
 	}
 
@@ -132,19 +132,19 @@ class EditorState extends GameState
 			if (optionLabels[i] != null)
 			{
 				optionLabels[i].color = active ? FlxColor.YELLOW : FlxColor.WHITE;
-				FlxTween.cancelTweensOf(optionLabels[i]);
-				FlxTween.tween(optionLabels[i], {x: active ? 46 : 40, alpha: active ? 1 : 0.78}, 0.16, {ease: FlxEase.quadOut});
+				CitroTween.cancelTweensOf(optionLabels[i]);
+				CitroTween.tween(optionLabels[i], {x: active ? 46 : 40, alpha: active ? 1 : 0.78}, 0.16, {ease: CitroEase.quadOut});
 			}
 			if (descriptions.members[i] != null)
 			{
 				descriptions.members[i].color = active ? FlxColor.WHITE : 0xFF9EADC2;
-				FlxTween.cancelTweensOf(descriptions.members[i]);
-				FlxTween.tween(descriptions.members[i], {x: active ? 46 : 40, alpha: active ? 1 : 0.68}, 0.16, {ease: FlxEase.quadOut});
+				CitroTween.cancelTweensOf(descriptions.members[i]);
+				CitroTween.tween(descriptions.members[i], {x: active ? 46 : 40, alpha: active ? 1 : 0.68}, 0.16, {ease: CitroEase.quadOut});
 			}
-			FlxTween.cancelTweensOf(optionButtons[i]);
-			FlxTween.tween(optionButtons[i], {x: active ? 28 : 22}, 0.16, {ease: FlxEase.quadOut});
-			FlxTween.cancelTweensOf(optionButtons[i].background);
-			FlxTween.tween(optionButtons[i].background, {alpha: active ? 0.95 : 0.55}, 0.16, {ease: FlxEase.quadOut});
+			CitroTween.cancelTweensOf(optionButtons[i]);
+			CitroTween.tween(optionButtons[i], {x: active ? 28 : 22}, 0.16, {ease: CitroEase.quadOut});
+			CitroTween.cancelTweensOf(optionButtons[i].background);
+			CitroTween.tween(optionButtons[i].background, {alpha: active ? 0.95 : 0.55}, 0.16, {ease: CitroEase.quadOut});
 		}
 	}
 
@@ -160,3 +160,6 @@ typedef EditorOption =
 	var description:String;
 	var action:Void->Void;
 }
+
+
+

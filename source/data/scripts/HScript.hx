@@ -1,15 +1,15 @@
 package data.scripts;
 
 import flixel.FlxBasic;
-import flixel.FlxG;
-import flixel.FlxSprite;
-import flixel.FlxCamera;
+import citro.CitroG;
+import citro.object.CitroSprite;
+import flixel.CitroCamera;
 import flixel.util.FlxColor;
 import flixel.util.FlxTimer;
-import flixel.tweens.FlxTween;
-import flixel.tweens.FlxEase;
+import citro.backend.CitroTween;
+import citro.backend.CitroEase;
 import flixel.math.FlxMath;
-import flixel.input.gamepad.FlxGamepadInputID;
+import citro.backend.CitroGamepadInputID;
 import flixel.group.FlxGroup.FlxTypedGroup;
 #if mobile
 import mobile.StorageUtil;
@@ -54,10 +54,10 @@ class HScript extends SScript
 		set('FlxG', FlxG);
 		set('FlxMath', FlxMath);
 		set('FlxSprite', FlxSprite);
-		set('FlxCamera', FlxCamera);
+		set('CitroCamera', CitroCamera);
 		set('FlxTimer', FlxTimer);
-		set('FlxTween', FlxTween);
-		set('FlxEase', FlxEase);
+		set('CitroTween', CitroTween);
+		set('CitroEase', CitroEase);
 		set('PlayState', PlayState);
 		set('Paths', Paths);
 		#if mobile
@@ -124,45 +124,45 @@ class HScript extends SScript
 		});
 
 		// Keyboard & Gamepads
-		set('keyboardJustPressed', function(name:String) return Reflect.getProperty(FlxG.keys.justPressed, name));
-		set('keyboardPressed', function(name:String) return Reflect.getProperty(FlxG.keys.pressed, name));
-		set('keyboardReleased', function(name:String) return Reflect.getProperty(FlxG.keys.justReleased, name));
+		set('keyboardJustPressed', function(name:String) return Reflect.getProperty(CitroG.keys.justPressed, name));
+		set('keyboardPressed', function(name:String) return Reflect.getProperty(CitroG.keys.pressed, name));
+		set('keyboardReleased', function(name:String) return Reflect.getProperty(CitroG.keys.justReleased, name));
 
-		set('anyGamepadJustPressed', function(name:String) return FlxG.gamepads.anyJustPressed(name));
-		set('anyGamepadPressed', function(name:String) FlxG.gamepads.anyPressed(name));
-		set('anyGamepadReleased', function(name:String) return FlxG.gamepads.anyJustReleased(name));
+		set('anyGamepadJustPressed', function(name:String) return CitroG.gamepads.anyJustPressed(name));
+		set('anyGamepadPressed', function(name:String) CitroG.gamepads.anyPressed(name));
+		set('anyGamepadReleased', function(name:String) return CitroG.gamepads.anyJustReleased(name));
 
 		set('gamepadAnalogX', function(id:Int, ?leftStick:Bool = true)
 		{
-			var controller = FlxG.gamepads.getByID(id);
+			var controller = CitroG.gamepads.getByID(id);
 			if (controller == null) return 0.0;
 
-			return controller.getXAxis(leftStick ? FlxGamepadInputID.LEFT_ANALOG_STICK : FlxGamepadInputID.RIGHT_ANALOG_STICK);
+			return controller.getXAxis(leftStick ? CitroGamepadInputID.LEFT_ANALOG_STICK : CitroGamepadInputID.RIGHT_ANALOG_STICK);
 		});
 		set('gamepadAnalogY', function(id:Int, ?leftStick:Bool = true)
 		{
-			var controller = FlxG.gamepads.getByID(id);
+			var controller = CitroG.gamepads.getByID(id);
 			if (controller == null) return 0.0;
 
-			return controller.getYAxis(leftStick ? FlxGamepadInputID.LEFT_ANALOG_STICK : FlxGamepadInputID.RIGHT_ANALOG_STICK);
+			return controller.getYAxis(leftStick ? CitroGamepadInputID.LEFT_ANALOG_STICK : CitroGamepadInputID.RIGHT_ANALOG_STICK);
 		});
 		set('gamepadJustPressed', function(id:Int, name:String)
 		{
-			var controller = FlxG.gamepads.getByID(id);
+			var controller = CitroG.gamepads.getByID(id);
 			if (controller == null) return false;
 
 			return Reflect.getProperty(controller.justPressed, name) == true;
 		});
 		set('gamepadPressed', function(id:Int, name:String)
 		{
-			var controller = FlxG.gamepads.getByID(id);
+			var controller = CitroG.gamepads.getByID(id);
 			if (controller == null) return false;
 
 			return Reflect.getProperty(controller.pressed, name) == true;
 		});
 		set('gamepadReleased', function(id:Int, name:String)
 		{
-			var controller = FlxG.gamepads.getByID(id);
+			var controller = CitroG.gamepads.getByID(id);
 			if (controller == null) return false;
 
 			return Reflect.getProperty(controller.justReleased, name) == true;
@@ -217,13 +217,13 @@ class HScript extends SScript
 			}
 		});
 		set('this', this);
-		set('game', FlxG.state);
+		set('game', CitroG.state);
 		
-		set('add', FlxG.state.add);
-		set('insert', FlxG.state.insert);
-		set('remove', FlxG.state.remove);
+		set('add', CitroG.state.add);
+		set('insert', CitroG.state.insert);
+		set('remove', CitroG.state.remove);
 
-		if(PlayState.instance == FlxG.state)
+		if(PlayState.instance == CitroG.state)
 		{
 			var excludeList:Array<String> = Reflect.field(PlayState.instance, 'instancesExclude');
 			if (excludeList == null) excludeList = [];
@@ -275,3 +275,6 @@ class HScript extends SScript
 	}
 }
 #end
+
+
+

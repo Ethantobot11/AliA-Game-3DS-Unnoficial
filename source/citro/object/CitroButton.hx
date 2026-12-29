@@ -56,3 +56,5 @@ class CitroButton extends CitroSprite
 		return res;
 	}
 }
+
+

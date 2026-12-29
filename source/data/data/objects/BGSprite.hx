@@ -61,3 +61,5 @@ class BGSprite extends CitroGroup
 		if (anim != null && idleAnim != null) anim.play(idleAnim);
 	}
 }
+
+

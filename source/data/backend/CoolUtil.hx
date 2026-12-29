@@ -122,7 +122,7 @@ class CoolUtil
 		#if linux
 		Sys.command('/usr/bin/xdg-open', [site]);
 		#else
-		FlxG.openURL(site);
+		CitroG.openURL(site);
 		#end
 	}
 
@@ -146,15 +146,15 @@ class CoolUtil
 
 		Sys.command(command, [target]);
 		#else
-		FlxG.error("Platform is not supported for CoolUtil.openFolder");
+		CitroG.error("Platform is not supported for CoolUtil.openFolder");
 		#end
 	}
 
-	@:access(flixel.util.FlxSave.validate)
+	@:access(flixel.util.CitroSave.validate)
 	inline public static function getSavePath():String
 	{
-		final company:String = FlxG.stage.application.meta.get('company');
-		return '${company}/${flixel.util.FlxSave.validate(FlxG.stage.application.meta.get('file'))}';
+		final company:String = CitroG.stage.application.meta.get('company');
+		return '${company}/${flixel.util.CitroSave.validate(CitroG.stage.application.meta.get('file'))}';
 	}
 
 	public static function setTextBorderFromString(text:FlxText, border:String):Void
@@ -177,7 +177,10 @@ class CoolUtil
 		#if android
 		AndroidTools.showAlertDialog(title, message, {name: "OK", func: null}, null);
 		#else
-		FlxG.stage.window.alert(message, title);
+		CitroG.stage.window.alert(message, title);
 		#end
 	}
 }
+
+
+

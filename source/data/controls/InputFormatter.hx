@@ -1,12 +1,12 @@
 package data.controls;
 
-import flixel.input.keyboard.FlxKey;
-import flixel.input.gamepad.FlxGamepad;
-import flixel.input.gamepad.FlxGamepadInputID;
-import flixel.input.gamepad.FlxGamepadManager;
+import citro.backend.CitroKey;
+import citro.backend.CitroGamepad;
+import citro.backend.CitroGamepadInputID;
+import citro.backend.CitroGamepadManager;
 
 class InputFormatter {
-	public static function getKeyName(key:FlxKey):String {
+	public static function getKeyName(key:CitroKey):String {
 		switch (key) {
 			case BACKSPACE:
 				return "BckSpc";
@@ -100,9 +100,9 @@ class InputFormatter {
 		}
 	}
 
-	public static function getGamepadName(key:FlxGamepadInputID)
+	public static function getGamepadName(key:CitroGamepadInputID)
 	{
-		var gamepad:FlxGamepad = FlxG.gamepads.firstActive;
+		var gamepad:FlxGamepad = CitroG.gamepads.firstActive;
 		var model:FlxGamepadModel = gamepad != null ? gamepad.detectedModel : UNKNOWN;
 
 		switch(key)
@@ -225,3 +225,6 @@ class InputFormatter {
 		}
 	}
 }
+
+
+

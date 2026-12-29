@@ -13,3 +13,6 @@ class CitroBitmapData {
 		return 0;
 	}
 }
+
+
+

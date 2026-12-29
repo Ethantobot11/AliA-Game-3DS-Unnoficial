@@ -54,9 +54,12 @@ class MobileControls extends FlxTypedSpriteGroup<MobileInputManager>
 
 		if (touchPad != null)
 		{
-			touchPad = FlxDestroyUtil.destroy(touchPad);
+			touchPad = CitroDestroyUtil.destroy(touchPad);
 			touchPad = null;
 		}
 		MobileData.forcedMode = null;
 	}
 }
+
+
+

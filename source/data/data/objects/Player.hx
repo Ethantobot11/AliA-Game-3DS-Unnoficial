@@ -436,3 +436,5 @@ class Player extends CitroAnimate
 		updateMovementAnimation(false, false, false, false);
 	}
 }
+
+

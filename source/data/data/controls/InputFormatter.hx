@@ -48,3 +48,5 @@ class InputFormatter
 		return [for (k in binds) getKeyName(k)].join(' / ');
 	}
 }
+
+

@@ -20,3 +20,5 @@ class CitroBar extends CitroSprite {
         scale.x = pct;
     }
 }
+
+

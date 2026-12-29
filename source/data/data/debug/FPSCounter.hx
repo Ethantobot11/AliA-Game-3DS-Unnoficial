@@ -80,3 +80,5 @@ class FPSCounter extends CitroText
 		return bytes + " B";
 	}
 }
+
+

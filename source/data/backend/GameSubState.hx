@@ -42,9 +42,9 @@ class GameSubState extends CitroSubState
 	{
 		if (touchPad != null)
 		{
-			touchPadCam = new FlxCamera();
+			touchPadCam = new CitroCamera();
 			touchPadCam.bgColor.alpha = 0;
-			FlxG.cameras.add(touchPadCam, defaultDrawTarget);
+			CitroG.cameras.add(touchPadCam, defaultDrawTarget);
 			touchPad.cameras = [touchPadCam];
 		}
 	}
@@ -60,9 +60,9 @@ class GameSubState extends CitroSubState
 	{
 		if (customDPad != null)
 		{
-			customDPadCam = new FlxCamera();
+			customDPadCam = new CitroCamera();
 			customDPadCam.bgColor.alpha = 0;
-			FlxG.cameras.add(customDPadCam, defaultDrawTarget);
+			CitroG.cameras.add(customDPadCam, defaultDrawTarget);
 			customDPad.cameras = [customDPadCam];
 		}
 	}
@@ -72,13 +72,13 @@ class GameSubState extends CitroSubState
 		if (customDPad != null)
 		{
 			remove(customDPad);
-			customDPad = FlxDestroyUtil.destroy(customDPad);
+			customDPad = CitroDestroyUtil.destroy(customDPad);
 		}
 
 		if(customDPadCam != null)
 		{
-			FlxG.cameras.remove(customDPadCam);
-			customDPadCam = FlxDestroyUtil.destroy(customDPadCam);
+			CitroG.cameras.remove(customDPadCam);
+			customDPadCam = CitroDestroyUtil.destroy(customDPadCam);
 		}
 	}
 
@@ -87,13 +87,13 @@ class GameSubState extends CitroSubState
 		if (touchPad != null)
 		{
 			remove(touchPad);
-			touchPad = FlxDestroyUtil.destroy(touchPad);
+			touchPad = CitroDestroyUtil.destroy(touchPad);
 		}
 
 		if(touchPadCam != null)
 		{
-			FlxG.cameras.remove(touchPadCam);
-			touchPadCam = FlxDestroyUtil.destroy(touchPadCam);
+			CitroG.cameras.remove(touchPadCam);
+			touchPadCam = CitroDestroyUtil.destroy(touchPadCam);
 		}
 	}
 
@@ -119,9 +119,9 @@ class GameSubState extends CitroSubState
 			mobileControls.instance = MobileData.setButtonsColors(mobileControls.instance);
 		}
 	
-		mobileControlsCam = new FlxCamera();
+		mobileControlsCam = new CitroCamera();
 		mobileControlsCam.bgColor.alpha = 0;
-		FlxG.cameras.add(mobileControlsCam, defaultDrawTarget);
+		CitroG.cameras.add(mobileControlsCam, defaultDrawTarget);
 	
 		mobileControls.instance.cameras = [mobileControlsCam];
 		mobileControls.instance.visible = false;
@@ -133,14 +133,14 @@ class GameSubState extends CitroSubState
 		if (mobileControls != null)
 		{
 			remove(mobileControls.instance);
-			mobileControls.instance = FlxDestroyUtil.destroy(mobileControls.instance);
+			mobileControls.instance = CitroDestroyUtil.destroy(mobileControls.instance);
 			mobileControls = null;
 		}
 
 		if (mobileControlsCam != null)
 		{
-			FlxG.cameras.remove(mobileControlsCam);
-			mobileControlsCam = FlxDestroyUtil.destroy(mobileControlsCam);
+			CitroG.cameras.remove(mobileControlsCam);
+			mobileControlsCam = CitroDestroyUtil.destroy(mobileControlsCam);
 		}
 	}
     #end
@@ -163,3 +163,6 @@ class GameSubState extends CitroSubState
 		super.update(elapsed);
 	}
 }
+
+
+

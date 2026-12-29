@@ -1,22 +1,22 @@
 package states.online;
 
-import flixel.FlxG;
-import flixel.FlxSprite;
+import citro.CitroG;
+import citro.object.CitroSprite;
 import flixel.group.FlxGroup.FlxTypedGroup;
-import flixel.group.FlxSpriteGroup;
+import citro.object.CitroGroup;
 import flixel.text.FlxText;
 import flixel.ui.FlxButton;
 import flixel.util.FlxColor;
-import flixel.util.FlxAxes;
+import citro.backend.CitroAxes;
 
 import states.online.mods.ModLoader;
 
 import openfl.events.TextEvent;
 import openfl.events.KeyboardEvent;
 import openfl.events.Event;
-import openfl.text.TextField;
+import citro.backend.CitroTextField;
 import openfl.text.TextFieldType;
-import openfl.text.TextFormat;
+import citro.backend.CitroTextFormat;
 
 import states.online.Network;
 import states.online.MultiPlayer;
@@ -177,11 +177,11 @@ class OnlineState extends GameState
 			new MultiPlayer();
 
 		var titleText = new FlxText(0, 20, 0, "ONLINE", 24);
-		titleText.screenCenter(FlxAxes.X);
+		titleText.screenCenter(CitroAxes.X);
 		add(titleText);
 
-		tabModsBtn = new FlxButton(FlxG.width / 2 - 90, 55, "Mods", function() switchTab(MODS));
-		tabMultiBtn = new FlxButton(FlxG.width / 2 + 10, 55, "Multiplayer", function() switchTab(MULTIPLAYER));
+		tabModsBtn = new FlxButton(CitroG.width / 2 - 90, 55, "Mods", function() switchTab(MODS));
+		tabMultiBtn = new FlxButton(CitroG.width / 2 + 10, 55, "Multiplayer", function() switchTab(MULTIPLAYER));
 		add(tabModsBtn);
 		add(tabMultiBtn);
 
@@ -189,8 +189,8 @@ class OnlineState extends GameState
 		buildMultiplayerTab();
 		bindMultiplayerEvents();
 
-		if (FlxG.sound.music == null)
-			FlxG.sound.playMusic(Paths.music('menus/menu'));
+		if (CitroG.sound.music == null)
+			CitroG.sound.playMusic(Paths.music('menus/menu'));
 
 		#if mobile
 		addCustomDPad('NONE', 'BACK');
@@ -228,7 +228,7 @@ class OnlineState extends GameState
 		modsGroup = new FlxTypedGroup<FlxSprite>();
 		add(modsGroup);
 	
-		statusText = new FlxText(0, LIST_START_Y - 30, FlxG.width, "Loading mods...", 16);
+		statusText = new FlxText(0, LIST_START_Y - 30, CitroG.width, "Loading mods...", 16);
 		statusText.alignment = CENTER;
 		modsGroup.add(statusText);
 	
@@ -243,12 +243,12 @@ class OnlineState extends GameState
 		multiGroup = new FlxTypedGroup<FlxSprite>();
 		add(multiGroup);
 
-		connectionStatusText = new FlxText(0, LIST_START_Y - 30, FlxG.width, "Disconnected", 16);
+		connectionStatusText = new FlxText(0, LIST_START_Y - 30, CitroG.width, "Disconnected", 16);
 		connectionStatusText.setFormat(null, 16, FlxColor.RED, CENTER);
 		multiGroup.add(connectionStatusText);
 
 		var inputWidth = 280;
-		var centerX = (FlxG.width - inputWidth) / 2;
+		var centerX = (CitroG.width - inputWidth) / 2;
 
 		nameInput = new TextInputField(centerX - 5, LIST_START_Y, inputWidth, "Player name");
 		nameInput.value = MultiPlayer.instance.localPlayerName;
@@ -258,18 +258,18 @@ class OnlineState extends GameState
 		roomInput.onSubmit = function(code) attemptJoinRoom(code);
 		multiGroup.add(roomInput.display);
 
-		connectBtn = new FlxButton(FlxG.width / 2 - 130, LIST_START_Y + 75, "Connect", onConnectPressed);
-		joinBtn = new FlxButton(FlxG.width / 2 - 40, LIST_START_Y + 75, "Join Room", onJoinPressed);
-		disconnectBtn = new FlxButton(FlxG.width / 2 + 50, LIST_START_Y + 75, "Disconnect", onDisconnectPressed);
+		connectBtn = new FlxButton(CitroG.width / 2 - 130, LIST_START_Y + 75, "Connect", onConnectPressed);
+		joinBtn = new FlxButton(CitroG.width / 2 - 40, LIST_START_Y + 75, "Join Room", onJoinPressed);
+		disconnectBtn = new FlxButton(CitroG.width / 2 + 50, LIST_START_Y + 75, "Disconnect", onDisconnectPressed);
 		multiGroup.add(connectBtn);
 		multiGroup.add(joinBtn);
 		multiGroup.add(disconnectBtn);
 
-		playerListText = new FlxText(0, LIST_START_Y + 115, FlxG.width, "", 14);
+		playerListText = new FlxText(0, LIST_START_Y + 115, CitroG.width, "", 14);
 		playerListText.setFormat(null, 14, FlxColor.WHITE, CENTER);
 		multiGroup.add(playerListText);
 
-		chatLogText = new FlxText(0, LIST_START_Y + 175, FlxG.width, "", 13);
+		chatLogText = new FlxText(0, LIST_START_Y + 175, CitroG.width, "", 13);
 		chatLogText.setFormat(null, 13, FlxColor.LIME, CENTER);
 		multiGroup.add(chatLogText);
 
@@ -344,22 +344,22 @@ class OnlineState extends GameState
 		var y = LIST_START_Y;
 		for (mod in mods)
 		{
-			var nameText = new FlxText(0, y, FlxG.width, mod.name, 16);
+			var nameText = new FlxText(0, y, CitroG.width, mod.name, 16);
 			nameText.setFormat(null, 16, FlxColor.YELLOW, CENTER);
 			listGroup.add(nameText);
 	
 			var authorName:String = mod.uploader != null ? mod.uploader : "Unknown";
 			var likesCount:Int = mod.likes != null ? mod.likes : 0;
-			var infoText = new FlxText(0, y + 20, FlxG.width, 'By: $authorName  |  ❤️ Likes: $likesCount', 12);
+			var infoText = new FlxText(0, y + 20, CitroG.width, 'By: $authorName  |  ❤️ Likes: $likesCount', 12);
 			infoText.setFormat(null, 12, FlxColor.WHITE, CENTER);
 			listGroup.add(infoText);
 
-			var descText = new FlxText(0, y + 38, FlxG.width, mod.description, 11);
+			var descText = new FlxText(0, y + 38, CitroG.width, mod.description, 11);
 			descText.setFormat(null, 11, FlxColor.GRAY, CENTER);
 			listGroup.add(descText);
 	
 			var btn = new FlxButton(0, y + 56, "Download", null);
-			btn.screenCenter(FlxAxes.X);
+			btn.screenCenter(CitroAxes.X);
 			
 			var modId = mod.id;
 			if (modId == null) {
@@ -385,7 +385,7 @@ class OnlineState extends GameState
 			y += ENTRY_HEIGHT + 45;
 		}
 	
-		maxScroll = Math.max(0, y - FlxG.height + 140);
+		maxScroll = Math.max(0, y - CitroG.height + 140);
 		scrollY = 0;
 		listGroup.y = 0;
 	}
@@ -556,8 +556,8 @@ class OnlineState extends GameState
 	{
 		super.update(elapsed);
 
-		if (FlxG.sound.music == null)
-			FlxG.sound.playMusic(Paths.music('menus/menu'));
+		if (CitroG.sound.music == null)
+			CitroG.sound.playMusic(Paths.music('menus/menu'));
 
 		MultiPlayer.instance.update(elapsed);
 
@@ -569,9 +569,9 @@ class OnlineState extends GameState
 			#if mobile
 			handleScrollInput();
 			#else
-			if (FlxG.mouse.wheel != 0)
+			if (CitroG.mouse.wheel != 0)
 			{
-				scrollY = clampScroll(scrollY - FlxG.mouse.wheel * 20);
+				scrollY = clampScroll(scrollY - CitroG.mouse.wheel * 20);
 				listGroup.y = -scrollY;
 			}
 			#end
@@ -592,12 +592,12 @@ class OnlineState extends GameState
 		if (currentTab != MULTIPLAYER)
 			return;
 
-		var pressed:Bool = FlxG.mouse.justPressed;
-		var pointerX:Float = FlxG.mouse.screenX;
-		var pointerY:Float = FlxG.mouse.screenY;
+		var pressed:Bool = CitroG.mouse.justPressed;
+		var pointerX:Float = CitroG.mouse.screenX;
+		var pointerY:Float = CitroG.mouse.screenY;
 
 		#if mobile
-		var touch = FlxG.touches.getFirst();
+		var touch = CitroG.touches.getFirst();
 		if (touch != null && touch.justPressed)
 		{
 			pressed = true;
@@ -700,13 +700,13 @@ class OnlineState extends GameState
 		if (activeInput == null)
 			return;
 
-		if (FlxG.keys.justPressed.BACKSPACE)
+		if (CitroG.keys.justPressed.BACKSPACE)
 			activeInput.handleBackspace();
 
-		if (FlxG.keys.justPressed.ENTER)
+		if (CitroG.keys.justPressed.ENTER)
 			activeInput.handleEnter();
 
-		if (FlxG.keys.justPressed.ESCAPE)
+		if (CitroG.keys.justPressed.ESCAPE)
 			setActiveInput(null);
 	}
 
@@ -721,7 +721,7 @@ class OnlineState extends GameState
 	#if mobile
 	private function handleScrollInput():Void
 	{
-		var touch = FlxG.touches.getFirst();
+		var touch = CitroG.touches.getFirst();
 		if (touch == null) return;
 
 		if (touch.justPressed)
@@ -758,3 +758,6 @@ class OnlineState extends GameState
 		super.destroy();
 	}
 }
+
+
+

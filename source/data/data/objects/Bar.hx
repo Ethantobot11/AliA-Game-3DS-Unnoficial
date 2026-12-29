@@ -89,3 +89,5 @@ class Bar extends CitroGroup
 	private function set_barWidth(value:Int):Int { barWidth = value; updateBar(); return value; }
 	private function set_barHeight(value:Int):Int { barHeight = value; updateBar(); return value; }
 }
+
+

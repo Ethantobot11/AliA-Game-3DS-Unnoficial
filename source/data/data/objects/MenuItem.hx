@@ -43,3 +43,5 @@ class MenuItem extends CitroSprite
 		return super.update();
 	}
 }
+
+

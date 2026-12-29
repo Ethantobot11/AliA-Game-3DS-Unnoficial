@@ -1,8 +1,8 @@
 package data.objects;
 
-import flixel.math.FlxRect;
+import citro.backend.CitroRectangle;
 
-class Bar extends FlxSpriteGroup
+class Bar extends CitroSpriteGroup
 {
 	public var leftBar:FlxSprite;
 	public var rightBar:FlxSprite;
@@ -16,7 +16,7 @@ class Bar extends FlxSpriteGroup
 	// you might need to change this if you want to use a custom bar
 	public var barWidth(default, set):Int = 1;
 	public var barHeight(default, set):Int = 1;
-	public var barOffset:FlxPoint = new FlxPoint(3, 3);
+	public var barOffset:CitroPoint = new CitroPoint(3, 3);
 
 	public function new(x:Float, y:Float, image:String = 'healthBar', valueFunction:Void->Float = null, boundX:Float = 0, boundY:Float = 1)
 	{
@@ -109,13 +109,13 @@ class Bar extends FlxSpriteGroup
 		{
 			leftBar.setGraphicSize(Std.int(bg.width), Std.int(bg.height));
 			leftBar.updateHitbox();
-			leftBar.clipRect = new FlxRect(0, 0, Std.int(bg.width), Std.int(bg.height));
+			leftBar.clipRect = new CitroRectangle(0, 0, Std.int(bg.width), Std.int(bg.height));
 		}
 		if(rightBar != null)
 		{
 			rightBar.setGraphicSize(Std.int(bg.width), Std.int(bg.height));
 			rightBar.updateHitbox();
-			rightBar.clipRect = new FlxRect(0, 0, Std.int(bg.width), Std.int(bg.height));
+			rightBar.clipRect = new CitroRectangle(0, 0, Std.int(bg.width), Std.int(bg.height));
 		}
 		updateBar();
 	}
@@ -151,3 +151,6 @@ class Bar extends FlxSpriteGroup
 		return value;
 	}
 }
+
+
+

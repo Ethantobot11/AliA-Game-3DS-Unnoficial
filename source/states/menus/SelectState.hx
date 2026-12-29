@@ -2,8 +2,8 @@ package states.menus;
 
 import states.MenuState;
 import substates.GameplaySettingsSubState;
-import flixel.FlxG;
-import flixel.FlxSprite;
+import citro.CitroG;
+import citro.object.CitroSprite;
 import flixel.text.FlxText;
 import flixel.util.FlxColor;
 import flixel.util.FlxTimer;
@@ -57,11 +57,11 @@ class SelectState extends GameState
 		refresh();
 		staticSave = new FlxSave();
 
-		if (FlxG.sound.music == null || !FlxG.sound.music.playing)
+		if (CitroG.sound.music == null || !CitroG.sound.music.playing)
 		{
-		    FlxG.sound.playMusic(Paths.music('menus/menu'), 1, true);
-		} else if (FlxG.sound.music != null || !FlxG.sound.music.playing) {
-			FlxG.sound.music.resume();
+		    CitroG.sound.playMusic(Paths.music('menus/menu'), 1, true);
+		} else if (CitroG.sound.music != null || !CitroG.sound.music.playing) {
+			CitroG.sound.music.resume();
 		}
 
         #if mobile
@@ -78,11 +78,11 @@ class SelectState extends GameState
 	{
         super.update(elapsed);
 
-		/*if (FlxG.sound.music == null || !FlxG.sound.music.playing)
+		/*if (CitroG.sound.music == null || !CitroG.sound.music.playing)
 		{
-		    FlxG.sound.playMusic(Paths.music('menus/menu'), 1, true);
-		} else if (FlxG.sound.music != null || !FlxG.sound.music.playing) {
-			FlxG.sound.music.resume();
+		    CitroG.sound.playMusic(Paths.music('menus/menu'), 1, true);
+		} else if (CitroG.sound.music != null || !CitroG.sound.music.playing) {
+			CitroG.sound.music.resume();
 		}*/
 
 		if (controls.UI_UP_P)
@@ -92,7 +92,7 @@ class SelectState extends GameState
 			if (selected < 0)
 				selected = saves.length - 1;
 
-			FlxG.sound.play(Paths.sound('scroll_sound'));
+			CitroG.sound.play(Paths.sound('scroll_sound'));
 
 			refresh();
 		}
@@ -104,7 +104,7 @@ class SelectState extends GameState
 			if (selected >= saves.length)
 				selected = 0;
 
-			FlxG.sound.play(Paths.sound('scroll_sound'));
+			CitroG.sound.play(Paths.sound('scroll_sound'));
 
 			refresh();
 		}
@@ -112,13 +112,13 @@ class SelectState extends GameState
         if (controls.ACCEPT) openSelectedSave();
 
         if (controls.BACK) {
-			// FlxG.sound.music.pause();
-			FlxG.sound.play(Paths.sound('cancel_sound'));
+			// CitroG.sound.music.pause();
+			CitroG.sound.play(Paths.sound('cancel_sound'));
             GameState.switchState(new MenuState());
         }
 
 		if (ClientPrefs.data.debugSecret) {
-			if (FlxG.keys.justPressed.E #if mobile || customDPad.powerButton.justPressed #end)
+			if (CitroG.keys.justPressed.E #if mobile || customDPad.powerButton.justPressed #end)
 			{
 				openSubState(new GameplaySettingsSubState());
 			}
@@ -139,7 +139,7 @@ class SelectState extends GameState
 
 	private function openSelectedSave():Void
 	{
-		FlxG.sound.play(Paths.sound('confirm_sound'));
+		CitroG.sound.play(Paths.sound('confirm_sound'));
 
 		// NO SAVE always starts a fresh, non-persistent session.
 		if (selected == 0)
@@ -212,3 +212,6 @@ class SelectState extends GameState
         t.screenCenter();
 	}
 }
+
+
+

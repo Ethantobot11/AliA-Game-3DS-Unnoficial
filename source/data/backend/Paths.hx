@@ -34,7 +34,7 @@ class Paths
 				@:privateAccess
 				if (obj != null) {
 					// remove the key from all cache maps
-					FlxG.bitmap._cache.remove(key);
+					CitroG.bitmap._cache.remove(key);
 					openfl.Assets.cache.removeBitmapData(key);
 					currentTrackedAssets.remove(key);
 
@@ -58,13 +58,13 @@ class Paths
 	public static function clearStoredMemory() {
 		// clear anything not in the tracked assets list
 		@:privateAccess
-		for (key in FlxG.bitmap._cache.keys())
+		for (key in CitroG.bitmap._cache.keys())
 		{
-			var obj = FlxG.bitmap._cache.get(key);
+			var obj = CitroG.bitmap._cache.get(key);
 			if (obj != null && !currentTrackedAssets.exists(key))
 			{
 				openfl.Assets.cache.removeBitmapData(key);
-				FlxG.bitmap._cache.remove(key);
+				CitroG.bitmap._cache.remove(key);
 				obj.destroy();
 			}
 		}
@@ -249,7 +249,7 @@ class Paths
 
 	inline static public function soundRandom(key:String, min:Int, max:Int, ?library:String)
 	{
-		return sound(key + FlxG.random.int(min, max), library);
+		return sound(key + CitroG.random.int(min, max), library);
 	}
 
 	inline static public function music(key:String, ?library:String):Sound
@@ -258,8 +258,8 @@ class Paths
 		return file;
 	}
 
-	public static var currentTrackedAssets:Map<String, FlxGraphic> = [];
-	static public function image(key:String, ?library:String = null, ?allowGPU:Bool = true):FlxGraphic
+	public static var currentTrackedAssets:Map<String, CitroGraphic> = [];
+	static public function image(key:String, ?library:String = null, ?allowGPU:Bool = true):CitroGraphic
 	{
 		var bitmap:BitmapData = null;
 		var file:String = null;
@@ -316,14 +316,14 @@ class Paths
 		localTrackedAssets.push(file);
 		if (allowGPU && ClientPrefs.data.cacheOnGPU)
 		{
-			var texture:RectangleTexture = FlxG.stage.context3D.createRectangleTexture(bitmap.width, bitmap.height, BGRA, true);
+			var texture:RectangleTexture = CitroG.stage.context3D.createRectangleTexture(bitmap.width, bitmap.height, BGRA, true);
 			texture.uploadFromBitmapData(bitmap);
 			bitmap.image.data = null;
 			bitmap.dispose();
 			bitmap.disposeImage();
 			bitmap = BitmapData.fromTexture(texture);
 		}
-		var newGraphic:FlxGraphic = FlxGraphic.fromBitmapData(bitmap, false, file);
+		var newGraphic:CitroGraphic = CitroGraphic.fromBitmapData(bitmap, false, file);
 		newGraphic.persist = true;
 		newGraphic.destroyOnNoUse = false;
 		currentTrackedAssets.set(file, newGraphic);
@@ -396,18 +396,18 @@ class Paths
 		return false;
 	}
 
-	static public function getAtlas(key:String, ?library:String = null, ?allowGPU:Bool = true):FlxAtlasFrames
+	static public function getAtlas(key:String, ?library:String = null, ?allowGPU:Bool = true):CitroAtlasFrames
 	{
 		var useMod = false;
-		var imageLoaded:FlxGraphic = image(key, library, allowGPU);
+		var imageLoaded:CitroGraphic = image(key, library, allowGPU);
 
 		var myXml:Dynamic = getPath('images/$key.xml', TEXT, library, true);
 		if(OpenFlAssets.exists(myXml) #if MODS_ALLOWED || (FileSystem.exists(myXml) && (useMod = true)) #end )
 		{
 			#if MODS_ALLOWED
-			return FlxAtlasFrames.fromSparrow(imageLoaded, (useMod ? File.getContent(myXml) : myXml));
+			return CitroAtlasFrames.fromSparrow(imageLoaded, (useMod ? File.getContent(myXml) : myXml));
 			#else
-			return FlxAtlasFrames.fromSparrow(imageLoaded, myXml);
+			return CitroAtlasFrames.fromSparrow(imageLoaded, myXml);
 			#end
 		}
 		else
@@ -416,31 +416,31 @@ class Paths
 			if(OpenFlAssets.exists(myJson) #if MODS_ALLOWED || (FileSystem.exists(myJson) && (useMod = true)) #end )
 			{
 				#if MODS_ALLOWED
-				return FlxAtlasFrames.fromTexturePackerJson(imageLoaded, (useMod ? File.getContent(myJson) : myJson));
+				return CitroAtlasFrames.fromTexturePackerJson(imageLoaded, (useMod ? File.getContent(myJson) : myJson));
 				#else
-				return FlxAtlasFrames.fromTexturePackerJson(imageLoaded, myJson);
+				return CitroAtlasFrames.fromTexturePackerJson(imageLoaded, myJson);
 				#end
 			}
 		}
 		return getPackerAtlas(key, library);
 	}
 
-	inline static public function getSparrowAtlas(key:String, ?library:String = null, ?allowGPU:Bool = true):FlxAtlasFrames
+	inline static public function getSparrowAtlas(key:String, ?library:String = null, ?allowGPU:Bool = true):CitroAtlasFrames
 	{
-		var imageLoaded:FlxGraphic = image(key, library, allowGPU);
+		var imageLoaded:CitroGraphic = image(key, library, allowGPU);
 		#if MODS_ALLOWED
 		var xmlExists:Bool = false;
 
 		var xml:String = modsXml(key);
 		if(FileSystem.exists(xml)) xmlExists = true;
 
-		return FlxAtlasFrames.fromSparrow(imageLoaded, (xmlExists ? File.getContent(xml) : getPath('$key.xml', library)));
+		return CitroAtlasFrames.fromSparrow(imageLoaded, (xmlExists ? File.getContent(xml) : getPath('$key.xml', library)));
 		#else
-		return FlxAtlasFrames.fromSparrow(imageLoaded, getPath('$key.xml', library));
+		return CitroAtlasFrames.fromSparrow(imageLoaded, getPath('$key.xml', library));
 		#end
 	}
 
-	static public function characterImage(key:String, ?allowGPU:Bool = true):FlxGraphic
+	static public function characterImage(key:String, ?allowGPU:Bool = true):CitroGraphic
 	{
 		trace('[Paths] characterImage called for: $key');
 		var bitmap:BitmapData = null;
@@ -525,10 +525,10 @@ class Paths
 		return null;
 	}
 
-	inline static public function getCharacterSparrowAtlas(key:String, ?allowGPU:Bool = true):FlxAtlasFrames
+	inline static public function getCharacterSparrowAtlas(key:String, ?allowGPU:Bool = true):CitroAtlasFrames
 	{
 		trace('[Paths] getCharacterSparrowAtlas called for: $key');
-		var imageLoaded:FlxGraphic = characterImage(key, allowGPU);
+		var imageLoaded:CitroGraphic = characterImage(key, allowGPU);
 		
 		if (imageLoaded == null) {
 			trace('[Paths] SPARROW ATLAS FAILED: Image is null for $key');
@@ -570,7 +570,7 @@ class Paths
 		}
 		
 		trace('[Paths] Character Atlas SUCCESSFULLY created for: $key (XML Source: ${xmlExists ? "MODS" : "BASE GAME"})');
-		return FlxAtlasFrames.fromSparrow(imageLoaded, xmlContent);
+		return CitroAtlasFrames.fromSparrow(imageLoaded, xmlContent);
 		
 		#else
 		var xmlPath:String = getPath('characters/$key.xml', TEXT);
@@ -578,37 +578,37 @@ class Paths
 			xmlPath = 'assets/characters/$key.xml';
 		}
 		trace('[Paths] Character Atlas SUCCESSFULLY created for: $key (No Mods)');
-		return FlxAtlasFrames.fromSparrow(imageLoaded, xmlPath);
+		return CitroAtlasFrames.fromSparrow(imageLoaded, xmlPath);
 		#end
 	}
 
-	inline static public function getPackerAtlas(key:String, ?library:String = null, ?allowGPU:Bool = true):FlxAtlasFrames
+	inline static public function getPackerAtlas(key:String, ?library:String = null, ?allowGPU:Bool = true):CitroAtlasFrames
 	{
-		var imageLoaded:FlxGraphic = image(key, library, allowGPU);
+		var imageLoaded:CitroGraphic = image(key, library, allowGPU);
 		#if MODS_ALLOWED
 		var txtExists:Bool = false;
 		
 		var txt:String = modsTxt(key);
 		if(FileSystem.exists(txt)) txtExists = true;
 
-		return FlxAtlasFrames.fromSpriteSheetPacker(imageLoaded, (txtExists ? File.getContent(txt) : getPath('$key.txt', library)));
+		return CitroAtlasFrames.fromSpriteSheetPacker(imageLoaded, (txtExists ? File.getContent(txt) : getPath('$key.txt', library)));
 		#else
-		return FlxAtlasFrames.fromSpriteSheetPacker(imageLoaded, getPath('$key.txt', library));
+		return CitroAtlasFrames.fromSpriteSheetPacker(imageLoaded, getPath('$key.txt', library));
 		#end
 	}
 
-	inline static public function getAsepriteAtlas(key:String, ?library:String = null, ?allowGPU:Bool = true):FlxAtlasFrames
+	inline static public function getAsepriteAtlas(key:String, ?library:String = null, ?allowGPU:Bool = true):CitroAtlasFrames
 	{
-		var imageLoaded:FlxGraphic = image(key, library, allowGPU);
+		var imageLoaded:CitroGraphic = image(key, library, allowGPU);
 		#if MODS_ALLOWED
 		var jsonExists:Bool = false;
 
 		var json:String = modsImagesJson(key);
 		if(FileSystem.exists(json)) jsonExists = true;
 
-		return FlxAtlasFrames.fromTexturePackerJson(imageLoaded, (jsonExists ? File.getContent(json) : getPath('$key.json', library)));
+		return CitroAtlasFrames.fromTexturePackerJson(imageLoaded, (jsonExists ? File.getContent(json) : getPath('$key.json', library)));
 		#else
-		return FlxAtlasFrames.fromTexturePackerJson(imageLoaded, getPath('$key.json', library));
+		return CitroAtlasFrames.fromTexturePackerJson(imageLoaded, getPath('$key.json', library));
 		#end
 	}
 
@@ -839,3 +839,6 @@ class Paths
 		#end
 	}
 }
+
+
+

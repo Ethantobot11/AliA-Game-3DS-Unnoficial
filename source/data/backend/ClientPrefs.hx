@@ -11,7 +11,7 @@ import mobile.data.debug.Vibration;
 @:structInit class SaveVariables {
 	public var controlsColor:String = 'Yellow';
 	public var controlsSize:Int = 1;
-	public var controlsAlpha:Float = FlxG.onMobile ? 0.6 : 0;
+	public var controlsAlpha:Float = CitroG.onMobile ? 0.6 : 0;
 	public var vibration:Bool = true;
 
 	public var antialiasing:Bool = false;
@@ -63,7 +63,7 @@ class ClientPrefs {
 	public static var data:SaveVariables = {};
 	public static var defaultData:SaveVariables = {};
 
-	public static var keyBinds:Map<String, Array<FlxKey>> = [
+	public static var keyBinds:Map<String, Array<CitroKey>> = [
 		'game_up' => [W, UP],
 		'game_left' => [A, LEFT],
 		'game_down' => [S, DOWN],
@@ -84,7 +84,7 @@ class ClientPrefs {
 
 		'fullscreen' => [F11]
 	];
-	public static var gamepadBinds:Map<String, Array<FlxGamepadInputID>> = [
+	public static var gamepadBinds:Map<String, Array<CitroGamepadInputID>> = [
 		'game_up' => [DPAD_UP, Y],
 		'game_left' => [DPAD_LEFT, X],
 		'game_down' => [DPAD_DOWN, A],
@@ -121,8 +121,8 @@ class ClientPrefs {
 	public static var defaultMobileBinds:Map<String, Array<MobileInputID>> = null;
 	#end
 
-	public static var defaultKeys:Map<String, Array<FlxKey>> = null;
-	public static var defaultButtons:Map<String, Array<FlxGamepadInputID>> = null;
+	public static var defaultKeys:Map<String, Array<CitroKey>> = null;
+	public static var defaultButtons:Map<String, Array<CitroGamepadInputID>> = null;
 
 	public static function resetKeys(controller:Null<Bool> = null)
 	{
@@ -146,8 +146,8 @@ class ClientPrefs {
 
 	public static function clearInvalidKeys(key:String)
 	{
-		var keyBind:Array<FlxKey> = keyBinds.get(key);
-		var gamepadBind:Array<FlxGamepadInputID> = gamepadBinds.get(key);
+		var keyBind:Array<CitroKey> = keyBinds.get(key);
+		var gamepadBind:Array<CitroGamepadInputID> = gamepadBinds.get(key);
 		#if mobile
 		var mobileBind:Array<MobileInputID> = mobileBinds.get(key);
 		#end
@@ -170,12 +170,12 @@ class ClientPrefs {
 	public static function saveSettings()
 	{
 		for (key in Reflect.fields(data))
-			Reflect.setField(FlxG.save.data, key, Reflect.field(data, key));
+			Reflect.setField(CitroG.save.data, key, Reflect.field(data, key));
 
 		#if ACHIEVEMENTS_ALLOWED
 		Achievements.save();
 		#end
-		FlxG.save.flush();
+		CitroG.save.flush();
 
 		var save:FlxSave = new FlxSave();
 		save.bind('controls_v3', CoolUtil.getSavePath());
@@ -194,36 +194,36 @@ class ClientPrefs {
 		#end
 
 		for (key in Reflect.fields(data))
-			if (key != 'gameplaySettings' && Reflect.hasField(FlxG.save.data, key))
-				Reflect.setField(data, key, Reflect.field(FlxG.save.data, key));
+			if (key != 'gameplaySettings' && Reflect.hasField(CitroG.save.data, key))
+				Reflect.setField(data, key, Reflect.field(CitroG.save.data, key));
 
 		if (Main.fpsVar != null)
 			Main.fpsVar.visible = data.showFPS;
 
 		#if (!html5 && !switch)
-		FlxG.autoPause = ClientPrefs.data.autoPause;
+		CitroG.autoPause = ClientPrefs.data.autoPause;
 
-		if (FlxG.save.data.framerate == null)
+		if (CitroG.save.data.framerate == null)
 		{
-			final refreshRate:Int = FlxG.stage.application.window.displayMode.refreshRate;
+			final refreshRate:Int = CitroG.stage.application.window.displayMode.refreshRate;
 			data.framerate = Std.int(FlxMath.bound(refreshRate, 60, 240));
 		}
 		#end
 
-		FlxG.drawFramerate = data.framerate;
-		FlxG.updateFramerate = data.framerate;
+		CitroG.drawFramerate = data.framerate;
+		CitroG.updateFramerate = data.framerate;
 
-		if (FlxG.save.data.gameplaySettings != null)
+		if (CitroG.save.data.gameplaySettings != null)
 		{
-			var savedMap:Map<String, Dynamic> = FlxG.save.data.gameplaySettings;
+			var savedMap:Map<String, Dynamic> = CitroG.save.data.gameplaySettings;
 			for (name => value in savedMap)
 				data.gameplaySettings.set(name, value);
 		}
 
-		if (FlxG.save.data.volume != null)
-			FlxG.sound.volume = FlxG.save.data.volume;
-		if (FlxG.save.data.mute != null)
-			FlxG.sound.muted = FlxG.save.data.mute;
+		if (CitroG.save.data.volume != null)
+			CitroG.sound.volume = CitroG.save.data.volume;
+		if (CitroG.save.data.mute != null)
+			CitroG.sound.muted = CitroG.save.data.mute;
 
 		#if mobile
 		Vibration.enabled = data.vibration;
@@ -239,13 +239,13 @@ class ClientPrefs {
 		{
 			if (save.data.keyboard != null)
 			{
-				var loadedControls:Map<String, Array<FlxKey>> = save.data.keyboard;
+				var loadedControls:Map<String, Array<CitroKey>> = save.data.keyboard;
 				for (control => keys in loadedControls)
 					if (keyBinds.exists(control)) keyBinds.set(control, keys);
 			}
 			if (save.data.gamepad != null)
 			{
-				var loadedControls:Map<String, Array<FlxGamepadInputID>> = save.data.gamepad;
+				var loadedControls:Map<String, Array<CitroGamepadInputID>> = save.data.gamepad;
 				for (control => keys in loadedControls)
 					if (gamepadBinds.exists(control)) gamepadBinds.set(control, keys);
 			}
@@ -269,9 +269,9 @@ class ClientPrefs {
 
 	public static function reloadVolumeKeys()
 	{
-		var muteKeys:Array<FlxKey> = keyBinds.get('volume_mute');
-		var downKeys:Array<FlxKey> = keyBinds.get('volume_down');
-		var upKeys:Array<FlxKey> = keyBinds.get('volume_up');
+		var muteKeys:Array<CitroKey> = keyBinds.get('volume_mute');
+		var downKeys:Array<CitroKey> = keyBinds.get('volume_down');
+		var upKeys:Array<CitroKey> = keyBinds.get('volume_up');
 
 		TitleState.muteKeys = muteKeys != null ? muteKeys.copy() : [];
 		TitleState.volumeDownKeys = downKeys != null ? downKeys.copy() : [];
@@ -283,8 +283,11 @@ class ClientPrefs {
 	public static function toggleVolumeKeys(?turnOn:Bool = true)
 	{
 		final emptyArray = [];
-		FlxG.sound.muteKeys = (#if mobile !Controls.instance.mobileC && #end turnOn) ? TitleState.muteKeys : emptyArray;
-		FlxG.sound.volumeDownKeys = (#if mobile !Controls.instance.mobileC && #end turnOn) ? TitleState.volumeDownKeys : emptyArray;
-		FlxG.sound.volumeUpKeys = (#if mobile !Controls.instance.mobileC && #end turnOn) ? TitleState.volumeUpKeys : emptyArray;
+		CitroG.sound.muteKeys = (#if mobile !Controls.instance.mobileC && #end turnOn) ? TitleState.muteKeys : emptyArray;
+		CitroG.sound.volumeDownKeys = (#if mobile !Controls.instance.mobileC && #end turnOn) ? TitleState.volumeDownKeys : emptyArray;
+		CitroG.sound.volumeUpKeys = (#if mobile !Controls.instance.mobileC && #end turnOn) ? TitleState.volumeUpKeys : emptyArray;
 	}
 }
+
+
+

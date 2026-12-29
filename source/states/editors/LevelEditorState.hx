@@ -1,7 +1,7 @@
 package states.editors;
 
-import flixel.FlxG;
-import flixel.FlxSprite;
+import citro.CitroG;
+import citro.object.CitroSprite;
 import flixel.text.FlxText;
 import flixel.util.FlxColor;
 import flixel.group.FlxGroup.FlxTypedGroup;
@@ -54,7 +54,7 @@ class LevelEditorState extends GameState
 	override public function create():Void
 	{
 		super.create();
-		FlxG.camera.bgColor = 0xFF101722;
+		CitroG.camera.bgColor = 0xFF101722;
 		level = LevelBin.load(levelName);
 		if (level == null)
 		{
@@ -69,9 +69,9 @@ class LevelEditorState extends GameState
 		}
 		levelName = level.name;
 
-		var top = new FlxSprite(0, 0).makeGraphic(FlxG.width, 48, 0xFF263449);
+		var top = new FlxSprite(0, 0).makeGraphic(CitroG.width, 48, 0xFF263449);
 		add(top);
-		title = new FlxText(12, 12, FlxG.width - 24, "LEVEL EDITOR  /  " + levelName, 20);
+		title = new FlxText(12, 12, CitroG.width - 24, "LEVEL EDITOR  /  " + levelName, 20);
 		title.setFormat(null, 20, FlxColor.WHITE, LEFT);
 		add(title);
 
@@ -79,15 +79,15 @@ class LevelEditorState extends GameState
 		var canvasY = 62;
 		this.canvasX = canvasX;
 		this.canvasY = canvasY;
-		var canvasW = Std.int(FlxG.width * 0.62);
-		var canvasH = FlxG.height - 160;
+		var canvasW = Std.int(CitroG.width * 0.62);
+		var canvasH = CitroG.height - 160;
 		var canvas = new FlxSprite(canvasX, canvasY).makeGraphic(canvasW, canvasH, FlxColor.BLACK);
 		add(canvas);
 		preview = new FlxTypedGroup<FlxSprite>();
 		add(preview);
 
 		var inspectorX = canvasX + canvasW + 12;
-		var inspectorW = Std.int(FlxG.width - inspectorX - 12);
+		var inspectorW = Std.int(CitroG.width - inspectorX - 12);
 		var objectsPanel = new AUIBox(inspectorX, canvasY, inspectorW, 138, "OBJECTS");
 		add(objectsPanel);
 		objectList = new AUILabel(inspectorX + 10, canvasY + 38, inspectorW - 20, "", 11);
@@ -97,7 +97,7 @@ class LevelEditorState extends GameState
 		properties = new AUILabel(inspectorX + 10, canvasY + 184, inspectorW - 20, "", 11, FlxColor.CYAN);
 		add(properties);
 
-		status = new FlxText(12, FlxG.height - 20, FlxG.width - 24, "", 10);
+		status = new FlxText(12, CitroG.height - 20, CitroG.width - 24, "", 10);
 		status.setFormat(null, 12, FlxColor.LIME, LEFT);
 		add(status);
 
@@ -137,9 +137,9 @@ class LevelEditorState extends GameState
 		var columns = 8;
 		var row = Std.int((slot - 1) / columns);
 		var col = (slot - 1) % columns;
-		var w = Std.int((FlxG.width - 16) / columns);
+		var w = Std.int((CitroG.width - 16) / columns);
 		var x = 8 + col * w;
-		var y = FlxG.height - 132 + row * 34;
+		var y = CitroG.height - 132 + row * 34;
 		var button = new AUIButton(x, y, w - 3, 29, label, callback);
 		add(button);
 	}
@@ -253,7 +253,7 @@ class LevelEditorState extends GameState
 		if (level.backgrounds.length == 0)
 		{
 			groundMarker = new FlxSprite(canvasX, canvasY + level.groundY * canvasScale);
-			groundMarker.makeGraphic(Std.int(Math.min(FlxG.width * 0.62, level.worldWidth * canvasScale)), 12, 0xFF777777);
+			groundMarker.makeGraphic(Std.int(Math.min(CitroG.width * 0.62, level.worldWidth * canvasScale)), 12, 0xFF777777);
 			preview.add(groundMarker);
 		}
 		for (bg in level.backgrounds)
@@ -293,7 +293,7 @@ class LevelEditorState extends GameState
 		if (groundMarker != null)
 		{
 			groundMarker.y = canvasY + level.groundY * canvasScale;
-			groundMarker.makeGraphic(Std.int(Math.min(FlxG.width * 0.62, level.worldWidth * canvasScale)), 12, 0xFF777777);
+			groundMarker.makeGraphic(Std.int(Math.min(CitroG.width * 0.62, level.worldWidth * canvasScale)), 12, 0xFF777777);
 		}
 		for (i in 0...backgroundMarkers.length)
 		{
@@ -419,7 +419,7 @@ class LevelEditorState extends GameState
 
 	private function reloadEditor():Void
 	{
-		FlxG.switchState(new LevelEditorState(levelName));
+		CitroG.switchState(new LevelEditorState(levelName));
 	}
 
 	private function leaveEditor():Void
@@ -435,7 +435,7 @@ class LevelEditorState extends GameState
 		if (controls.GAME_RIGHT_P) adjust(16, 0);
 		if (controls.GAME_UP_P) adjust(0, -16);
 		if (controls.GAME_DOWN_P) adjust(0, 16);
-		if (playerMarker != null && ((FlxG.mouse.justPressed && FlxG.mouse.overlaps(playerMarker)) || TouchUtil.justPressedOn(playerMarker)))
+		if (playerMarker != null && ((CitroG.mouse.justPressed && CitroG.mouse.overlaps(playerMarker)) || TouchUtil.justPressedOn(playerMarker)))
 		{
 			selectedKind = 0;
 			selectedIndex = 0;
@@ -444,7 +444,7 @@ class LevelEditorState extends GameState
 		}
 		for (i in 0...backgroundMarkers.length)
 		{
-			if ((FlxG.mouse.justPressed && FlxG.mouse.overlaps(backgroundMarkers[i])) || TouchUtil.justPressedOn(backgroundMarkers[i]))
+			if ((CitroG.mouse.justPressed && CitroG.mouse.overlaps(backgroundMarkers[i])) || TouchUtil.justPressedOn(backgroundMarkers[i]))
 			{
 				selectedKind = 1;
 				selectedIndex = i;
@@ -454,7 +454,7 @@ class LevelEditorState extends GameState
 		}
 		for (i in 0...flashMarkers.length)
 		{
-			if ((FlxG.mouse.justPressed && FlxG.mouse.overlaps(flashMarkers[i])) || TouchUtil.justPressedOn(flashMarkers[i]))
+			if ((CitroG.mouse.justPressed && CitroG.mouse.overlaps(flashMarkers[i])) || TouchUtil.justPressedOn(flashMarkers[i]))
 			{
 				selectedKind = 2;
 				selectedIndex = i;
@@ -464,3 +464,6 @@ class LevelEditorState extends GameState
 		}
 	}
 }
+
+
+

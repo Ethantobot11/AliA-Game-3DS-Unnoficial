@@ -1,11 +1,11 @@
 package states.online;
 
-import flixel.FlxG;
-import flixel.FlxSprite;
+import citro.CitroG;
+import citro.object.CitroSprite;
 import flixel.text.FlxText;
 import flixel.ui.FlxButton;
 import flixel.util.FlxColor;
-import flixel.util.FlxAxes;
+import citro.backend.CitroAxes;
 import openfl.events.Event;
 import openfl.events.TextEvent;
 
@@ -33,11 +33,11 @@ class AccountState extends GameState
         add(bg);
 
         var titleText = new FlxText(0, 40, 0, "ACCOUNT", 32);
-        titleText.screenCenter(FlxAxes.X);
+        titleText.screenCenter(CitroAxes.X);
         add(titleText);
 
         var inputWidth = 300;
-        var centerX = (FlxG.width - inputWidth) / 2;
+        var centerX = (CitroG.width - inputWidth) / 2;
 
         usernameInput = new TextInputField(centerX - 5, 120, inputWidth, "Username or Email");
         add(usernameInput.display);
@@ -45,17 +45,17 @@ class AccountState extends GameState
         passwordInput = new TextInputField(centerX - 5, 180, inputWidth, "Password");
         add(passwordInput.display);
 
-        var loginBtn = new FlxButton(FlxG.width / 2 - 90, 240, "Login", onLogin);
+        var loginBtn = new FlxButton(CitroG.width / 2 - 90, 240, "Login", onLogin);
         // loginBtn.setGraphicSize(Std.int(loginBtn.width * 1.2), Std.int(loginBtn.height * 1.3));
         loginBtn.updateHitbox();
         add(loginBtn);
 
-        var registerBtn = new FlxButton(FlxG.width / 2 + 10, 240, "Register", onRegister);
+        var registerBtn = new FlxButton(CitroG.width / 2 + 10, 240, "Register", onRegister);
         // registerBtn.setGraphicSize(Std.int(loginBtn.width * 1.2), Std.int(loginBtn.height * 1.3));
         registerBtn.updateHitbox();
         add(registerBtn);
 
-        statusText = new FlxText(0, 360, FlxG.width, "", 16);
+        statusText = new FlxText(0, 360, CitroG.width, "", 16);
         statusText.alignment = CENTER;
         statusText.color = FlxColor.YELLOW;
         add(statusText);
@@ -119,10 +119,10 @@ class AccountState extends GameState
             var uname = data.username != null ? data.username : usernameInput.value;
             statusText.text = "Success! Welcome, " + uname;
             statusText.color = FlxColor.LIME;
-            FlxG.save.data.loggedInUser = uname;
-            FlxG.save.flush();
+            CitroG.save.data.loggedInUser = uname;
+            CitroG.save.flush();
             new flixel.util.FlxTimer().start(1.5, function(tmr:flixel.util.FlxTimer) {
-                FlxG.switchState(new OptionsState());
+                CitroG.switchState(new OptionsState());
             });
         }
         else
@@ -142,14 +142,14 @@ class AccountState extends GameState
     {
         super.update(elapsed);
 
-        if (FlxG.sound.music == null)
-			      FlxG.sound.playMusic(Paths.music('menus/menu'));
+        if (CitroG.sound.music == null)
+			      CitroG.sound.playMusic(Paths.music('menus/menu'));
 
-        if (FlxG.mouse.justPressed)
+        if (CitroG.mouse.justPressed)
         {
-            if (usernameInput.display.overlapsPoint(FlxG.mouse.getPosition()))
+            if (usernameInput.display.overlapsPoint(CitroG.mouse.getPosition()))
                 setActiveInput(usernameInput);
-            else if (passwordInput.display.overlapsPoint(FlxG.mouse.getPosition()))
+            else if (passwordInput.display.overlapsPoint(CitroG.mouse.getPosition()))
                 setActiveInput(passwordInput);
             else
                 setActiveInput(null);
@@ -158,8 +158,8 @@ class AccountState extends GameState
         handleTextControlKeys();
 
         if (controls.BACK) {
-            FlxG.sound.play(Paths.sound('cancel_sound'));
-            FlxG.switchState(new OptionsState());
+            CitroG.sound.play(Paths.sound('cancel_sound'));
+            CitroG.switchState(new OptionsState());
         }
     }
 
@@ -179,16 +179,16 @@ class AccountState extends GameState
         if (activeInput == null)
             return;
 
-        if (FlxG.keys.justPressed.BACKSPACE)
+        if (CitroG.keys.justPressed.BACKSPACE)
             activeInput.handleBackspace();
 
-        if (FlxG.keys.justPressed.ENTER)
+        if (CitroG.keys.justPressed.ENTER)
         {
             if (activeInput == passwordInput)
                 onLogin();
         }
 
-        if (FlxG.keys.justPressed.ESCAPE)
+        if (CitroG.keys.justPressed.ESCAPE)
             setActiveInput(null);
     }
 
@@ -228,3 +228,6 @@ class AccountState extends GameState
         req.request(true);
     }
 }
+
+
+

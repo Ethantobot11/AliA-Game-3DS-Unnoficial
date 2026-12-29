@@ -1,7 +1,7 @@
 package states.editors;
 
-import flixel.FlxG;
-import flixel.FlxSprite;
+import citro.CitroG;
+import citro.object.CitroSprite;
 import flixel.text.FlxText;
 import flixel.util.FlxColor;
 import flixel.group.FlxGroup.FlxTypedGroup;
@@ -39,39 +39,39 @@ class CharacterEditorState extends GameState
 	override public function create():Void
 	{
 		super.create();
-		FlxG.camera.bgColor = 0xFF101722;
-		add(new FlxSprite().makeGraphic(FlxG.width, FlxG.height, 0xFF101722));
-		add(new FlxSprite(0, 0).makeGraphic(FlxG.width, 54, 0xFF263449));
-		var title = new FlxText(16, 14, FlxG.width - 32, "CHARACTER WORKSPACE", 21);
+		CitroG.camera.bgColor = 0xFF101722;
+		add(new FlxSprite().makeGraphic(CitroG.width, CitroG.height, 0xFF101722));
+		add(new FlxSprite(0, 0).makeGraphic(CitroG.width, 54, 0xFF263449));
+		var title = new FlxText(16, 14, CitroG.width - 32, "CHARACTER WORKSPACE", 21);
 		title.setFormat(null, 21, FlxColor.WHITE, LEFT);
 		add(title);
 
-		var leftW = Std.int(FlxG.width * 0.34);
-		add(new AUIBox(10, 64, leftW, FlxG.height - 122, "CHARACTERS"));
-		add(new AUIBox(leftW + 20, 64, FlxG.width - leftW - 30, FlxG.height - 122, "CHARACTER PREVIEW"));
+		var leftW = Std.int(CitroG.width * 0.34);
+		add(new AUIBox(10, 64, leftW, CitroG.height - 122, "CHARACTERS"));
+		add(new AUIBox(leftW + 20, 64, CitroG.width - leftW - 30, CitroG.height - 122, "CHARACTER PREVIEW"));
 		fileRows = new FlxTypedGroup<FlxSprite>();
 		fileLabels = new FlxTypedGroup<FlxText>();
 		add(fileRows);
 		add(fileLabels);
 
-		previewX = leftW + (FlxG.width - leftW) * 0.5;
-		previewY = FlxG.height * 0.48;
+		previewX = leftW + (CitroG.width - leftW) * 0.5;
+		previewY = CitroG.height * 0.48;
 		preview = new FlxSprite();
 		add(preview);
 
-		nameLabel = new FlxText(leftW + 34, FlxG.height - 112, FlxG.width - leftW - 50, "", 16);
+		nameLabel = new FlxText(leftW + 34, CitroG.height - 112, CitroG.width - leftW - 50, "", 16);
 		nameLabel.setFormat(null, 16, FlxColor.WHITE, LEFT);
 		add(nameLabel);
-		infoLabel = new FlxText(leftW + 34, FlxG.height - 86, FlxG.width - leftW - 50, "", 11);
+		infoLabel = new FlxText(leftW + 34, CitroG.height - 86, CitroG.width - leftW - 50, "", 11);
 		infoLabel.setFormat(null, 11, 0xFFB7C5D8, LEFT);
 		add(infoLabel);
-		status = new FlxText(14, FlxG.height - 28, FlxG.width - 28, "UP/DOWN Select  |  LEFT/RIGHT Scale  |  F Flip  |  S Save  |  BACK Return", 11);
+		status = new FlxText(14, CitroG.height - 28, CitroG.width - 28, "UP/DOWN Select  |  LEFT/RIGHT Scale  |  F Flip  |  S Save  |  BACK Return", 11);
 		status.setFormat(null, 11, 0xFF9EADC2, CENTER);
 		add(status);
-		addEditorButton(leftW + 34, FlxG.height - 62, "SCALE -", function() adjustScale(-0.05));
-		addEditorButton(leftW + 124, FlxG.height - 62, "SCALE +", function() adjustScale(0.05));
-		addEditorButton(leftW + 214, FlxG.height - 62, "FLIP", function() { previewFlip = !previewFlip; buildPreview(); });
-		addEditorButton(leftW + 304, FlxG.height - 62, "SAVE", saveCharacter);
+		addEditorButton(leftW + 34, CitroG.height - 62, "SCALE -", function() adjustScale(-0.05));
+		addEditorButton(leftW + 124, CitroG.height - 62, "SCALE +", function() adjustScale(0.05));
+		addEditorButton(leftW + 214, CitroG.height - 62, "FLIP", function() { previewFlip = !previewFlip; buildPreview(); });
+		addEditorButton(leftW + 304, CitroG.height - 62, "SAVE", saveCharacter);
 
 		scanCharacters();
 		refreshList();
@@ -125,8 +125,8 @@ class CharacterEditorState extends GameState
 		fileRows.clear();
 		fileLabels.clear();
 		var rowH = 34;
-		var leftW = Std.int(FlxG.width * 0.34);
-		var maxRows = Std.int((FlxG.height - 160) / rowH);
+		var leftW = Std.int(CitroG.width * 0.34);
+		var maxRows = Std.int((CitroG.height - 160) / rowH);
 		var start = Std.int(Math.max(0, Math.min(selected - maxRows + 1, paths.length - maxRows)));
 		for (i in start...Std.int(Math.min(paths.length, start + maxRows)))
 		{
@@ -263,8 +263,11 @@ class CharacterEditorState extends GameState
 		else if (controls.GAME_DOWN_P && paths.length > 0) loadCharacter(selected + 1);
 		if (controls.GAME_LEFT_P) adjustScale(-0.05);
 		else if (controls.GAME_RIGHT_P) adjustScale(0.05);
-		if (FlxG.keys.justPressed.F) { previewFlip = !previewFlip; buildPreview(); }
-		if (FlxG.keys.justPressed.S) saveCharacter();
+		if (CitroG.keys.justPressed.F) { previewFlip = !previewFlip; buildPreview(); }
+		if (CitroG.keys.justPressed.S) saveCharacter();
 		if (controls.BACK) GameState.switchState(new EditorState());
 	}
 }
+
+
+

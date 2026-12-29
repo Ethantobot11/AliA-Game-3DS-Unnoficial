@@ -1,6 +1,6 @@
 package states.options;
 
-import flixel.FlxG;
+import citro.CitroG;
 import flixel.text.FlxText;
 import flixel.util.FlxColor;
 
@@ -86,24 +86,24 @@ class BaseOptionsMenu extends GameSubState
     override function create():Void
     {
         super.create();
-        var shade = new FlxSprite().makeGraphic(FlxG.width, FlxG.height, FlxColor.BLACK);
+        var shade = new FlxSprite().makeGraphic(CitroG.width, CitroG.height, FlxColor.BLACK);
         shade.alpha = 0.78;
         add(shade);
 
-        heading = new FlxText(0, 24, FlxG.width, title, 32);
+        heading = new FlxText(0, 24, CitroG.width, title, 32);
         heading.setFormat(null, 32, FlxColor.WHITE, CENTER);
         add(heading);
 
         for (i in 0...rows.length)
         {
-            var label = new FlxText(70, 130 + i * 42, FlxG.width - 140, "", 22);
+            var label = new FlxText(70, 130 + i * 42, CitroG.width - 140, "", 22);
             label.setFormat(null, 22, FlxColor.WHITE, CENTER);
             label.scrollFactor.set();
             labels.push(label);
             add(label);
         }
 
-        help = new FlxText(35, FlxG.height - 72, FlxG.width - 70, "", 16);
+        help = new FlxText(35, CitroG.height - 72, CitroG.width - 70, "", 16);
         help.setFormat(null, 16, FlxColor.WHITE, CENTER);
         add(help);
         refresh();
@@ -111,8 +111,8 @@ class BaseOptionsMenu extends GameSubState
 
     function readValue(row:Dynamic):Dynamic
     {
-        if (row.kind == "volume") return FlxG.sound.volume;
-        if (row.kind == "mute") return FlxG.sound.muted;
+        if (row.kind == "volume") return CitroG.sound.volume;
+        if (row.kind == "mute") return CitroG.sound.muted;
         if (category == "GameplaySettings" && row.field != null)
         {
             if (row.field == "timeLimit" || row.field == "debugMode" || row.field == "infiniteLife" || row.field == "infinitePower" || row.field == "timeType")
@@ -125,14 +125,14 @@ class BaseOptionsMenu extends GameSubState
     {
         if (row.kind == "volume")
         {
-            FlxG.sound.volume = value;
-            FlxG.save.data.volume = value;
+            CitroG.sound.volume = value;
+            CitroG.save.data.volume = value;
             return;
         }
         if (row.kind == "mute")
         {
-            FlxG.sound.muted = value;
-            FlxG.save.data.mute = value;
+            CitroG.sound.muted = value;
+            CitroG.save.data.mute = value;
             return;
         }
         if (category == "GameplaySettings" && (row.field == "timeLimit" || row.field == "debugMode" || row.field == "infiniteLife" || row.field == "infinitePower" || row.field == "timeType"))
@@ -144,8 +144,8 @@ class BaseOptionsMenu extends GameSubState
         if (row.field == "showFPS" && Main.fpsVar != null) Main.fpsVar.visible = value;
         if (row.field == "framerate")
         {
-            FlxG.updateFramerate = value;
-            FlxG.drawFramerate = value;
+            CitroG.updateFramerate = value;
+            CitroG.drawFramerate = value;
         }
         #if mobile
         if (row.field == "vibration") mobile.data.debug.Vibration.enabled = value;
@@ -155,7 +155,7 @@ class BaseOptionsMenu extends GameSubState
     function changeValue(row:Dynamic, direction:Int):Void
     {
 		if (row.field == "signInAction") {
-            FlxG.switchState(new states.online.AccountState());
+            CitroG.switchState(new states.online.AccountState());
             trace("Sign In action triggered!");
             return;
         }
@@ -278,7 +278,7 @@ class BaseOptionsMenu extends GameSubState
             if ((controls.UI_LEFT_P || controls.UI_RIGHT_P) && kind != "bool" && kind != "mute" && kind != "action")
 			{
                 changeValue(row, controls.UI_LEFT_P ? -1 : 1);
-				FlxG.sound.play(Paths.sound('scroll_sound'));
+				CitroG.sound.play(Paths.sound('scroll_sound'));
 			}
 
             if (controls.ACCEPT)
@@ -288,24 +288,24 @@ class BaseOptionsMenu extends GameSubState
                 else if (kind == "action")
                 {
                     if (row.field == "signInAction")
-                        FlxG.switchState(new states.online.AccountState());
+                        CitroG.switchState(new states.online.AccountState());
                     else if (Reflect.hasField(row, "onAccept") && row.onAccept != null)
                         row.onAccept();
                 }
-				FlxG.sound.play(Paths.sound('scroll_sound'));
+				CitroG.sound.play(Paths.sound('scroll_sound'));
             }
         }
         if (controls.BACK)
         {
 			/*FlxTransitionableState.skipNextTransOut = true;
-			FlxG.resetState();*/
+			CitroG.resetState();*/
             ClientPrefs.saveSettings();
             #if mobile
 			// controls.isInSubstate = false;
 			removeCustomDPad();
 			#end
             close();
-            FlxG.sound.play(Paths.sound("cancelMenu"));
+            CitroG.sound.play(Paths.sound("cancelMenu"));
         }
     }
 
@@ -319,3 +319,6 @@ class BaseOptionsMenu extends GameSubState
         super.destroy();
     }
 }
+
+
+

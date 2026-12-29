@@ -62,3 +62,5 @@ class Controls
 	public var JUMP(get, never):Bool; private function get_JUMP() return justPressed('jump');
 	public var POWER(get, never):Bool; private function get_POWER() return pressed('power');
 }
+
+

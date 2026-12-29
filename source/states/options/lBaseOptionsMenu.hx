@@ -1,9 +1,9 @@
 package states.options;
 
-import flixel.input.keyboard.FlxKey;
-import flixel.input.gamepad.FlxGamepad;
-import flixel.input.gamepad.FlxGamepadInputID;
-import flixel.input.gamepad.FlxGamepadManager;
+import citro.backend.CitroKey;
+import citro.backend.CitroGamepad;
+import citro.backend.CitroGamepadInputID;
+import citro.backend.CitroGamepadManager;
 
 import data.objects.CheckboxThingie;
 import data.objects.AttachedText;
@@ -160,7 +160,7 @@ class lBaseOptionsMenu extends GameSubState
 		{
 			ClientPrefs.saveSettings();
 			close();
-			FlxG.sound.play(Paths.sound('cancelMenu'));
+			CitroG.sound.play(Paths.sound('cancelMenu'));
 			triggerVibration(Short);
 		}
 
@@ -170,7 +170,7 @@ class lBaseOptionsMenu extends GameSubState
 			{
 				if (controls.ACCEPT)
 				{
-					FlxG.sound.play(Paths.sound('scrollMenu'));
+					CitroG.sound.play(Paths.sound('scrollMenu'));
 					triggerVibration(Medium);
 					curOption.setValue((curOption.getValue() == true) ? false : true);
 					curOption.change();
@@ -184,13 +184,13 @@ class lBaseOptionsMenu extends GameSubState
 					if (controls.ACCEPT)
 					{
 						bindingBlack = new FlxSprite().makeGraphic(1, 1, FlxColor.WHITE);
-						bindingBlack.scale.set(FlxG.width, FlxG.height);
+						bindingBlack.scale.set(CitroG.width, CitroG.height);
 						bindingBlack.updateHitbox();
 						bindingBlack.alpha = 0;
-						FlxTween.tween(bindingBlack, {alpha: 0.6}, 0.35, {ease: FlxEase.linear});
+						CitroTween.tween(bindingBlack, {alpha: 0.6}, 0.35, {ease: CitroEase.linear});
 						add(bindingBlack);
 
-						bindingText = new Alphabet(FlxG.width / 2, 160, "Rebinding " + curOption.name, false);
+						bindingText = new Alphabet(CitroG.width / 2, 160, "Rebinding " + curOption.name, false);
 						bindingText.alignment = CENTERED;
 						add(bindingText);
 
@@ -205,14 +205,14 @@ class lBaseOptionsMenu extends GameSubState
 							funnyText = "Hold ESC to Cancel\nHold Backspace to Delete";
 						}
 
-						bindingText2 = new Alphabet(FlxG.width / 2, 340, funnyText, true);
+						bindingText2 = new Alphabet(CitroG.width / 2, 340, funnyText, true);
 						bindingText2.alignment = CENTERED;
 						add(bindingText2);
 
 						bindingKey = true;
 						holdingEsc = 0;
 						ClientPrefs.toggleVolumeKeys(false);
-						FlxG.sound.play(Paths.sound('scrollMenu'));
+						CitroG.sound.play(Paths.sound('scrollMenu'));
 						triggerVibration(Medium);
 					}
 				}
@@ -260,7 +260,7 @@ class lBaseOptionsMenu extends GameSubState
 							}
 							updateTextFrom(curOption);
 							curOption.change();
-							FlxG.sound.play(Paths.sound('scrollMenu'));
+							CitroG.sound.play(Paths.sound('scrollMenu'));
 							triggerVibration(Short);
 						}
 						else if (curOption.type != 'string')
@@ -287,7 +287,7 @@ class lBaseOptionsMenu extends GameSubState
 				}
 				else if (controls.UI_LEFT_R || controls.UI_RIGHT_R)
 				{
-					if (holdTime > 0.5) FlxG.sound.play(Paths.sound('scrollMenu'));
+					if (holdTime > 0.5) CitroG.sound.play(Paths.sound('scrollMenu'));
 					holdTime = 0;
 				}
 			}
@@ -315,7 +315,7 @@ class lBaseOptionsMenu extends GameSubState
 					updateBind(leOption);
 				}
 				leOption.change();
-				FlxG.sound.play(Paths.sound('cancelMenu'));
+				CitroG.sound.play(Paths.sound('cancelMenu'));
 				triggerVibration(Medium);
 				reloadCheckboxes();
 			}
@@ -329,8 +329,8 @@ class lBaseOptionsMenu extends GameSubState
 
 	function bindingKeyUpdate(elapsed:Float)
 	{
-		var cancelHeld:Bool = FlxG.keys.pressed.ESCAPE || FlxG.gamepads.anyPressed(B);
-		var deleteHeld:Bool = FlxG.keys.pressed.BACKSPACE || FlxG.gamepads.anyPressed(BACK);
+		var cancelHeld:Bool = CitroG.keys.pressed.ESCAPE || CitroG.gamepads.anyPressed(B);
+		var deleteHeld:Bool = CitroG.keys.pressed.BACKSPACE || CitroG.gamepads.anyPressed(BACK);
 
 		#if mobile
 		cancelHeld = cancelHeld || touchPad.buttonB.pressed;
@@ -342,7 +342,7 @@ class lBaseOptionsMenu extends GameSubState
 			holdingEsc += elapsed;
 			if (holdingEsc > 0.5)
 			{
-				FlxG.sound.play(Paths.sound('cancelMenu'));
+				CitroG.sound.play(Paths.sound('cancelMenu'));
 				triggerVibration(Medium);
 				closeBinding();
 			}
@@ -355,7 +355,7 @@ class lBaseOptionsMenu extends GameSubState
 				if (!controls.controllerMode) curOption.keys.keyboard = NONE;
 				else curOption.keys.gamepad = NONE;
 				updateBind(!controls.controllerMode ? InputFormatter.getKeyName(NONE) : InputFormatter.getGamepadName(NONE));
-				FlxG.sound.play(Paths.sound('cancelMenu'));
+				CitroG.sound.play(Paths.sound('cancelMenu'));
 				triggerVibration(Medium);
 				closeBinding();
 			}
@@ -367,10 +367,10 @@ class lBaseOptionsMenu extends GameSubState
 
 			if (!controls.controllerMode)
 			{
-				if (FlxG.keys.justPressed.ANY || FlxG.keys.justReleased.ANY)
+				if (CitroG.keys.justPressed.ANY || CitroG.keys.justReleased.ANY)
 				{
-					var keyPressed:FlxKey = cast (FlxG.keys.firstJustPressed(), FlxKey);
-					var keyReleased:FlxKey = cast (FlxG.keys.firstJustReleased(), FlxKey);
+					var keyPressed:CitroKey = cast (CitroG.keys.firstJustPressed(), CitroKey);
+					var keyReleased:CitroKey = cast (CitroG.keys.firstJustReleased(), CitroKey);
 
 					if (keyPressed != NONE && keyPressed != ESCAPE && keyPressed != BACKSPACE)
 					{
@@ -384,20 +384,20 @@ class lBaseOptionsMenu extends GameSubState
 					}
 				}
 			}
-			else if (FlxG.gamepads.anyJustPressed(ANY) || FlxG.gamepads.anyJustPressed(LEFT_TRIGGER) || FlxG.gamepads.anyJustPressed(RIGHT_TRIGGER) || FlxG.gamepads.anyJustReleased(ANY))
+			else if (CitroG.gamepads.anyJustPressed(ANY) || CitroG.gamepads.anyJustPressed(LEFT_TRIGGER) || CitroG.gamepads.anyJustPressed(RIGHT_TRIGGER) || CitroG.gamepads.anyJustReleased(ANY))
 			{
-				var keyPressed:FlxGamepadInputID = NONE;
-				var keyReleased:FlxGamepadInputID = NONE;
+				var keyPressed:CitroGamepadInputID = NONE;
+				var keyReleased:CitroGamepadInputID = NONE;
 
-				if (FlxG.gamepads.anyJustPressed(LEFT_TRIGGER))
+				if (CitroG.gamepads.anyJustPressed(LEFT_TRIGGER))
 					keyPressed = LEFT_TRIGGER;
-				else if (FlxG.gamepads.anyJustPressed(RIGHT_TRIGGER))
+				else if (CitroG.gamepads.anyJustPressed(RIGHT_TRIGGER))
 					keyPressed = RIGHT_TRIGGER;
 				else
 				{
-					for (i in 0...FlxG.gamepads.numActiveGamepads)
+					for (i in 0...CitroG.gamepads.numActiveGamepads)
 					{
-						var gamepad:FlxGamepad = FlxG.gamepads.getByID(i);
+						var gamepad:FlxGamepad = CitroG.gamepads.getByID(i);
 						if (gamepad != null)
 						{
 							keyPressed = gamepad.firstJustPressedID();
@@ -407,12 +407,12 @@ class lBaseOptionsMenu extends GameSubState
 					}
 				}
 
-				if (keyPressed != NONE && keyPressed != FlxGamepadInputID.BACK && keyPressed != FlxGamepadInputID.B)
+				if (keyPressed != NONE && keyPressed != CitroGamepadInputID.BACK && keyPressed != CitroGamepadInputID.B)
 				{
 					changed = true;
 					curOption.keys.gamepad = keyPressed;
 				}
-				else if (keyReleased != NONE && (keyReleased == FlxGamepadInputID.BACK || keyReleased == FlxGamepadInputID.B))
+				else if (keyReleased != NONE && (keyReleased == CitroGamepadInputID.BACK || keyReleased == CitroGamepadInputID.B))
 				{
 					changed = true;
 					curOption.keys.gamepad = keyReleased;
@@ -426,16 +426,16 @@ class lBaseOptionsMenu extends GameSubState
 				{
 					if (curOption.keys.keyboard == null) curOption.keys.keyboard = 'NONE';
 					curOption.setValue(curOption.keys.keyboard);
-					key = InputFormatter.getKeyName(FlxKey.fromString(curOption.keys.keyboard));
+					key = InputFormatter.getKeyName(CitroKey.fromString(curOption.keys.keyboard));
 				}
 				else
 				{
 					if (curOption.keys.gamepad == null) curOption.keys.gamepad = 'NONE';
 					curOption.setValue(curOption.keys.gamepad);
-					key = InputFormatter.getGamepadName(FlxGamepadInputID.fromString(curOption.keys.gamepad));
+					key = InputFormatter.getGamepadName(CitroGamepadInputID.fromString(curOption.keys.gamepad));
 				}
 				updateBind(key);
-				FlxG.sound.play(Paths.sound('confirmMenu'));
+				CitroG.sound.play(Paths.sound('confirmMenu'));
 				triggerVibration(Medium);
 				closeBinding();
 			}
@@ -453,9 +453,9 @@ class lBaseOptionsMenu extends GameSubState
 			if (text == null) text = 'NONE';
 
 			if (!controls.controllerMode)
-				text = InputFormatter.getKeyName(FlxKey.fromString(text));
+				text = InputFormatter.getKeyName(CitroKey.fromString(text));
 			else
-				text = InputFormatter.getGamepadName(FlxGamepadInputID.fromString(text));
+				text = InputFormatter.getGamepadName(CitroGamepadInputID.fromString(text));
 		}
 
 		var bind:AttachedText = cast option.child;
@@ -478,7 +478,7 @@ class lBaseOptionsMenu extends GameSubState
 	{
 		if (!controls.controllerMode) return;
 
-		var gamepad:FlxGamepad = FlxG.gamepads.firstActive;
+		var gamepad:FlxGamepad = CitroG.gamepads.firstActive;
 		var model:FlxGamepadModel = gamepad != null ? gamepad.detectedModel : UNKNOWN;
 		var letter = alpha.letters[0];
 		if (model == PS4)
@@ -557,7 +557,7 @@ class lBaseOptionsMenu extends GameSubState
 		descBox.updateHitbox();
 
 		curOption = optionsArray[curSelected];
-		FlxG.sound.play(Paths.sound('scrollMenu'));
+		CitroG.sound.play(Paths.sound('scrollMenu'));
 
 		if (change != 0) triggerVibration(Short);
 	}
@@ -573,3 +573,6 @@ class lBaseOptionsMenu extends GameSubState
 		#end
 	}
 }
+
+
+

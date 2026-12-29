@@ -3,7 +3,7 @@ package mobile.data;
 import haxe.ds.Map;
 import haxe.Json;
 import haxe.io.Path;
-import openfl.utils.Assets;
+import citro.backend.CitroAssets;
 import flixel.util.FlxSave;
 
 class MobileData
@@ -41,14 +41,14 @@ class MobileData
 		{
 			save.data.buttons = new Array();
 			for (buttons in touchPad)
-				save.data.buttons.push(FlxPoint.get(buttons.x, buttons.y));
+				save.data.buttons.push(CitroPoint.get(buttons.x, buttons.y));
 		}
 		else
 		{
 			var tempCount:Int = 0;
 			for (buttons in touchPad)
 			{
-				save.data.buttons[tempCount] = FlxPoint.get(buttons.x, buttons.y);
+				save.data.buttons[tempCount] = CitroPoint.get(buttons.x, buttons.y);
 				tempCount++;
 			}
 		}
@@ -160,3 +160,6 @@ enum ExtraActions
 	DOUBLE;
 	NONE;
 }
+
+
+

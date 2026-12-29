@@ -4,3 +4,6 @@ class CitroBINObject {
 	public var data:Dynamic = {};
 	public function new() {}
 }
+
+
+

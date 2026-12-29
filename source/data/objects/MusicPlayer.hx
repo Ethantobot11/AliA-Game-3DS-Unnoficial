@@ -23,7 +23,7 @@ class MusicPlayer extends CitroGroup
 	var songBG:FlxSprite;
 	var songTxt:FlxText;
 	var timeTxt:FlxText;
-	var progressBar:FlxBar;
+	var progressBar:CitroBar;
 	var playbackBG:FlxSprite;
 	var playbackSymbols:Array<FlxText> = [];
 	var playbackTxt:FlxText;
@@ -39,7 +39,7 @@ class MusicPlayer extends CitroGroup
 
 		this.instance = instance;
 
-		var xPos:Float = FlxG.width * 0.7;
+		var xPos:Float = CitroG.width * 0.7;
 
 		songBG = new FlxSprite(xPos - 6, 0).makeGraphic(1, 100, 0xFF000000);
 		songBG.alpha = 0.6;
@@ -49,7 +49,7 @@ class MusicPlayer extends CitroGroup
 		playbackBG.alpha = 0.6;
 		add(playbackBG);
 
-		songTxt = new FlxText(FlxG.width * 0.7, 5, 0, "", 32);
+		songTxt = new FlxText(CitroG.width * 0.7, 5, 0, "", 32);
 		songTxt.setFormat(Paths.font("vcr.ttf"), 32, FlxColor.WHITE, RIGHT);
 		add(songTxt);
 
@@ -69,11 +69,11 @@ class MusicPlayer extends CitroGroup
 			add(text);
 		}
 
-		progressBar = new FlxBar(timeTxt.x, timeTxt.y + timeTxt.height, LEFT_TO_RIGHT, Std.int(timeTxt.width), 8, null, "", 0, Math.POSITIVE_INFINITY);
+		progressBar = new CitroBar(timeTxt.x, timeTxt.y + timeTxt.height, LEFT_TO_RIGHT, Std.int(timeTxt.width), 8, null, "", 0, Math.POSITIVE_INFINITY);
 		progressBar.createFilledBar(FlxColor.WHITE, FlxColor.BLACK);
 		add(progressBar);
 
-		playbackTxt = new FlxText(FlxG.width * 0.6, 20, 0, "", 32);
+		playbackTxt = new FlxText(CitroG.width * 0.6, 20, 0, "", 32);
 		playbackTxt.setFormat(Paths.font("vcr.ttf"), 32, FlxColor.WHITE);
 		add(playbackTxt);
 
@@ -103,13 +103,13 @@ class MusicPlayer extends CitroGroup
 
 			pauseOrResume();
 
-			curTime = FlxG.sound.music.time - 1000;
+			curTime = CitroG.sound.music.time - 1000;
 			instance.holdTime = 0;
 
 			if (curTime < 0)
 				curTime = 0;
 
-			FlxG.sound.music.time = curTime;
+			CitroG.sound.music.time = curTime;
 			if (FreeplayState.vocals != null)
 				FreeplayState.vocals.time = curTime;
 		}
@@ -120,13 +120,13 @@ class MusicPlayer extends CitroGroup
 
 			pauseOrResume();
 
-			curTime = FlxG.sound.music.time + 1000;
+			curTime = CitroG.sound.music.time + 1000;
 			instance.holdTime = 0;
 
-			if (curTime > FlxG.sound.music.length)
-				curTime = FlxG.sound.music.length;
+			if (curTime > CitroG.sound.music.length)
+				curTime = CitroG.sound.music.length;
 
-			FlxG.sound.music.time = curTime;
+			CitroG.sound.music.time = curTime;
 			if (FreeplayState.vocals != null)
 				FreeplayState.vocals.time = curTime;
 		}
@@ -141,11 +141,11 @@ class MusicPlayer extends CitroGroup
 				curTime += 40000 * elapsed * (instance.controls.UI_LEFT ? -1 : 1);
 			}
 
-			var difference:Float = Math.abs(curTime - FlxG.sound.music.time);
-			if(curTime + difference > FlxG.sound.music.length) curTime = FlxG.sound.music.length;
+			var difference:Float = Math.abs(curTime - CitroG.sound.music.time);
+			if(curTime + difference > CitroG.sound.music.length) curTime = CitroG.sound.music.length;
 			else if(curTime - difference < 0) curTime = 0;
 
-			FlxG.sound.music.time = curTime;
+			CitroG.sound.music.time = curTime;
 			if (FreeplayState.vocals != null)
 				FreeplayState.vocals.time = curTime;
 
@@ -154,7 +154,7 @@ class MusicPlayer extends CitroGroup
 
 		if(instance.controls.UI_LEFT_R || instance.controls.UI_RIGHT_R)
 		{
-			FlxG.sound.music.time = curTime;
+			CitroG.sound.music.time = curTime;
 			if (FreeplayState.vocals != null)
 				FreeplayState.vocals.time = curTime;
 
@@ -187,13 +187,13 @@ class MusicPlayer extends CitroGroup
 				setPlaybackRate();
 			}
 		}
-		if (FreeplayState.vocals != null && FlxG.sound.music.time > 5)
+		if (FreeplayState.vocals != null && CitroG.sound.music.time > 5)
 		{
-			var difference:Float = Math.abs(FlxG.sound.music.time - FreeplayState.vocals.time);
+			var difference:Float = Math.abs(CitroG.sound.music.time - FreeplayState.vocals.time);
 			if (difference >= 5 && !paused)
 			{
 				pauseOrResume();
-				FreeplayState.vocals.time = FlxG.sound.music.time;
+				FreeplayState.vocals.time = CitroG.sound.music.time;
 				pauseOrResume(true);
 			}
 		}
@@ -205,7 +205,7 @@ class MusicPlayer extends CitroGroup
 			playbackRate = 1;
 			setPlaybackRate();
 
-			FlxG.sound.music.time = 0;
+			CitroG.sound.music.time = 0;
 			if (FreeplayState.vocals != null)
 				FreeplayState.vocals.time = 0;
 
@@ -217,7 +217,7 @@ class MusicPlayer extends CitroGroup
 			playbackRate = 1;
 			setPlaybackRate();
 
-			FlxG.sound.music.time = 0;
+			CitroG.sound.music.time = 0;
 			if (FreeplayState.vocals != null)
 				FreeplayState.vocals.time = 0;
 
@@ -230,14 +230,14 @@ class MusicPlayer extends CitroGroup
 	{
 		if (resume)
 		{
-			FlxG.sound.music.resume();
+			CitroG.sound.music.resume();
 
 			if (FreeplayState.vocals != null)
 				FreeplayState.vocals.resume();
 		}
 		else 
 		{
-			FlxG.sound.music.pause();
+			CitroG.sound.music.pause();
 
 			if (FreeplayState.vocals != null)
 				FreeplayState.vocals.pause();
@@ -247,7 +247,7 @@ class MusicPlayer extends CitroGroup
 
 	public function switchPlayMusic()
 	{
-		FlxG.autoPause = (!playingMusic && ClientPrefs.data.autoPause);
+		CitroG.autoPause = (!playingMusic && ClientPrefs.data.autoPause);
 		active = visible = playingMusic;
 
 		instance.scoreBG.visible = instance.diffText.visible = instance.scoreText.visible = !playingMusic; //Hide Freeplay texts and boxes if playingMusic is true
@@ -269,8 +269,8 @@ class MusicPlayer extends CitroGroup
 				instance.bottomText.text = "Press SPACE to Pause / Press ESCAPE to Exit / Press R to Reset the Song";
 			positionSong();
 			
-			progressBar.setRange(0, FlxG.sound.music.length);
-			progressBar.setParent(FlxG.sound.music, "time");
+			progressBar.setRange(0, CitroG.sound.music.length);
+			progressBar.setParent(CitroG.sound.music, "time");
 			progressBar.numDivisions = 1600;
 
 			updateTimeTxt();
@@ -307,13 +307,13 @@ class MusicPlayer extends CitroGroup
 	{
 		var length:Int = instance.songs[FreeplayState.curSelected].songName.length;
 		var shortName:Bool = length < 5; // Fix for song names like Ugh, Guns
-		songTxt.x = FlxG.width - songTxt.width - 6;
+		songTxt.x = CitroG.width - songTxt.width - 6;
 		if (shortName)
 			songTxt.x -= 10 * length - length;
-		songBG.scale.x = FlxG.width - songTxt.x + 12;
+		songBG.scale.x = CitroG.width - songTxt.x + 12;
 		if (shortName) 
 			songBG.scale.x += 6 * length;
-		songBG.x = FlxG.width - (songBG.scale.x / 2);
+		songBG.x = CitroG.width - (songBG.scale.x / 2);
 		timeTxt.x = Std.int(songBG.x + (songBG.width / 2));
 		timeTxt.x -= timeTxt.width / 2;
 		if (shortName)
@@ -350,25 +350,25 @@ class MusicPlayer extends CitroGroup
 
 	function updateTimeTxt()
 	{
-		var text = FlxStringUtil.formatTime(FlxG.sound.music.time / 1000, false) + ' / ' + FlxStringUtil.formatTime(FlxG.sound.music.length / 1000, false);
+		var text = CitroStringUtil.formatTime(CitroG.sound.music.time / 1000, false) + ' / ' + CitroStringUtil.formatTime(CitroG.sound.music.length / 1000, false);
 		timeTxt.text = '< ' + text + ' >';
 	}
 
 	function setPlaybackRate() 
 	{
-		FlxG.sound.music.pitch = playbackRate;
+		CitroG.sound.music.pitch = playbackRate;
 		if (FreeplayState.vocals != null)
 			FreeplayState.vocals.pitch = playbackRate;
 	}
 
 	function get_playing():Bool 
 	{
-		return FlxG.sound.music.playing;
+		return CitroG.sound.music.playing;
 	}
 
 	function get_paused():Bool 
 	{
-		@:privateAccess return FlxG.sound.music._paused;
+		@:privateAccess return CitroG.sound.music._paused;
 	}
 
 	function set_playbackRate(value:Float):Float 
@@ -381,3 +381,6 @@ class MusicPlayer extends CitroGroup
 		return playbackRate = value;
 	}
 }
+
+
+

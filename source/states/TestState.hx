@@ -1,9 +1,9 @@
 package states;
 
-import flixel.FlxG;
-import flixel.FlxObject;
-import flixel.util.FlxDirectionFlags;
-import flixel.FlxSprite;
+import citro.CitroG;
+import citro.object.CitroObject;
+import citro.backend.CitroDirectionFlags;
+import citro.object.CitroSprite;
 import flixel.text.FlxText;
 import flixel.util.FlxColor;
 import flixel.util.FlxSpriteUtil;
@@ -25,7 +25,7 @@ import data.debug.DiscordRPC;
 import data.scripts.GameEllawyScript;
 #end
 
-import bin.BIN;
+import citro.backend.CitroBIN;
 
 class TestState extends GameState
 {
@@ -65,7 +65,7 @@ class TestState extends GameState
 
 		debugGroup = new FlxTypedGroup<FlxText>();
 		add(debugGroup);
-		FlxG.camera.bgColor = FlxColor.fromRGB(105, 190, 255);
+		CitroG.camera.bgColor = FlxColor.fromRGB(105, 190, 255);
 		backgroundLayers = new FlxTypedGroup<FlxSprite>();
 		add(backgroundLayers);
 
@@ -84,14 +84,14 @@ class TestState extends GameState
 		}
 		loadBinLevel("AliA-Town/MyLevel");
 		if (groundSegments == null || groundSegments.length == 0) {
-			levelStartY = FlxG.height - 48;
+			levelStartY = CitroG.height - 48;
 			groundSegments = new FlxTypedGroup<FlxSprite>();
 			add(groundSegments);
 			for (i in 0...34) {
 				var dirt = new FlxSprite(-2048 + i * 1024, levelStartY);
 				dirt.makeGraphic(1024, 48, FlxColor.fromRGB(130, 78, 42));
 				dirt.immovable = true;
-				dirt.allowCollisions = FlxDirectionFlags.UP;
+				dirt.allowCollisions = CitroDirectionFlags.UP;
 				groundSegments.add(dirt);
 			}
 			testGround = groundSegments.members[0];
@@ -128,20 +128,20 @@ class TestState extends GameState
 			partner.maxMoveSpeed *= 0.85;
 			add(partner);
 		}
-		FlxG.camera.follow(player, LOCKON, 0.05);
-		FlxG.camera.setScrollBounds(0, 10000, 0, FlxG.height);
-		FlxG.camera.deadzone = new flixel.math.FlxRect(
-			(FlxG.width / 2) - 100, 
-			(FlxG.height / 2) - 100, 
+		CitroG.camera.follow(player, LOCKON, 0.05);
+		CitroG.camera.setScrollBounds(0, 10000, 0, CitroG.height);
+		CitroG.camera.deadzone = new flixel.math.CitroRectangle(
+			(CitroG.width / 2) - 100, 
+			(CitroG.height / 2) - 100, 
 			200, 
 			200
 		);
-		var debugText = new FlxText(20, 20, FlxG.width, "TEST STATE - BIN LEVEL LOADER", 24);
+		var debugText = new FlxText(20, 20, CitroG.width, "TEST STATE - BIN LEVEL LOADER", 24);
 		debugText.setFormat(null, 24, FlxColor.WHITE, LEFT, OUTLINE, FlxColor.BLACK);
 		debugText.scrollFactor.set(0, 0);
 		debugGroup.add(debugText);
 
-		FlxG.sound.music.resume();
+		CitroG.sound.music.resume();
 
 		#if mobile
 		addCustomDPad('EXITE', 'PLAY');
@@ -171,7 +171,7 @@ class TestState extends GameState
 			player.velocity.set(0, 0);
 			player.grounded = false;
 			add(player);
-			FlxG.camera.follow(player, LOCKON, 0.05);
+			CitroG.camera.follow(player, LOCKON, 0.05);
 			addTextToDebug("Loaded custom character via Ellawy: " + charName, FlxColor.GREEN);
 		}
 		#end
@@ -181,23 +181,23 @@ class TestState extends GameState
 	{
 		super.update(elapsed);
 		if (player != null && groundSegments != null) {
-			FlxG.collide(player, groundSegments);
+			CitroG.collide(player, groundSegments);
 			player.updateGroundState();
 			
 			if (partner != null) {
-				FlxG.collide(partner, groundSegments);
+				CitroG.collide(partner, groundSegments);
 				partner.updateGroundState();
 				partner.updatePartnerAI(elapsed);
 			}
 		}
 
 		handleInput();
-		if (FlxG.keys.justPressed.ESCAPE || FlxG.keys.justPressed.ENTER || FlxG.keys.justPressed.P
+		if (CitroG.keys.justPressed.ESCAPE || CitroG.keys.justPressed.ENTER || CitroG.keys.justPressed.P
 			#if mobile
 			|| (customDPad != null && customDPad.pauseButton.justPressed)
 			#end
 		) {
-			FlxG.sound.play(Paths.sound('cancel_sound'));
+			CitroG.sound.play(Paths.sound('cancel_sound'));
 			openPauseMenu();
 		}
 	}
@@ -206,11 +206,11 @@ class TestState extends GameState
 	{
 		if (player == null) return;
 
-		var leftPressed:Bool = FlxG.keys.pressed.LEFT || FlxG.keys.pressed.A;
-		var rightPressed:Bool = FlxG.keys.pressed.RIGHT || FlxG.keys.pressed.D;
-		var jumpPressed:Bool = FlxG.keys.justPressed.SPACE || FlxG.keys.justPressed.Z;
-		var upPressed:Bool = FlxG.keys.pressed.UP || FlxG.keys.pressed.W;
-		var downPressed:Bool = FlxG.keys.pressed.DOWN || FlxG.keys.pressed.S;
+		var leftPressed:Bool = CitroG.keys.pressed.LEFT || CitroG.keys.pressed.A;
+		var rightPressed:Bool = CitroG.keys.pressed.RIGHT || CitroG.keys.pressed.D;
+		var jumpPressed:Bool = CitroG.keys.justPressed.SPACE || CitroG.keys.justPressed.Z;
+		var upPressed:Bool = CitroG.keys.pressed.UP || CitroG.keys.pressed.W;
+		var downPressed:Bool = CitroG.keys.pressed.DOWN || CitroG.keys.pressed.S;
 
 		#if mobile
 		if (customDPad != null) {
@@ -321,7 +321,7 @@ class TestState extends GameState
 			}
 			groundSegments = new FlxTypedGroup<FlxSprite>();
 			add(groundSegments);
-			levelStartY = FlxG.height - (rows * tileSize) - 48; 
+			levelStartY = CitroG.height - (rows * tileSize) - 48; 
 			if (levelStartY < 0) levelStartY = 0;
 
 			for (y in 0...rows) {
@@ -345,10 +345,10 @@ class TestState extends GameState
 						tile.makeGraphic(tileSize, tileSize, color);
 						if (tileValue == 2) {
 							tile.immovable = true;
-							tile.allowCollisions = FlxDirectionFlags.UP;
+							tile.allowCollisions = CitroDirectionFlags.UP;
 						} else {
 							tile.immovable = false;
-							tile.allowCollisions = FlxDirectionFlags.NONE;
+							tile.allowCollisions = CitroDirectionFlags.NONE;
 						}
 						
 						groundSegments.add(tile);
@@ -370,7 +370,7 @@ class TestState extends GameState
 	}
 
 	public function openPauseMenu():Void {
-		FlxG.sound.music.pause();
+		CitroG.sound.music.pause();
 		openSubState(new PauseSubState());
 		#if mobile
 		removeCustomDPad();
@@ -378,7 +378,7 @@ class TestState extends GameState
 	}
 
 	override public function closeSubState():Void {
-		FlxG.sound.music.resume();
+		CitroG.sound.music.resume();
 		super.closeSubState();
 		#if mobile
 		addCustomDPad('EXITE', 'PLAY');
@@ -403,3 +403,6 @@ class TestState extends GameState
 		super.destroy();
 	}
 }
+
+
+

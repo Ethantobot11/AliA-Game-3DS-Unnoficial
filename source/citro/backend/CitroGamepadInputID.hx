@@ -18,3 +18,6 @@ class CitroGamepadInputID {
 	public static var DPAD_LEFT:Int = 14;
 	public static var DPAD_RIGHT:Int = 15;
 }
+
+
+

@@ -1,13 +1,13 @@
 package data.debug;
 
 import Sys.sleep;
-import lime.app.Application;
+import citro.backend.CitroApplication;
 import hxdiscord_rpc.Discord;
 import hxdiscord_rpc.Types;
 
-import lime.system.System as LimeSystem;
+import citro.backend.CitroSystem as CitroSystem;
 
-import lime.app.Application;
+import citro.backend.CitroApplication;
 
 class DiscordClient
 {
@@ -147,3 +147,6 @@ class DiscordClient
 	}
 	#end
 }
+
+
+

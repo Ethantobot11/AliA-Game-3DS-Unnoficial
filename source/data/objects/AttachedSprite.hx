@@ -1,6 +1,6 @@
 package data.objects;
 
-class AttachedSprite extends FlxSprite
+class AttachedSprite extends CitroSprite
 {
 	public var sprTracker:FlxSprite;
 	public var xAdd:Float = 0;
@@ -45,3 +45,6 @@ class AttachedSprite extends FlxSprite
 		}
 	}
 }
+
+
+

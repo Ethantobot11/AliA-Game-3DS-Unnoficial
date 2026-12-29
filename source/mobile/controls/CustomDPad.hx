@@ -2,8 +2,8 @@ package mobile.controls;
 
 import mobile.data.MobileInputManager;
 import flixel.util.FlxColor;
-import flixel.FlxSprite;
-import flixel.FlxG;
+import citro.object.CitroSprite;
+import citro.CitroG;
 import flixel.util.FlxSignal.FlxTypedSignal;
 
 // @:access(mobile.controls.TouchButton)
@@ -69,7 +69,7 @@ class CustomDPad extends MobileInputManager implements IMobileControls
 		var customFrames = Paths.getSparrowAtlas('d-pad_' + color , 'mobile');
 
 		var X:Float = 30;
-		var Y:Float = FlxG.height - 370;
+		var Y:Float = CitroG.height - 370;
 		var offset:Float = 30;
 
 		var scalePad:Float = 1;
@@ -134,7 +134,7 @@ class CustomDPad extends MobileInputManager implements IMobileControls
 		buttonUp = createCustomButton(X + 90, Y + 65, 0.5, 0.5, 'null0000', [MobileInputID.GAME_UP, MobileInputID.UP, MobileInputID.UP2], customFrames);
 		buttonRight = createCustomButton(X + 170, Y + 150, 0.5, 0.5, 'null0000', [MobileInputID.GAME_RIGHT, MobileInputID.RIGHT, MobileInputID.RIGHT2], customFrames);
 
-		jumpBG = new TouchButton(X + (FlxG.width - 277), Y + 170, []);
+		jumpBG = new TouchButton(X + (CitroG.width - 277), Y + 170, []);
 		if (customFrames != null)
 		{
 			jumpBG.frames = customFrames;
@@ -161,7 +161,7 @@ class CustomDPad extends MobileInputManager implements IMobileControls
 		jumpPad.alpha = ClientPrefs.data.controlsAlpha;
 		jumpPad.antialiasing = ClientPrefs.data.antialiasing;
 
-		powerBG = new TouchButton(X + (FlxG.width - 165), Y + 60, []);
+		powerBG = new TouchButton(X + (CitroG.width - 165), Y + 60, []);
 		if (customFrames != null)
 		{
 			powerBG.frames = customFrames;
@@ -201,7 +201,7 @@ class CustomDPad extends MobileInputManager implements IMobileControls
 		backPad.alpha = ClientPrefs.data.controlsAlpha;
 		backPad.antialiasing = ClientPrefs.data.antialiasing;
 
-		pausePad = new TouchButton(X + (FlxG.width - 145), Y - 340, []);
+		pausePad = new TouchButton(X + (CitroG.width - 145), Y - 340, []);
 		if (customFrames != null)
 		{
 			pausePad.frames = customFrames;
@@ -370,3 +370,6 @@ class CustomDPad extends MobileInputManager implements IMobileControls
 		onButtonDown.destroy();
 	}
 }
+
+
+

@@ -1,10 +1,10 @@
 package mobile.data.debug;
 
 #if android
-import lime.system.JNI;
+import citro.backend.CitroJNI;
 #end
 
-import flixel.FlxG;
+import citro.CitroG;
 
 enum VibrationPattern {
     Short;
@@ -128,13 +128,16 @@ class Vibration {
     }
 
     static function save():Void {
-        FlxG.save.data.vibrationEnabled = enabled;
-        FlxG.save.flush();
+        CitroG.save.data.vibrationEnabled = enabled;
+        CitroG.save.flush();
     }
 
     static function load():Void {
-        if (FlxG.save.data.vibrationEnabled != null) {
-            enabled = FlxG.save.data.vibrationEnabled;
+        if (CitroG.save.data.vibrationEnabled != null) {
+            enabled = CitroG.save.data.vibrationEnabled;
         }
     }
 }
+
+
+

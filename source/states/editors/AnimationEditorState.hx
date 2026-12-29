@@ -1,7 +1,7 @@
 package states.editors;
 
-import flixel.FlxG;
-import flixel.FlxSprite;
+import citro.CitroG;
+import citro.object.CitroSprite;
 import flixel.text.FlxText;
 import flixel.util.FlxColor;
 import flixel.group.FlxGroup.FlxTypedGroup;
@@ -43,17 +43,17 @@ class AnimationEditorState extends GameState
 	override public function create():Void
 	{
 		super.create();
-		FlxG.camera.bgColor = 0xFF101722;
-		add(new FlxSprite().makeGraphic(FlxG.width, FlxG.height, 0xFF101722));
-		add(new FlxSprite(0, 0).makeGraphic(FlxG.width, 54, 0xFF263449));
-		var title = new FlxText(16, 14, FlxG.width - 32, "ANIMATION WORKSPACE", 21);
+		CitroG.camera.bgColor = 0xFF101722;
+		add(new FlxSprite().makeGraphic(CitroG.width, CitroG.height, 0xFF101722));
+		add(new FlxSprite(0, 0).makeGraphic(CitroG.width, 54, 0xFF263449));
+		var title = new FlxText(16, 14, CitroG.width - 32, "ANIMATION WORKSPACE", 21);
 		title.setFormat(null, 21, FlxColor.WHITE, LEFT);
 		add(title);
 
-		var leftW = Std.int(FlxG.width * 0.36);
-		add(new FlxSprite(10, 64).makeGraphic(leftW, FlxG.height - 120, 0xFF1B2736));
-		add(new AUIBox(10, 64, leftW, FlxG.height - 120, "ANIMATIONS"));
-		add(new AUIBox(leftW + 20, 64, FlxG.width - leftW - 30, FlxG.height - 120, "FRAME PREVIEW"));
+		var leftW = Std.int(CitroG.width * 0.36);
+		add(new FlxSprite(10, 64).makeGraphic(leftW, CitroG.height - 120, 0xFF1B2736));
+		add(new AUIBox(10, 64, leftW, CitroG.height - 120, "ANIMATIONS"));
+		add(new AUIBox(leftW + 20, 64, CitroG.width - leftW - 30, CitroG.height - 120, "FRAME PREVIEW"));
 		addAction("ADD", addAnimation, 0);
 		addAction("REMOVE", removeAnimation, 1);
 		addAction("SAVE", save, 2);
@@ -64,10 +64,10 @@ class AnimationEditorState extends GameState
 
 		preview = new FlxSprite();
 		add(preview);
-		details = new FlxText(leftW + 34, FlxG.height - 145, FlxG.width - leftW - 50, "", 13);
+		details = new FlxText(leftW + 34, CitroG.height - 145, CitroG.width - leftW - 50, "", 13);
 		details.setFormat(null, 13, FlxColor.WHITE, LEFT);
 		add(details);
-		status = new FlxText(14, FlxG.height - 28, FlxG.width - 28, "UP/DOWN Animation  |  LEFT/RIGHT FPS  |  L Loop  |  S Save  |  BACK Return", 11);
+		status = new FlxText(14, CitroG.height - 28, CitroG.width - 28, "UP/DOWN Animation  |  LEFT/RIGHT FPS  |  L Loop  |  S Save  |  BACK Return", 11);
 		status.setFormat(null, 11, 0xFF9EADC2, CENTER);
 		add(status);
 
@@ -83,7 +83,7 @@ class AnimationEditorState extends GameState
 	private function addAction(label:String, callback:Void->Void, index:Int):Void
 	{
 		var x = 18 + index * 92;
-		var y = FlxG.height - 66;
+		var y = CitroG.height - 66;
 		var button = new AUIButton(x, y, 84, 28, label, callback);
 		actionButtons.push(button);
 		add(button);
@@ -173,9 +173,9 @@ class AnimationEditorState extends GameState
 	{
 		rows.clear();
 		rowLabels.clear();
-		var leftW = Std.int(FlxG.width * 0.36);
+		var leftW = Std.int(CitroG.width * 0.36);
 		var rowH = 32;
-		var maxRows = Std.int((FlxG.height - 158) / rowH);
+		var maxRows = Std.int((CitroG.height - 158) / rowH);
 		var start = Std.int(Math.max(0, Math.min(selectedAnimation - maxRows + 1, animations.length - maxRows)));
 		for (i in start...Std.int(Math.min(animations.length, start + maxRows)))
 		{
@@ -229,8 +229,8 @@ class AnimationEditorState extends GameState
 				+ "\nScale: " + scaleValue;
 		}
 		else details.text = "No animations in this character definition.";
-		preview.x = (FlxG.width + Std.int(FlxG.width * 0.36)) * 0.5 - preview.width * 0.5;
-		preview.y = FlxG.height * 0.32 - preview.height * 0.5;
+		preview.x = (CitroG.width + Std.int(CitroG.width * 0.36)) * 0.5 - preview.width * 0.5;
+		preview.y = CitroG.height * 0.32 - preview.height * 0.5;
 		add(preview);
 	}
 
@@ -320,10 +320,13 @@ class AnimationEditorState extends GameState
 		}
 		if (controls.GAME_LEFT_P) changeFPS(-1);
 		else if (controls.GAME_RIGHT_P) changeFPS(1);
-		if (FlxG.keys.justPressed.L) toggleLoop();
-		if (FlxG.keys.justPressed.N) addAnimation();
-		if (FlxG.keys.justPressed.DELETE || FlxG.keys.justPressed.BACKSPACE) removeAnimation();
-		if (FlxG.keys.justPressed.S) save();
+		if (CitroG.keys.justPressed.L) toggleLoop();
+		if (CitroG.keys.justPressed.N) addAnimation();
+		if (CitroG.keys.justPressed.DELETE || CitroG.keys.justPressed.BACKSPACE) removeAnimation();
+		if (CitroG.keys.justPressed.S) save();
 		if (controls.BACK) GameState.switchState(new EditorState());
 	}
 }
+
+
+

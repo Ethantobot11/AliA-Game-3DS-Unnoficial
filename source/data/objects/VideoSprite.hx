@@ -1,12 +1,12 @@
 package data.objects;
 
-import flixel.addons.display.FlxPieDial;
+import citro.backend.CitroPieDial;
 
 #if hxvlc
 import hxvlc.flixel.FlxVideoSprite;
 #end
 
-class VideoSprite extends FlxSpriteGroup {
+class VideoSprite extends CitroSpriteGroup {
 	#if VIDEOS_ALLOWED
 	public var finishCallback:Void->Void = null;
 	public var onSkip:Void->Void = null;
@@ -14,7 +14,7 @@ class VideoSprite extends FlxSpriteGroup {
 	final _timeToSkip:Float = 1;
 	public var holdingTime:Float = 0;
 	public var videoSprite:FlxVideoSprite;
-	public var skipSprite:FlxPieDial;
+	public var skipSprite:CitroPieDial;
 	public var cover:FlxSprite;
 	public var canSkip(default, set):Bool = false;
 
@@ -27,13 +27,13 @@ class VideoSprite extends FlxSpriteGroup {
 
 		this.videoName = videoName;
 		scrollFactor.set();
-		cameras = [FlxG.cameras.list[FlxG.cameras.list.length - 1]];
+		cameras = [CitroG.cameras.list[CitroG.cameras.list.length - 1]];
 
 		waiting = isWaiting;
 		if(!waiting)
 		{
 			cover = new FlxSprite().makeGraphic(1, 1, FlxColor.BLACK);
-			cover.scale.set(FlxG.width + 100, FlxG.height + 100);
+			cover.scale.set(CitroG.width + 100, CitroG.height + 100);
 			cover.screenCenter();
 			cover.scrollFactor.set();
 			add(cover);
@@ -55,10 +55,10 @@ class VideoSprite extends FlxSpriteGroup {
 			var wd:Int = videoSprite.bitmap.formatWidth;
 			var hg:Int = videoSprite.bitmap.formatHeight;
 			trace('Video Resolution: ${wd}x${hg}');
-			videoSprite.scale.set(FlxG.width / wd, FlxG.height / hg);
+			videoSprite.scale.set(CitroG.width / wd, CitroG.height / hg);
 			#end
 			*/
-			videoSprite.setGraphicSize(FlxG.width);
+			videoSprite.setGraphicSize(CitroG.width);
 			videoSprite.updateHitbox();
 			videoSprite.screenCenter();
 		});
@@ -83,13 +83,13 @@ class VideoSprite extends FlxSpriteGroup {
 		finishCallback = null;
 		onSkip = null;
 
-		if(FlxG.state != null)
+		if(CitroG.state != null)
 		{
-			if(FlxG.state.members.contains(this))
-				FlxG.state.remove(this);
+			if(CitroG.state.members.contains(this))
+				CitroG.state.remove(this);
 
-			if(FlxG.state.subState != null && FlxG.state.subState.members.contains(this))
-				FlxG.state.subState.remove(this);
+			if(CitroG.state.subState != null && CitroG.state.subState.members.contains(this))
+				CitroG.state.subState.remove(this);
 		}
 		super.destroy();
 		alreadyDestroyed = true;
@@ -138,10 +138,10 @@ class VideoSprite extends FlxSpriteGroup {
 		{
 			if(skipSprite == null)
 			{
-				skipSprite = new FlxPieDial(0, 0, 40, FlxColor.WHITE, 40, true, 24);
+				skipSprite = new CitroPieDial(0, 0, 40, FlxColor.WHITE, 40, true, 24);
 				skipSprite.replaceColor(FlxColor.BLACK, FlxColor.TRANSPARENT);
-				skipSprite.x = FlxG.width - (skipSprite.width + 80);
-				skipSprite.y = FlxG.height - (skipSprite.height + 72);
+				skipSprite.x = CitroG.width - (skipSprite.width + 80);
+				skipSprite.y = CitroG.height - (skipSprite.height + 72);
 				skipSprite.amount = 0;
 				add(skipSprite);
 			}
@@ -168,3 +168,6 @@ class VideoSprite extends FlxSpriteGroup {
 	public function pause() videoSprite?.pause();
 	#end
 }
+
+
+

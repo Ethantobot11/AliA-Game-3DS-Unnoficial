@@ -33,7 +33,7 @@ typedef AnimArray = {
 	var indices:Array<Int>;
 }
 
-class Player extends FlxSprite
+class Player extends CitroSprite
 {
 	public static final DEFAULT_CHARACTER:String = 'Ellawy';
 
@@ -212,7 +212,7 @@ class Player extends FlxSprite
 		
 		    try {
 		        if (frames == null) {
-		            var spriteMap:FlxAtlasFrames = Paths.getCharacterSparrowAtlas(assetKey, false);
+		            var spriteMap:CitroAtlasFrames = Paths.getCharacterSparrowAtlas(assetKey, false);
 		            if (spriteMap != null) {
 		                frames = spriteMap;
 		                trace('[Player] SUCCESS: Atlas loaded for "$assetKey"');
@@ -243,7 +243,7 @@ class Player extends FlxSprite
 		maxVelocity.y = maxFallSpeed;
 		drag.x = moveFriction;
 		immovable = false;
-		allowCollisions = FlxDirectionFlags.ANY;
+		allowCollisions = CitroDirectionFlags.ANY;
 	}
 
 	public function moveCharacter(direction:Float, jumpPressed:Bool, upPressed:Bool, downPressed:Bool, powerPressed:Bool):Void
@@ -255,7 +255,7 @@ class Player extends FlxSprite
 		if (!canMove)
 		{
 			isBoosting = false;
-			boostEnergy = Math.min(maxBoostEnergy, boostEnergy + boostRechargeRate * FlxG.elapsed);
+			boostEnergy = Math.min(maxBoostEnergy, boostEnergy + boostRechargeRate * CitroG.elapsed);
 			maxVelocity.x = maxMoveSpeed;
 			stopHorizontalMovement();
 			updateMovementAnimation(upPressed, downPressed, jumpPressed, powerPressed);
@@ -273,13 +273,13 @@ class Player extends FlxSprite
 
 		isBoosting = powerPressed && direction != 0 && boostEnergy > 0;
 		if (isBoosting)
-			boostEnergy = Math.max(0, boostEnergy - boostDrainRate * FlxG.elapsed);
+			boostEnergy = Math.max(0, boostEnergy - boostDrainRate * CitroG.elapsed);
 		else
-			boostEnergy = Math.min(maxBoostEnergy, boostEnergy + boostRechargeRate * FlxG.elapsed);
+			boostEnergy = Math.min(maxBoostEnergy, boostEnergy + boostRechargeRate * CitroG.elapsed);
 		var targetMoveSpeed:Float = isBoosting ? maxMoveSpeed * boostSpeedMultiplier : moveSpeed;
 		maxVelocity.x = isBoosting ? maxMoveSpeed * boostSpeedMultiplier : maxMoveSpeed;
 
-		var isOnGround:Bool = grounded || isTouching(FlxDirectionFlags.FLOOR);
+		var isOnGround:Bool = grounded || isTouching(CitroDirectionFlags.FLOOR);
 		if (isOnGround && Math.abs(velocity.x) <= 20)
 		{
 			if (downPressed && jumpPressed) {
@@ -316,14 +316,14 @@ class Player extends FlxSprite
 		if (!isSpindashing)
 		{
 			if (direction != 0) {
-				var accelerationBlend:Float = 1 - Math.exp(-moveAcceleration * FlxG.elapsed / Math.max(targetMoveSpeed, 1));
+				var accelerationBlend:Float = 1 - Math.exp(-moveAcceleration * CitroG.elapsed / Math.max(targetMoveSpeed, 1));
 				velocity.x = FlxMath.lerp(velocity.x, direction * targetMoveSpeed, accelerationBlend);
 			} else {
 				if (velocity.x > 0) {
-					velocity.x -= moveFriction * FlxG.elapsed;
+					velocity.x -= moveFriction * CitroG.elapsed;
 					if (velocity.x < 0) velocity.x = 0;
 				} else if (velocity.x < 0) {
-					velocity.x += moveFriction * FlxG.elapsed;
+					velocity.x += moveFriction * CitroG.elapsed;
 					if (velocity.x > 0) velocity.x = 0;
 				}
 			}
@@ -340,17 +340,17 @@ class Player extends FlxSprite
 		}
 
 		if (velocity.x > 0) {
-			velocity.x -= moveFriction * FlxG.elapsed;
+			velocity.x -= moveFriction * CitroG.elapsed;
 			if (velocity.x < 0) velocity.x = 0;
 		} else {
-			velocity.x += moveFriction * FlxG.elapsed;
+			velocity.x += moveFriction * CitroG.elapsed;
 			if (velocity.x > 0) velocity.x = 0;
 		}
 	}
 
 	public function updateMovementAnimation(upPressed:Bool, downPressed:Bool, jumpPressed:Bool, powerPressed:Bool):Void
 	{
-		var isOnGround:Bool = grounded || isTouching(FlxDirectionFlags.FLOOR);
+		var isOnGround:Bool = grounded || isTouching(CitroDirectionFlags.FLOOR);
 	
 		if (isSpindashing || (isOnGround && Math.abs(velocity.x) > moveSpeed))
 		{
@@ -416,7 +416,7 @@ class Player extends FlxSprite
 
 	public function updateGroundState():Void
 	{
-		grounded = isTouching(FlxDirectionFlags.FLOOR) || touching.has(FlxDirectionFlags.FLOOR);
+		grounded = isTouching(CitroDirectionFlags.FLOOR) || touching.has(CitroDirectionFlags.FLOOR);
 		if (grounded) {
 			isJumping = false;
 			hasJumped = false;
@@ -466,7 +466,7 @@ class Player extends FlxSprite
 		}
 
 		if (velocity.y > maxFallSpeed) velocity.y = maxFallSpeed;
-		if (Math.abs(velocity.x) <= 10 && (grounded || isTouching(FlxDirectionFlags.FLOOR)))
+		if (Math.abs(velocity.x) <= 10 && (grounded || isTouching(CitroDirectionFlags.FLOOR)))
 			idleTimer += elapsed;
 		else
 			idleTimer = 0;
@@ -485,7 +485,7 @@ class Player extends FlxSprite
 		{
 			y = top - height;
 			velocity.y = 0;
-			touching |= FlxDirectionFlags.FLOOR;
+			touching |= CitroDirectionFlags.FLOOR;
 		}
 	}
 
@@ -497,7 +497,7 @@ class Player extends FlxSprite
 	    var myCenterX:Float = x + width * 0.5;
 	    var targetCenterX:Float = followTarget.x + followTarget.width * 0.5;
 	    var centerDiff:Float = targetCenterX - myCenterX;
-	    var isOnGround:Bool = grounded || isTouching(FlxDirectionFlags.FLOOR);
+	    var isOnGround:Bool = grounded || isTouching(CitroDirectionFlags.FLOOR);
 	    if (centerDiff < -partnerFlipDeadzone) flipX = true;
 	    else if (centerDiff > partnerFlipDeadzone) flipX = false;
 	    var targetMoving:Bool = Math.abs(followTarget.velocity.x) > 60;
@@ -570,7 +570,7 @@ class Player extends FlxSprite
 	    }
 
 	    var heightDiff:Float = y - followTarget.y;
-	    var targetInAir:Bool = !followTarget.grounded && !followTarget.isTouching(FlxDirectionFlags.FLOOR);
+	    var targetInAir:Bool = !followTarget.grounded && !followTarget.isTouching(CitroDirectionFlags.FLOOR);
 	    if (isOnGround && partnerJumpCooldown <= 0 && !isSpindashing
 	        && (targetInAir || heightDiff < -80)
 	        && Math.abs(centerDiff) < 240 && heightDiff < 170 && heightDiff > -60)
@@ -594,3 +594,6 @@ class Player extends FlxSprite
 	    spindashCharge = 0;
 	}
 }
+
+
+

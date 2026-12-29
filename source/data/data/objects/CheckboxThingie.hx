@@ -73,3 +73,5 @@ class CheckboxThingie extends CitroAnimate
 		return result;
 	}
 }
+
+

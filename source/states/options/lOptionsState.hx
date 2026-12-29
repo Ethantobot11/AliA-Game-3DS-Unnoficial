@@ -1,6 +1,6 @@
 package states.options;
 
-import flixel.FlxG;
+import citro.CitroG;
 import flixel.text.FlxText;
 import flixel.util.FlxColor;
 
@@ -37,14 +37,14 @@ class lOptionsState extends GameState
         var bg:FlxSprite = new FlxSprite(0, 0).loadGraphic(Paths.image('menus/Options/background'));
 		add(bg);
 
-        text = new FlxText(0, 0, FlxG.width, '', 24);
+        text = new FlxText(0, 0, CitroG.width, '', 24);
         text.setFormat(null, 24, FlxColor.WHITE, CENTER);
         add(text);
 
         refresh();
 
-		if (FlxG.sound.music == null)
-			FlxG.sound.playMusic(Paths.music('menus/menu'));
+		if (CitroG.sound.music == null)
+			CitroG.sound.playMusic(Paths.music('menus/menu'));
 
 		#if mobile
 		addCustomDPad('EXITE', 'MENU');
@@ -56,8 +56,8 @@ class lOptionsState extends GameState
     {
         super.update(elapsed);
 
-		if (FlxG.sound.music == null)
-			FlxG.sound.playMusic(Paths.music('menus/menu'));
+		if (CitroG.sound.music == null)
+			CitroG.sound.playMusic(Paths.music('menus/menu'));
 
         if (controls.UI_UP_P)
 		{
@@ -66,7 +66,7 @@ class lOptionsState extends GameState
 			if (selected < 0)
 				selected = options.length - 1;
 
-			FlxG.sound.play(Paths.sound('scroll_sound'));
+			CitroG.sound.play(Paths.sound('scroll_sound'));
 
 			refresh();
 		}
@@ -78,20 +78,20 @@ class lOptionsState extends GameState
 			if (selected >= options.length)
 				selected = 0;
 
-			FlxG.sound.play(Paths.sound('scroll_sound'));
+			CitroG.sound.play(Paths.sound('scroll_sound'));
 
 			refresh();
 		}
 
         if (controls.ACCEPT)
         {
-			FlxG.sound.play(Paths.sound('confirm_sound'));
+			CitroG.sound.play(Paths.sound('confirm_sound'));
             activate();
         }
 
         if (controls.BACK)
         {
-			FlxG.sound.play(Paths.sound('cancel_sound'));
+			CitroG.sound.play(Paths.sound('cancel_sound'));
             GameState.switchState(new MenuState());
         }
     }
@@ -160,7 +160,7 @@ class lOptionsState extends GameState
                 message =
                     'AUDIO\n\n' +
                     'Master volume: ' +
-                    Std.int(FlxG.sound.volume * 100) +
+                    Std.int(CitroG.sound.volume * 100) +
                     '%';
 
             case 'Gameplay':
@@ -202,3 +202,6 @@ class lOptionsState extends GameState
         text.screenCenter();
     }
 }
+
+
+

@@ -1,15 +1,15 @@
 package data.backend;
 
-import bin.BIN;
-import bin.BINValue;
-import bin.BINObject;
-import flixel.FlxG;
-import flixel.FlxSprite;
-import flixel.addons.display.FlxBackdrop;
-import flixel.util.FlxAxes;
+import citro.backend.CitroBIN;
+import citro.backend.CitroBINValue;
+import citro.backend.CitroBINObject;
+import citro.CitroG;
+import citro.object.CitroSprite;
+import citro.backend.CitroBackdrop;
+import citro.backend.CitroAxes;
 import flixel.util.FlxColor;
 import flixel.group.FlxGroup.FlxTypedGroup;
-import openfl.utils.Assets;
+import citro.backend.CitroAssets;
 import data.scripts.GameEllawyScript;
 import haxe.io.Bytes;
 
@@ -200,10 +200,10 @@ class StageData
 				var sprite:FlxSprite;
 				if (data.isMultiple)
 				{
-					// FlxBackdrop repeats horizontally forever; no copy count or world-width limit.
-					var backdrop = new FlxBackdrop();
+					// CitroBackdrop repeats horizontally forever; no copy count or world-width limit.
+					var backdrop = new CitroBackdrop();
 					backdrop.loadGraphic(Paths.image(imageKey));
-					backdrop.repeatAxes = FlxAxes.X;
+					backdrop.repeatAxes = CitroAxes.X;
 					sprite = backdrop;
 				}
 				else
@@ -215,7 +215,7 @@ class StageData
 				sprite.scrollFactor.set(data.scrollX / 1000, data.scrollY / 1000);
 				sprite.scale.set(Math.max(0.01, data.scaleX / 1000), Math.max(0.01, data.scaleY / 1000));
 				sprite.updateHitbox();
-				sprite.allowCollisions = flixel.util.FlxDirectionFlags.NONE;
+				sprite.allowCollisions = flixel.util.CitroDirectionFlags.NONE;
 				group.add(sprite);
 				hasLoadedLevelImages = true;
 
@@ -227,7 +227,7 @@ class StageData
 					floorCollider.makeGraphic(floorWidth, 16, FlxColor.TRANSPARENT);
 					floorCollider.visible = false;
 					floorCollider.immovable = true;
-					floorCollider.allowCollisions = flixel.util.FlxDirectionFlags.UP;
+					floorCollider.allowCollisions = flixel.util.CitroDirectionFlags.UP;
 				}
 			}
 			catch (e:Dynamic) trace("[StageData] Missing level image " + imageKey + ": " + Std.string(e));
@@ -349,7 +349,7 @@ class LevelBin
 			sprite.scrollFactor.set(data.scrollX / 1000, data.scrollY / 1000);
 			sprite.scale.set(Math.max(0.01, data.scaleX / 1000), Math.max(0.01, data.scaleY / 1000));
 			sprite.updateHitbox();
-			sprite.allowCollisions = flixel.util.FlxDirectionFlags.NONE;
+			sprite.allowCollisions = flixel.util.CitroDirectionFlags.NONE;
 			group.add(sprite);
 			StageData.hasLoadedLevelImages = true;
 		}
@@ -367,4 +367,7 @@ class LevelBin
 		}
 	}
 }
+
+
+
 

@@ -8,3 +8,6 @@ class CitroDirectionFlags {
 	public static var DOWN:Int = 8;
 	public static var ANY:Int = 15;
 }
+
+
+

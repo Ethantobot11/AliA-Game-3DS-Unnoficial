@@ -1,20 +1,20 @@
 package states;
 
-import flixel.input.keyboard.FlxKey;
-import flixel.addons.transition.FlxTransitionableState;
-import flixel.graphics.frames.FlxAtlasFrames;
+import citro.backend.CitroKey;
+import citro.backend.CitroTransitionableState;
+import citro.backend.CitroAtlasFrames;
 import flixel.graphics.frames.FlxFrame;
 import flixel.group.FlxGroup;
-import flixel.input.gamepad.FlxGamepad;
+import citro.backend.CitroGamepad;
 import haxe.Json;
 
-import flixel.addons.display.FlxBackdrop;
+import citro.backend.CitroBackdrop;
 import flixel.addons.display.FlxGridOverlay;
 
 import openfl.Assets;
-import openfl.utils.Assets as OpenFlAssets;
+import citro.backend.CitroAssets as CitroAssets;
 import openfl.display.Bitmap;
-import openfl.display.BitmapData;
+import citro.backend.CitroBitmapData;
 
 import states.MenuState;
 
@@ -25,9 +25,9 @@ import hxvlc.impl.Instance;
 
 class lTitleState extends GameState
 {
-    public static var muteKeys:Array<FlxKey> = [FlxKey.ZERO];
-	public static var volumeDownKeys:Array<FlxKey> = [FlxKey.NUMPADMINUS, FlxKey.MINUS];
-	public static var volumeUpKeys:Array<FlxKey> = [FlxKey.NUMPADPLUS, FlxKey.PLUS];
+    public static var muteKeys:Array<CitroKey> = [CitroKey.ZERO];
+	public static var volumeDownKeys:Array<CitroKey> = [CitroKey.NUMPADMINUS, CitroKey.MINUS];
+	public static var volumeUpKeys:Array<CitroKey> = [CitroKey.NUMPADPLUS, CitroKey.PLUS];
     public var initialized:Bool = false;
 	// public var startIntro:Bool = false;
 
@@ -56,7 +56,7 @@ class lTitleState extends GameState
         press.text = "Press Any Button";
 		#end
 
-        FlxG.sound.play(Paths.music('themes/start_nice'));
+        CitroG.sound.play(Paths.music('themes/start_nice'));
 
         new FlxTimer().start(1, function(tmr:FlxTimer)
         {
@@ -71,13 +71,13 @@ class lTitleState extends GameState
 		#if VIDEOS_ALLOWED
         if (videoSprite != null)
         {
-            if (FlxG.keys.justPressed.SPACE)
+            if (CitroG.keys.justPressed.SPACE)
                 videoSprite.togglePaused();
         }
 		#end
 
-        if (FlxG.keys.justPressed.ANY || FlxG.mouse.justPressed) {
-			FlxG.sound.play(Paths.sound('confirm_sound'));
+        if (CitroG.keys.justPressed.ANY || CitroG.mouse.justPressed) {
+			CitroG.sound.play(Paths.sound('confirm_sound'));
             GameState.switchState(new MenuState());
         }
     }
@@ -95,7 +95,7 @@ class lTitleState extends GameState
         }
 
         if (!fileExists) {
-            FlxG.log.warn('Couldnt find video file: ' + filepath);
+            CitroG.log.warn('Couldnt find video file: ' + filepath);
             return;
         }
 
@@ -114,7 +114,7 @@ class lTitleState extends GameState
         {
             if (videoSprite.bitmap != null && videoSprite.bitmap.bitmapData != null)
             {
-                final scale:Float = Math.min(FlxG.width / videoSprite.bitmap.bitmapData.width, FlxG.height / videoSprite.bitmap.bitmapData.height);
+                final scale:Float = Math.min(CitroG.width / videoSprite.bitmap.bitmapData.width, CitroG.height / videoSprite.bitmap.bitmapData.height);
 
                 videoSprite.setGraphicSize(videoSprite.bitmap.bitmapData.width * scale, videoSprite.bitmap.bitmapData.height * scale);
                 videoSprite.updateHitbox();
@@ -126,3 +126,6 @@ class lTitleState extends GameState
 		#end
     }
 }
+
+
+

@@ -148,7 +148,7 @@ class PlayState extends GameState
 		levelData = LevelBin.load(curStage);
 
 		// Load the selected level from .ellawy; .bin is only a legacy fallback.
-		FlxG.camera.bgColor = FlxColor.BLACK;
+		CitroG.camera.bgColor = FlxColor.BLACK;
 		backgroundLayers = new FlxTypedGroup<FlxSprite>();
 		add(backgroundLayers);
 
@@ -168,7 +168,7 @@ class PlayState extends GameState
 
 		if (packedFloor != null) {
 			packedFloor.immovable = true;
-			packedFloor.allowCollisions = FlxDirectionFlags.UP; 
+			packedFloor.allowCollisions = CitroDirectionFlags.UP; 
 			
 			groundSegments.add(packedFloor);
 			testGround = packedFloor;
@@ -178,7 +178,7 @@ class PlayState extends GameState
 			var floor = new FlxSprite(0, groundY);
 			floor.makeGraphic(Std.int(worldWidth), 24, FlxColor.TRANSPARENT);
 			floor.immovable = true;
-			floor.allowCollisions = FlxDirectionFlags.UP;
+			floor.allowCollisions = CitroDirectionFlags.UP;
 			groundSegments.add(floor);
 			testGround = floor;
 		}
@@ -205,7 +205,7 @@ class PlayState extends GameState
 		if (!hasCustomSpawn) player.y = groundY - player.height;
 		player.velocity.set(0, 0);
 		player.grounded = !hasCustomSpawn;
-		if (!hasCustomSpawn) player.touching = FlxDirectionFlags.FLOOR;
+		if (!hasCustomSpawn) player.touching = CitroDirectionFlags.FLOOR;
 		add(player);
 
 		if (partnerChar != "") {
@@ -215,7 +215,7 @@ class PlayState extends GameState
 			partner.y = groundY - partner.height;
 			partner.velocity.set(0, 0);
 			partner.grounded = true;
-			partner.touching = FlxDirectionFlags.FLOOR;
+			partner.touching = CitroDirectionFlags.FLOOR;
 			
 			partner.moveSpeed *= 0.75;
 			partner.maxMoveSpeed *= 0.80;
@@ -224,15 +224,15 @@ class PlayState extends GameState
 			add(partner);
 		}
 
-		FlxG.camera.follow(player, LOCKON, 0.05);
-		FlxG.camera.setScrollBounds(0, worldWidth, 0, FlxG.height);
-		FlxG.camera.zoom = levelData.cameraZoom / 1000;
+		CitroG.camera.follow(player, LOCKON, 0.05);
+		CitroG.camera.setScrollBounds(0, worldWidth, 0, CitroG.height);
+		CitroG.camera.zoom = levelData.cameraZoom / 1000;
 
 		var deadzoneWidth = levelData.cameraDeadzoneWidth > 0 ? levelData.cameraDeadzoneWidth : 200;
 		var deadzoneHeight = levelData.cameraDeadzoneHeight > 0 ? levelData.cameraDeadzoneHeight : 200;
-		FlxG.camera.deadzone = new flixel.math.FlxRect(
-			(FlxG.width / 2) - (deadzoneWidth / 2),
-			(FlxG.height / 2) - (deadzoneHeight / 2),
+		CitroG.camera.deadzone = new flixel.math.CitroRectangle(
+			(CitroG.width / 2) - (deadzoneWidth / 2),
+			(CitroG.height / 2) - (deadzoneHeight / 2),
 			deadzoneWidth,
 			deadzoneHeight
 		);
@@ -244,44 +244,44 @@ class PlayState extends GameState
 		score = new FlxText(hudX, hudY, 150, "SCORE:  0", 16);
 		score.setFormat(null, 16, FlxColor.WHITE, LEFT, OUTLINE, FlxColor.BLACK);
 		score.scrollFactor.set(0, 0);
-		score.cameras = [FlxG.camera];
+		score.cameras = [CitroG.camera];
 		debugGroup.add(score);
 
 		timer = new FlxText(hudX, hudY + hudLineHeight, 150, "TIME:  0'00''00", 16);
 		timer.setFormat(null, 16, FlxColor.WHITE, LEFT, OUTLINE, FlxColor.BLACK);
 		timer.scrollFactor.set(0, 0);
-		timer.cameras = [FlxG.camera];
+		timer.cameras = [CitroG.camera];
 		debugGroup.add(timer);
 
 		flash = new FlxText(hudX, hudY + hudLineHeight * 2, 150, "FLASH:  0", 16);
 		flash.setFormat(null, 16, FlxColor.WHITE, LEFT, OUTLINE, FlxColor.BLACK);
 		flash.scrollFactor.set(0, 0);
-		flash.cameras = [FlxG.camera];
+		flash.cameras = [CitroG.camera];
 		debugGroup.add(flash);
 
-		livesHud = new FlxText(16, FlxG.height - 28, 150, "LIVES  x 3", 14);
+		livesHud = new FlxText(16, CitroG.height - 28, 150, "LIVES  x 3", 14);
 		livesHud.setFormat(null, 14, FlxColor.WHITE, LEFT, OUTLINE, FlxColor.BLACK);
 		livesHud.scrollFactor.set(0, 0);
-		livesHud.cameras = [FlxG.camera];
+		livesHud.cameras = [CitroG.camera];
 		debugGroup.add(livesHud);
 
-		var boostX:Float = FlxG.width - 154;
+		var boostX:Float = CitroG.width - 154;
 		boostBarBack = new FlxSprite(boostX, 25);
 		boostBarBack.makeGraphic(138, 14, 0xFF101820);
 		boostBarBack.scrollFactor.set(0, 0);
-		boostBarBack.cameras = [FlxG.camera];
+		boostBarBack.cameras = [CitroG.camera];
 		add(boostBarBack);
 
 		boostBarFill = new FlxSprite(boostX + 2, 27);
 		boostBarFill.makeGraphic(134, 10, 0xFFFFD52A);
 		boostBarFill.scrollFactor.set(0, 0);
-		boostBarFill.cameras = [FlxG.camera];
+		boostBarFill.cameras = [CitroG.camera];
 		add(boostBarFill);
 
 		boostLabel = new FlxText(boostX, 5, 138, "BOOST", 12);
 		boostLabel.setFormat(null, 12, FlxColor.WHITE, CENTER, OUTLINE, FlxColor.BLACK);
 		boostLabel.scrollFactor.set(0, 0);
-		boostLabel.cameras = [FlxG.camera];
+		boostLabel.cameras = [CitroG.camera];
 		debugGroup.add(boostLabel);
 		updateBoostHud();
 
@@ -292,9 +292,9 @@ class PlayState extends GameState
 		updateFlashHud();
 
 		if (levelData != null && levelData.music != null && levelData.music.length > 0)
-			FlxG.sound.playMusic(Paths.music(levelData.music), 1, true);
+			CitroG.sound.playMusic(Paths.music(levelData.music), 1, true);
 		else
-			FlxG.sound.music.resume();
+			CitroG.sound.music.resume();
 
 		#if mobile
 		addCustomDPad('EXITE', 'PLAY');
@@ -334,9 +334,9 @@ class PlayState extends GameState
 				player.y = groundY - player.height;
 				player.velocity.set(0, 0);
 				player.grounded = true;
-				player.touching = FlxDirectionFlags.FLOOR;
+				player.touching = CitroDirectionFlags.FLOOR;
 				add(player);
-				FlxG.camera.follow(player, LOCKON, 0.05);
+				CitroG.camera.follow(player, LOCKON, 0.05);
 				addTextToDebug("Ellawy selected character: " + charName, FlxColor.GREEN);
 			}
 		}
@@ -361,7 +361,7 @@ class PlayState extends GameState
 					partner.y = groundY - partner.height;
 					partner.velocity.set(0, 0);
 					partner.grounded = true;
-					partner.touching = FlxDirectionFlags.FLOOR;
+					partner.touching = CitroDirectionFlags.FLOOR;
 					partner.moveSpeed *= 0.75;
 					partner.maxMoveSpeed *= 0.80;
 					partner.maxVelocity.x = partner.maxMoveSpeed;
@@ -387,7 +387,7 @@ class PlayState extends GameState
 			// BIN remains the shared visual layout.
 			StageData.currentAct = 2;
 			StageData.loadDirectory(curStage, 2);
-			FlxG.switchState(new PlayState());
+			CitroG.switchState(new PlayState());
 			return;
 		}
 		var nextName = levelData != null ? levelData.nextStage : "";
@@ -397,7 +397,7 @@ class PlayState extends GameState
 			curStage = nextName;
 			StageData.currentAct = 1;
 			StageData.loadDirectory(curStage, 1);
-			FlxG.switchState(new PlayState());
+			CitroG.switchState(new PlayState());
 		}
 	}
 
@@ -466,7 +466,7 @@ class PlayState extends GameState
 		add(ghostGroup);
 		add(nameTagGroup);
 
-		chatOverlay = new FlxText(10, 70, FlxG.width - 20, "", 14);
+		chatOverlay = new FlxText(10, 70, CitroG.width - 20, "", 14);
 		chatOverlay.setFormat(null, 14, FlxColor.WHITE, LEFT, OUTLINE, FlxColor.BLACK);
 		chatOverlay.scrollFactor.set(0, 0);
 		add(chatOverlay);
@@ -581,20 +581,20 @@ class PlayState extends GameState
 
 		if (!paused && player != null && groundSegments != null)
 		{
-			FlxG.collide(player, groundSegments);
+			CitroG.collide(player, groundSegments);
 			snapToGround(player);
 			player.updateGroundState();
 
 			if (partner != null)
 			{
-				FlxG.collide(partner, groundSegments);
+				CitroG.collide(partner, groundSegments);
 				snapToGround(partner);
 				partner.updateGroundState();
 			}
 		}
 
 		if (!paused && player != null && flashGroup != null)
-			FlxG.overlap(player, flashGroup, collectFlash);
+			CitroG.overlap(player, flashGroup, collectFlash);
 
 		if (!paused && player != null && !stageCompletionStarted && player.x >= (worldWidth - player.width - 8))
 			completeCurrentAct();
@@ -616,20 +616,20 @@ class PlayState extends GameState
 		callOnEllawyScripts('onUpdate', [elapsed]);
 		#end
 
-		if (!paused && (FlxG.keys.justPressed.ESCAPE || FlxG.keys.justPressed.ENTER || FlxG.keys.justPressed.P
+		if (!paused && (CitroG.keys.justPressed.ESCAPE || CitroG.keys.justPressed.ENTER || CitroG.keys.justPressed.P
 				#if mobile
-				#if android || FlxG.android.justReleased.BACK || customDPad.pauseButton.justPressed
+				#if android || CitroG.android.justReleased.BACK || customDPad.pauseButton.justPressed
 				#else || customDPad.pauseButton.justPressed #end
 				#end
 			))
 		{
-			FlxG.sound.play(Paths.sound('cancel_sound'));
+			CitroG.sound.play(Paths.sound('cancel_sound'));
 			openPauseMenu();
 			return;
 		}
 
 		/*
-		if (FlxG.keys.justPressed.E #if mobile || customDPad.powerButton.justPressed #end)
+		if (CitroG.keys.justPressed.E #if mobile || customDPad.powerButton.justPressed #end)
 		{
 				GameState.switchState(new TestState());
 		}
@@ -659,14 +659,14 @@ class PlayState extends GameState
 			return;
 		}
 
-		var leftPressed:Bool = FlxG.keys.pressed.LEFT || FlxG.keys.pressed.A;
-		var rightPressed:Bool = FlxG.keys.pressed.RIGHT || FlxG.keys.pressed.D;
+		var leftPressed:Bool = CitroG.keys.pressed.LEFT || CitroG.keys.pressed.A;
+		var rightPressed:Bool = CitroG.keys.pressed.RIGHT || CitroG.keys.pressed.D;
 		
-		var jumpPressed:Bool = FlxG.keys.justPressed.SPACE || FlxG.keys.justPressed.Z;
-		var powerPressed:Bool = FlxG.keys.pressed.X || FlxG.keys.pressed.SHIFT;
+		var jumpPressed:Bool = CitroG.keys.justPressed.SPACE || CitroG.keys.justPressed.Z;
+		var powerPressed:Bool = CitroG.keys.pressed.X || CitroG.keys.pressed.SHIFT;
 		
-		var upPressed:Bool = FlxG.keys.pressed.UP || FlxG.keys.pressed.W;
-		var downPressed:Bool = FlxG.keys.pressed.DOWN || FlxG.keys.pressed.S;
+		var upPressed:Bool = CitroG.keys.pressed.UP || CitroG.keys.pressed.W;
+		var downPressed:Bool = CitroG.keys.pressed.DOWN || CitroG.keys.pressed.S;
 
 		#if mobile
 		if (customDPad != null)
@@ -692,19 +692,19 @@ class PlayState extends GameState
 			direction += 1;
 		}
 
-		if (upPressed && Math.abs(player.velocity.x) <= 10 && (player.grounded || player.isTouching(FlxDirectionFlags.FLOOR) || player.velocity.y == 0))
+		if (upPressed && Math.abs(player.velocity.x) <= 10 && (player.grounded || player.isTouching(CitroDirectionFlags.FLOOR) || player.velocity.y == 0))
 		{
-			FlxG.camera.followLerp = 0.05;
-			FlxG.camera.focusOn(new flixel.math.FlxPoint(player.getMidpoint().x, player.getMidpoint().y - 80));
+			CitroG.camera.followLerp = 0.05;
+			CitroG.camera.focusOn(new flixel.math.CitroPoint(player.getMidpoint().x, player.getMidpoint().y - 80));
 		}
-		else if (downPressed && Math.abs(player.velocity.x) <= 10 && (player.grounded || player.isTouching(FlxDirectionFlags.FLOOR) || player.velocity.y == 0))
+		else if (downPressed && Math.abs(player.velocity.x) <= 10 && (player.grounded || player.isTouching(CitroDirectionFlags.FLOOR) || player.velocity.y == 0))
 		{
-			FlxG.camera.followLerp = 0.05;
-			FlxG.camera.focusOn(new flixel.math.FlxPoint(player.getMidpoint().x, player.getMidpoint().y + 80));
+			CitroG.camera.followLerp = 0.05;
+			CitroG.camera.focusOn(new flixel.math.CitroPoint(player.getMidpoint().x, player.getMidpoint().y + 80));
 		}
 		else
 		{
-			FlxG.camera.follow(player, LOCKON, 0.05);
+			CitroG.camera.follow(player, LOCKON, 0.05);
 		}
 
 		player.moveCharacter(direction, jumpPressed, upPressed, downPressed, powerPressed);
@@ -757,7 +757,7 @@ class PlayState extends GameState
 		if (chatInputActive)
 		{
 			handleChatControlKeys();
-		} else if (FlxG.keys.justPressed.T) {
+		} else if (CitroG.keys.justPressed.T) {
 			toggleChatInput(true);
 		}
 	}
@@ -770,7 +770,7 @@ class PlayState extends GameState
 
 	private function handleChatControlKeys():Void
 	{
-		if (FlxG.keys.justPressed.ENTER)
+		if (CitroG.keys.justPressed.ENTER)
 		{
 			if (chatBuffer.length > 0)
 			{
@@ -778,9 +778,9 @@ class PlayState extends GameState
 				pushChatLog('${MultiPlayer.instance.localPlayerName}: $chatBuffer');
 			}
 			toggleChatInput(false);
-		} else if (FlxG.keys.justPressed.ESCAPE) {
+		} else if (CitroG.keys.justPressed.ESCAPE) {
 			toggleChatInput(false);
-		} else if (FlxG.keys.justPressed.BACKSPACE && chatBuffer.length > 0) {
+		} else if (CitroG.keys.justPressed.BACKSPACE && chatBuffer.length > 0) {
 			chatBuffer = chatBuffer.substr(0, chatBuffer.length - 1);
 		}
 	}
@@ -928,7 +928,7 @@ class PlayState extends GameState
 			return;
 
 		paused = true;
-		FlxG.sound.music.pause();
+		CitroG.sound.music.pause();
 		openSubState(new PauseSubState());
 
 		#if mobile
@@ -939,7 +939,7 @@ class PlayState extends GameState
 	override public function closeSubState():Void
 	{
 		paused = false;
-		FlxG.sound.music.resume();
+		CitroG.sound.music.resume();
 		super.closeSubState();
 
 		#if mobile
@@ -987,3 +987,6 @@ class PlayState extends GameState
 		super.destroy();
 	}
 }
+
+
+

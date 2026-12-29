@@ -247,21 +247,21 @@ class CitroTween {
 	}
 
 	/**
-	 * Alias for tweenObject to match FlxTween.tween
+	 * Alias for tweenObject to match CitroTween.tween
 	 */
 	public static inline function tween(object:Dynamic, props:Dynamic, duration:Float = 1, options:Null<CitroTweenOptions> = null):Bool {
 		return tweenObject(object, props, duration, options);
 	}
 
 	/**
-	 * Alias for tweenNumber to match FlxTween.num
+	 * Alias for tweenNumber to match CitroTween.num
 	 */
 	public static inline function num(from:Float, to:Float, duration:Float = 1, options:Null<CitroTweenOptions> = null):Bool {
 		return tweenNumber(from, to, duration, options);
 	}
 
 	/**
-	 * Alias for cancelTweensFrom to match FlxTween.cancelTweensOf
+	 * Alias for cancelTweensFrom to match CitroTween.cancelTweensOf
 	 */
 	public static inline function cancelTweensOf(object:Dynamic):Void {
 		cancelTweensFrom(object);
@@ -402,3 +402,5 @@ class CitroTween {
 		}
 	}
 }
+
+
