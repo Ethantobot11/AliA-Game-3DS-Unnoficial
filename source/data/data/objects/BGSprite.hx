@@ -1,5 +1,6 @@
 package data.objects;
 
+import citro.CitroG;
 import citro.object.CitroGroup;
 import citro.object.CitroSprite;
 import citro.object.CitroAnimate;
@@ -61,6 +62,7 @@ class BGSprite extends CitroGroup
 		if (anim != null && idleAnim != null) anim.play(idleAnim);
 	}
 }
+
 
 
 

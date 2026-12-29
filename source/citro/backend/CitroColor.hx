@@ -1,5 +1,6 @@
 package citro.backend;
 
+import citro.backend.CitroColor;
 import citro.math.CitroMath;
 import cpp.UInt8;
 import cpp.UInt32;
@@ -93,6 +94,7 @@ enum abstract CitroColor(UInt32) from UInt32 to UInt32 {
         return toHexStr(true);
     }
 }
+
 
 
 

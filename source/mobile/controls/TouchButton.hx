@@ -1,5 +1,9 @@
 package mobile.controls;
 
+import citro.object.CitroSprite;
+import citro.backend.CitroColor;
+import citro.CitroG;
+import citro.object.CitroCamera;
 import citro.backend.CitroInput;
 import citro.backend.CitroPointer;
 import citro.backend.ICitroInput;
@@ -631,6 +635,7 @@ enum StatusIndicators
 	// used when u make ur own status indicator like in hitbox
 	NONE;
 }
+
 
 
 

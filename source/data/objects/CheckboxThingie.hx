@@ -1,5 +1,6 @@
 package data.objects;
 
+import citro.object.CitroSprite;
 class CheckboxThingie extends CitroSprite
 {
 	public var sprTracker:FlxSprite;
@@ -62,6 +63,7 @@ class CheckboxThingie extends CitroSprite
 		}
 	}
 }
+
 
 
 

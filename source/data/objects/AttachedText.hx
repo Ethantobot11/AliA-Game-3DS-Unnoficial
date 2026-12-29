@@ -1,5 +1,6 @@
 package data.objects;
 
+import citro.object.CitroText;
 class AttachedText extends CitroText
 {
 	public var offsetX:Float = 0;
@@ -29,6 +30,7 @@ class AttachedText extends CitroText
 		super.update(elapsed);
 	}
 }
+
 
 
 

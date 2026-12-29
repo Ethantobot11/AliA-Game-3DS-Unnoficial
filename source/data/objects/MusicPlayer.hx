@@ -1,5 +1,8 @@
 package data.objects;
 
+import citro.object.CitroText;
+import citro.backend.CitroColor;
+import citro.CitroG;
 import citro.object.CitroGroup;
 import citro.backend.CitroBar;
 import citro.backend.CitroStringUtil;
@@ -381,6 +384,7 @@ class MusicPlayer extends CitroGroup
 		return playbackRate = value;
 	}
 }
+
 
 
 

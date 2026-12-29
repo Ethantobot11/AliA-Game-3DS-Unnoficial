@@ -1,5 +1,6 @@
 package data.backend;
 
+import citro.CitroG;
 import citro.backend.CitroFrameAngle;
 import citro.backend.CitroAtlasFrames;
 import citro.backend.CitroGraphic;
@@ -842,6 +843,7 @@ class Paths
 		#end
 	}
 }
+
 
 
 

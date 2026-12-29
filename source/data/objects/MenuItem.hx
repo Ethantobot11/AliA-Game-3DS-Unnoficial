@@ -1,5 +1,8 @@
 package data.objects;
 
+import citro.object.CitroSprite;
+import citro.backend.CitroColor;
+import citro.CitroG;
 class MenuItem extends CitroSprite
 {
 	public var targetY:Float = 0;
@@ -37,6 +40,7 @@ class MenuItem extends CitroSprite
 		}
 	}
 }
+
 
 
 

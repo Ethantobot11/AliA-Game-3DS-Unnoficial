@@ -1,5 +1,6 @@
 package data.backend;
 
+import citro.CitroG;
 import citro.backend.CitroKey;
 import citro.backend.CitroGamepadInputID;
 import mobile.data.MobileInputID;
@@ -290,6 +291,7 @@ class ClientPrefs {
 		CitroG.sound.volumeUpKeys = (#if mobile !Controls.instance.mobileC && #end turnOn) ? TitleState.volumeUpKeys : emptyArray;
 	}
 }
+
 
 
 

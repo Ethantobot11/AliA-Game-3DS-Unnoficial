@@ -1,5 +1,6 @@
 package citro.backend;
 
+import citro.CitroG;
 class CitroGamepadManager {
 	public static var gamepads:Array<CitroGamepad> = [];
 	public static function getGamepad(index:Int):CitroGamepad {
@@ -7,6 +8,7 @@ class CitroGamepadManager {
 		return null;
 	}
 }
+
 
 
 

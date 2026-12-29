@@ -1,5 +1,7 @@
 package citro.backend;
 
+import citro.CitroG;
+import citro.backend.CitroTimer;
 import haxe3ds.OS;
 
 private typedef TimerMetadata = {
@@ -73,6 +75,7 @@ class CitroTimer {
 		timers = [];
 	}
 }
+
 
 
 

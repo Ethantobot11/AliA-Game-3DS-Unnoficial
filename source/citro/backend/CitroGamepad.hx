@@ -1,5 +1,6 @@
 package citro.backend;
 
+import citro.CitroG;
 class CitroGamepad {
 	public var button:Array<CitroGamepadButton> = [];
 	public function new() {
@@ -11,6 +12,7 @@ class CitroGamepad {
 		return false;
 	}
 }
+
 
 
 

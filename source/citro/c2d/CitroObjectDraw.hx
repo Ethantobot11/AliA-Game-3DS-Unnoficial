@@ -1,5 +1,8 @@
 package citro.c2d;
 
+import citro.object.CitroSprite;
+import citro.object.CitroObject;
+import citro.CitroG;
 import citro.backend.CitroColor;
 
 @:headerCode('
@@ -101,6 +104,7 @@ class CitroObjectDraw {
 		return true;
 	}
 }
+
 
 
 

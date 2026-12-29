@@ -1,5 +1,7 @@
 package citro.object;
 
+import citro.CitroG;
+import citro.object.CitroCamera;
 import citro.object.CitroObject;
 import citro.math.CitroMath;
 
@@ -136,6 +138,7 @@ class CitroCamera extends CitroObject {
 		members = [];
 	}
 }
+
 
 
 

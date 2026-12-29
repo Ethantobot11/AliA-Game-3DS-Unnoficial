@@ -1,5 +1,6 @@
 package citro.object;
 
+import citro.object.CitroGroup;
 import citro.CitroG;
 import citro.object.CitroObject;
 
@@ -76,6 +77,7 @@ class CitroGroup extends CitroObject
 
     inline function get_length():Int return members.length;
 }
+
 
 
 

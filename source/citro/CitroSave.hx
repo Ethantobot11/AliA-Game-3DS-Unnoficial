@@ -1,5 +1,6 @@
 package citro;
 
+import citro.CitroSave;
 #if (!wiiu || !cafe)
 
 import haxe.Json;
@@ -75,6 +76,7 @@ class CitroSave {
 	}
 }
 #end
+
 
 
 

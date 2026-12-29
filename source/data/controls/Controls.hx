@@ -1,5 +1,6 @@
 package data.controls;
 
+import citro.CitroG;
 import citro.backend.CitroKey;
 import citro.backend.CitroGamepadInputID;
 import citro.backend.CitroGamepad;
@@ -464,6 +465,7 @@ class Controls
 	}
 	#end
 }
+
 
 
 

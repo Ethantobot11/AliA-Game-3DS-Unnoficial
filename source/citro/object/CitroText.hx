@@ -1,5 +1,7 @@
 package citro.object;
 
+import citro.object.CitroText;
+import citro.CitroG;
 import citro.backend.CitroColor;
 import citro.object.CitroObject.CitroVector2D;
 
@@ -161,6 +163,7 @@ class CitroText extends CitroObject {
 		untyped __cpp__('defaultFont = nullptr;');
 	}
 }
+
 
 
 

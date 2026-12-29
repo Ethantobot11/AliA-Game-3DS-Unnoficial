@@ -1,5 +1,7 @@
 package data.backend;
 
+import citro.backend.CitroColor;
+import citro.CitroG;
 #if ACHIEVEMENTS_ALLOWED
 // import data.objects.AchievementPopup;
 
@@ -302,6 +304,7 @@ class Achievements {
 	#end
 }
 #end
+
 
 
 

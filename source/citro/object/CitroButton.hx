@@ -1,5 +1,7 @@
 package citro.object;
 
+import citro.object.CitroSprite;
+import citro.object.CitroText;
 import citro.CitroG;
 import citro.backend.CitroColor;
 import haxe3ds.services.HID;
@@ -56,6 +58,7 @@ class CitroButton extends CitroSprite
 		return res;
 	}
 }
+
 
 
 

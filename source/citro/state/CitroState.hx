@@ -1,5 +1,8 @@
 package citro.state;
 
+import citro.state.CitroState;
+import citro.CitroG;
+import citro.state.CitroSubState;
 import citro.object.CitroObject;
 import citro.object.CitroText;
 
@@ -59,6 +62,7 @@ class CitroState {
         substate.create();
     }
 }
+
 
 
 

@@ -1,5 +1,7 @@
 package citro.object;
 
+import citro.object.CitroSprite;
+import citro.object.CitroObject;
 #if (!wiiu || !cafe)
 
 import citro.CitroG;
@@ -274,6 +276,7 @@ class CitroSprite extends CitroObject {
     }
 }
 #end
+
 
 
 

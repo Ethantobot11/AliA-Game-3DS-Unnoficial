@@ -1,5 +1,6 @@
 package citro;
 
+import citro.CitroG;
 #if (!wiiu || !cafe)
 
 import citro.backend.CitroTimer;
@@ -135,6 +136,7 @@ class CitroGame {
 	}
 	#end
 }
+
 
 
 

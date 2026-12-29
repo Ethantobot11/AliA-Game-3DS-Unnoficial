@@ -1,5 +1,7 @@
 package data.objects;
 
+import citro.object.CitroSprite;
+import citro.backend.CitroColor;
 import citro.backend.CitroRectangle;
 
 class Bar extends CitroSpriteGroup
@@ -151,6 +153,7 @@ class Bar extends CitroSpriteGroup
 		return value;
 	}
 }
+
 
 
 

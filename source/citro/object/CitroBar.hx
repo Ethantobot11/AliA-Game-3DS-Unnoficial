@@ -1,5 +1,6 @@
 package citro.object;
 
+import citro.object.CitroSprite;
 import citro.backend.CitroColor;
 
 class CitroBar extends CitroSprite {
@@ -20,6 +21,7 @@ class CitroBar extends CitroSprite {
         scale.x = pct;
     }
 }
+
 
 
 

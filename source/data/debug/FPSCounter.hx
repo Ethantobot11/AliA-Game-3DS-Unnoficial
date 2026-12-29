@@ -1,5 +1,6 @@
 package data.debug;
 
+import citro.CitroG;
 import citro.backend.CitroSystem as CitroSystem;
 import citro.backend.CitroApplication;
 
@@ -142,6 +143,7 @@ class FPSCounter
 	}
 	#end
 }
+
 
 
 

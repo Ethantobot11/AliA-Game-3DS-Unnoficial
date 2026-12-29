@@ -1,5 +1,7 @@
 package states;
 
+import citro.object.CitroText;
+import citro.CitroG;
 import citro.backend.CitroKey;
 import citro.backend.CitroTransitionableState;
 import citro.backend.CitroAtlasFrames;
@@ -126,6 +128,7 @@ class lTitleState extends GameState
 		#end
     }
 }
+
 
 
 

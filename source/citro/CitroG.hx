@@ -1,5 +1,8 @@
 package citro;
 
+import citro.object.CitroSprite;
+import citro.CitroG;
+import citro.CitroSave;
 #if (!wiiu || !cafe)
 
 import citro.backend.CitroCache;
@@ -244,6 +247,7 @@ class CitroG {
 	}
 	#end
 }
+
 
 
 

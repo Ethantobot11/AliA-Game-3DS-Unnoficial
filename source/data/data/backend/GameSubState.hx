@@ -1,5 +1,6 @@
 package data.backend;
 
+import citro.state.CitroSubState;
 class GameSubState extends CitroSubState
 {
 	public static var instance:GameSubState;
@@ -13,6 +14,7 @@ class GameSubState extends CitroSubState
 		super.update(delta);
 	}
 }
+
 
 
 

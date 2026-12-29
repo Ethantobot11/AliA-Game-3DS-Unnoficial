@@ -1,5 +1,8 @@
 package states.options;
 
+import citro.object.CitroText;
+import citro.backend.CitroColor;
+import citro.CitroG;
 import citro.backend.CitroKey;
 import citro.backend.CitroGamepad;
 import citro.backend.CitroGamepadInputID;
@@ -573,6 +576,7 @@ class lBaseOptionsMenu extends GameSubState
 		#end
 	}
 }
+
 
 
 

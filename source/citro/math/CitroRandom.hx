@@ -1,5 +1,6 @@
 package citro.math;
 
+import citro.CitroG;
 import cpp.UInt32;
 
 /**
@@ -62,6 +63,7 @@ class CitroRandom {
 
 	public function new() {}
 }
+
 
 
 

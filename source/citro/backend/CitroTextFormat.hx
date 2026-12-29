@@ -1,5 +1,6 @@
 package citro.backend;
 
+import citro.object.CitroText;
 class CitroTextFormat {
 	public var font:String = "";
 	public var size:Int = 0;
@@ -10,6 +11,7 @@ class CitroTextFormat {
 		this.color = color;
 	}
 }
+
 
 
 

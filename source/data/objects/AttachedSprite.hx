@@ -1,5 +1,6 @@
 package data.objects;
 
+import citro.object.CitroSprite;
 class AttachedSprite extends CitroSprite
 {
 	public var sprTracker:FlxSprite;
@@ -45,6 +46,7 @@ class AttachedSprite extends CitroSprite
 		}
 	}
 }
+
 
 
 

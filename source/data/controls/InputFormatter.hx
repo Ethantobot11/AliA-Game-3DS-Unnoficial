@@ -1,5 +1,6 @@
 package data.controls;
 
+import citro.CitroG;
 import citro.backend.CitroKey;
 import citro.backend.CitroGamepad;
 import citro.backend.CitroGamepadInputID;
@@ -225,6 +226,7 @@ class InputFormatter {
 		}
 	}
 }
+
 
 
 

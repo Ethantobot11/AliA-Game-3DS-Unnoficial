@@ -1,5 +1,9 @@
 package citro.object;
 
+import citro.object.CitroSprite;
+import citro.object.CitroText;
+import citro.object.CitroObject;
+import citro.CitroG;
 import cpp.UInt16;
 import citro.state.CitroState;
 import citro.backend.CitroColor;
@@ -213,6 +217,7 @@ class CitroObject {
                y < 240;
     }
 }
+
 
 
 

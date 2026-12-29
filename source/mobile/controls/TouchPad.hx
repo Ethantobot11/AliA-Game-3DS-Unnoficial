@@ -1,5 +1,7 @@
 package mobile.controls;
 
+import citro.backend.CitroColor;
+import citro.CitroG;
 import citro.backend.ICitroInput;
 
 @:access(mobile.funkin.data.objects.TouchButton)
@@ -188,6 +190,7 @@ class TouchPad extends MobileInputManager implements IMobileControls
 		return super.set_alpha(Value);
 	}
 }
+
 
 
 

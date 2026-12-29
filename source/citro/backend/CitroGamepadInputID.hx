@@ -1,5 +1,6 @@
 package citro.backend;
 
+import citro.CitroG;
 class CitroGamepadInputID {
 	public static var A:Int = 0;
 	public static var B:Int = 1;
@@ -18,6 +19,7 @@ class CitroGamepadInputID {
 	public static var DPAD_LEFT:Int = 14;
 	public static var DPAD_RIGHT:Int = 15;
 }
+
 
 
 

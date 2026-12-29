@@ -1,5 +1,6 @@
 package citro.backend;
 
+import citro.object.CitroText;
 class CitroTextField {
 	public var text:String = "";
 	public var textFormat:CitroTextFormat;
@@ -8,6 +9,7 @@ class CitroTextField {
 		this.textFormat = format;
 	}
 }
+
 
 
 

@@ -1,5 +1,6 @@
 package data.objects;
 
+import citro.CitroG;
 import citro.object.CitroGroup;
 import citro.object.CitroObject;
 import citro.object.CitroSprite;
@@ -129,6 +130,7 @@ class AttachedSprite extends CitroGroup
 		super.destroy();
 	}
 }
+
 
 
 

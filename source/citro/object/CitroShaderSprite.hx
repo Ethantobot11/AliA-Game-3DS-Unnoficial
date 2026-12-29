@@ -1,5 +1,6 @@
 package citro.object;
 
+import citro.object.CitroSprite;
 import citro.backend.CitroShader;
 
 class CitroShaderSprite extends CitroSprite
@@ -55,6 +56,7 @@ class CitroShaderSprite extends CitroSprite
         super.destroy();
     }
 }
+
 
 
 

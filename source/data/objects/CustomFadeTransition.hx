@@ -1,5 +1,7 @@
 package data.objects;
 
+import citro.backend.CitroColor;
+import citro.CitroG;
 import citro.backend.CitroGradient;
 import citro.state.CitroSubState;
 import citro.object.CitroSprite;
@@ -68,6 +70,7 @@ class CustomFadeTransition extends CitroSubState {
 		}
 	}
 }
+
 
 
 

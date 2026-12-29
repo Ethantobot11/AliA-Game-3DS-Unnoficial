@@ -1,5 +1,8 @@
 package data.objects;
 
+import citro.object.CitroSprite;
+import citro.backend.CitroColor;
+import citro.CitroG;
 import citro.backend.CitroPieDial;
 
 #if hxvlc
@@ -168,6 +171,7 @@ class VideoSprite extends CitroSpriteGroup {
 	public function pause() videoSprite?.pause();
 	#end
 }
+
 
 
 

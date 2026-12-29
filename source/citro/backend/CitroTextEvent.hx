@@ -1,5 +1,6 @@
 package citro.backend;
 
+import citro.object.CitroText;
 class CitroTextEvent extends CitroEvent {
 	public static var TEXT_INPUT:String = "textInput";
 	public var text:String = "";
@@ -8,6 +9,7 @@ class CitroTextEvent extends CitroEvent {
 		this.text = text;
 	}
 }
+
 
 
 

@@ -1,5 +1,7 @@
 package citro.object;
 
+import citro.object.CitroSprite;
+import citro.object.CitroObject;
 import citro.CitroG;
 import citro.object.CitroCamera;
 
@@ -159,6 +161,7 @@ class CitroTilemap extends CitroObject {
         return true;
     }
 }
+
 
 
 

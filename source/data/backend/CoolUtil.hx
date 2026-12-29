@@ -1,5 +1,8 @@
 package data.backend;
 
+import citro.object.CitroSprite;
+import citro.CitroG;
+import citro.CitroSave;
 import citro.backend.CitroAssets;
 import citro.backend.CitroSystem;
 import citro.backend.CitroColor;
@@ -182,6 +185,7 @@ class CoolUtil
 		#end
 	}
 }
+
 
 
 

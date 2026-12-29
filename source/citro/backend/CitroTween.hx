@@ -1,5 +1,6 @@
 package citro.backend;
 
+import citro.object.CitroSprite;
 import haxe3ds.OS;
 import citro.math.CitroMath;
 import citro.CitroG;
@@ -362,6 +363,7 @@ class CitroTween {
 		}
 	}
 }
+
 
 
 
