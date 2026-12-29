@@ -318,8 +318,6 @@ class Paths
 			if(bitmap == null) return null;
 		}
 
-		localTrackedAssets.push(file);
-		}
 		var newGraphic:CitroGraphic = CitroGraphic.fromBitmapData(bitmap, false, file);
 		newGraphic.persist = true;
 		newGraphic.destroyOnNoUse = false;
