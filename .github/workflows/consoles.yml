@@ -177,6 +177,8 @@ jobs:
           # Run haxe3ds tool - auto-generates build.hxml from 3dsSettings.json
           haxelib list
           ls -la .haxelib/ 2>/dev/null || echo "No .haxelib dir"
+          cat ~/.haxelib 2>/dev/null || echo "No ~/.haxelib"
+          echo "HAXE_LIBRARY_PATH=$HAXE_LIBRARY_PATH"
           haxelib run haxe3ds -c -Dnx -Dno_pch
 
       - name: Verify Build Output
