@@ -1,8 +1,8 @@
 package data.backend;
 
 import citro.backend.CitroBIN;
-import citro.backend.CitroBINValue;
-import citro.backend.CitroBINObject;
+import citro.backend.CitroBINValue as BINValue;
+import citro.backend.CitroBINObject as BINObject;
 import citro.CitroG;
 import citro.object.CitroSprite;
 import citro.backend.CitroBackdrop;
