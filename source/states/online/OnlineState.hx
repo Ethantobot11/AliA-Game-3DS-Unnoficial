@@ -11,11 +11,11 @@ import citro.backend.CitroAxes;
 
 import states.online.mods.ModLoader;
 
-import citro.backend.CitroCitroTextEvent;
-import citro.backend.CitroCitroKeyboardEvent;
+import citro.backend.CitroTextEvent;
+import citro.backend.CitroKeyboardEvent;
 import citro.backend.CitroEvent;
 import citro.backend.CitroTextField;
-import citro.backend.CitroCitroTextFieldType;
+import citro.backend.CitroTextFieldType;
 import citro.backend.CitroTextFormat;
 
 import states.online.Network;
@@ -758,6 +758,7 @@ class OnlineState extends GameState
 		super.destroy();
 	}
 }
+
 
 
 

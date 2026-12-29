@@ -14,7 +14,7 @@ import openfl.Lib;
 import openfl.display.Sprite;
 import openfl.display.StageScaleMode;
 import citro.backend.CitroEvent;
-import citro.backend.CitroCitroKeyboardEvent;
+import citro.backend.CitroKeyboardEvent;
 import citro.backend.CitroErrorEvent;
 import citro.backend.CitroSystem as CitroSystem;
 import citro.backend.CitroApplication;
@@ -245,6 +245,7 @@ class Main extends Sprite {
 		}
 	}
 }
+
 
 
 

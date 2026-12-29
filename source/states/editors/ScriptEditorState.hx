@@ -8,8 +8,8 @@ import citro.backend.CitroMath;
 import citro.backend.CitroRectangle;
 import citro.backend.CitroUIBox;
 import citro.backend.CitroUIButton;
-import citro.backend.CitroCitroTextEvent;
-import citro.backend.CitroCitroKeyboardEvent;
+import citro.backend.CitroTextEvent;
+import citro.backend.CitroKeyboardEvent;
 import citro.backend.CitroKeyboard;
 
 #if sys
@@ -488,6 +488,7 @@ class ScriptEditorState extends GameState
         super.destroy();
     }
 }
+
 
 
 

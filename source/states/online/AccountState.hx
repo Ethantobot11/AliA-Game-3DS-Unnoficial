@@ -7,7 +7,7 @@ import citro.backend.CitroButton;
 import citro.backend.CitroColor;
 import citro.backend.CitroAxes;
 import citro.backend.CitroEvent;
-import citro.backend.CitroCitroTextEvent;
+import citro.backend.CitroTextEvent;
 
 import data.backend.GameState;
 import states.online.OnlineState;
@@ -228,6 +228,7 @@ class AccountState extends GameState
         req.request(true);
     }
 }
+
 
 
 
