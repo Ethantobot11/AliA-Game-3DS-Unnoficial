@@ -7,6 +7,7 @@ import citro.backend.CitroRectangle;
 import citro.backend.CitroAssets;
 import citro.backend.CitroSystem;
 import citro.backend.CitroAssetType as AssetType;
+import citro.backend.CitroSound as Sound;
 
 import haxe.Json;
 
