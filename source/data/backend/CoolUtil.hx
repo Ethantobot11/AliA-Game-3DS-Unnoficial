@@ -3,6 +3,7 @@ package data.backend;
 import citro.backend.CitroAssets;
 import citro.backend.CitroSystem;
 import citro.backend.CitroColor;
+import citro.object.CitroText;
 
 #if sys
 import sys.FileSystem;
