@@ -214,7 +214,7 @@ jobs:
             -lib libncsnd
             -D LIBNCSND
             -cpp export
-            HXML
+          HXML
 
             # Set up haxe3ds toolchain
             HXCPP_CURRENT=$(cat .haxelib/hxcpp/.current 2>/dev/null || echo "git")
