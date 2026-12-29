@@ -78,8 +78,8 @@ class MenuState extends GameState
 		DiscordClient.changePresence("Menus", null);
 		#end
 
-		transIn = FlxTransitionableState.defaultTransIn;
-		transOut = FlxTransitionableState.defaultTransOut;
+		transIn = CitroTransitionableState.defaultTransIn;
+		transOut = CitroTransitionableState.defaultTransOut;
 
 		persistentUpdate = persistentDraw = true;
 
@@ -108,7 +108,7 @@ class MenuState extends GameState
 
 		/*var version:CitroText = new CitroText(12, CitroG.height - 24, 0, 'Ali Alafandy Game v' + Application.current.meta.get('version'), 12);
 		version.scrollFactor.set();
-		version.setFormat("VCR OSD Mono", 16, CitroColor.WHITE, LEFT, FlxTextBorderStyle.OUTLINE, CitroColor.BLACK);
+		version.setFormat("VCR OSD Mono", 16, CitroColor.WHITE, LEFT, CitroTextBorderStyle.OUTLINE, CitroColor.BLACK);
 		add(version);*/
 
 		changeItem();
@@ -271,6 +271,8 @@ class MenuState extends GameState
 	    }
 	}
 }
+
+
 
 
 

@@ -83,7 +83,7 @@ class lBaseOptionsMenu extends GameSubState
 		add(titleText);
 
 		descText = new CitroText(50, 600, 1180, "", 32);
-		descText.setFormat(Paths.font("vcr.ttf"), 32, CitroColor.WHITE, CENTER, FlxTextBorderStyle.OUTLINE, CitroColor.BLACK);
+		descText.setFormat(Paths.font("vcr.ttf"), 32, CitroColor.WHITE, CENTER, CitroTextBorderStyle.OUTLINE, CitroColor.BLACK);
 		descText.scrollFactor.set();
 		descText.borderSize = 2.4;
 		add(descText);
@@ -401,7 +401,7 @@ class lBaseOptionsMenu extends GameSubState
 				{
 					for (i in 0...CitroG.gamepads.numActiveGamepads)
 					{
-						var gamepad:FlxGamepad = CitroG.gamepads.getByID(i);
+						var gamepad:CitroGamepad = CitroG.gamepads.getByID(i);
 						if (gamepad != null)
 						{
 							keyPressed = gamepad.firstJustPressedID();
@@ -482,8 +482,8 @@ class lBaseOptionsMenu extends GameSubState
 	{
 		if (!controls.controllerMode) return;
 
-		var gamepad:FlxGamepad = CitroG.gamepads.firstActive;
-		var model:FlxGamepadModel = gamepad != null ? gamepad.detectedModel : UNKNOWN;
+		var gamepad:CitroGamepad = CitroG.gamepads.firstActive;
+		var model:CitroGamepadModel = gamepad != null ? gamepad.detectedModel : UNKNOWN;
 		var letter = alpha.letters[0];
 		if (model == PS4)
 		{
@@ -577,6 +577,8 @@ class lBaseOptionsMenu extends GameSubState
 		#end
 	}
 }
+
+
 
 
 

@@ -154,7 +154,7 @@ class Main extends Sprite {
 		Achievements.load();
 		#end
 
-		addChild(new FlxGame(game.width, game.height, game.initialState,
+		addChild(new CitroGame(game.width, game.height, game.initialState,
 			#if (flixel < "5.0.0") game.zoom, #end
 			game.framerate, game.framerate, game.skipSplash, game.startFullscreen));
 
@@ -245,6 +245,8 @@ class Main extends Sprite {
 		}
 	}
 }
+
+
 
 
 

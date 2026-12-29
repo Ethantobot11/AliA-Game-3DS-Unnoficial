@@ -15,7 +15,7 @@ enum abstract LabelStyle(Int)
 
 class InputFormatter
 {
-	private static var cachedModel:FlxGamepadModel = UNKNOWN;
+	private static var cachedModel:CitroGamepadModel = UNKNOWN;
 	private static var cachedGamepadId:Int = -1;
 
 	public static function getKeyName(key:CitroKey, ?style:LabelStyle = FULL):String
@@ -108,9 +108,9 @@ class InputFormatter
 		}
 	}
 
-	public static function getGamepadModel():FlxGamepadModel
+	public static function getGamepadModel():CitroGamepadModel
 	{
-		var gamepad:FlxGamepad = CitroG.gamepads.firstActive;
+		var gamepad:CitroGamepad = CitroG.gamepads.firstActive;
 		if (gamepad == null)
 			return UNKNOWN;
 
@@ -130,7 +130,7 @@ class InputFormatter
 
 	public static function getGamepadName(key:CitroGamepadInputID, ?style:LabelStyle = FULL):String
 	{
-		var model:FlxGamepadModel = getGamepadModel();
+		var model:CitroGamepadModel = getGamepadModel();
 
 		switch (key)
 		{
@@ -286,7 +286,7 @@ class InputFormatter
 
 	public static function getGlyphPath(key:CitroGamepadInputID):String
 	{
-		var model:FlxGamepadModel = getGamepadModel();
+		var model:CitroGamepadModel = getGamepadModel();
 		var modelFolder:String = switch (model)
 		{
 			case PS4: "ps4";
@@ -354,6 +354,8 @@ class InputFormatter
 		return conflicts;
 	}
 }
+
+
 
 
 

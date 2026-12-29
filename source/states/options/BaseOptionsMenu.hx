@@ -298,7 +298,7 @@ class BaseOptionsMenu extends GameSubState
         }
         if (controls.BACK)
         {
-			/*FlxTransitionableState.skipNextTransOut = true;
+			/*CitroTransitionableState.skipNextTransOut = true;
 			CitroG.resetState();*/
             ClientPrefs.saveSettings();
             #if mobile
@@ -320,6 +320,8 @@ class BaseOptionsMenu extends GameSubState
         super.destroy();
     }
 }
+
+
 
 
 

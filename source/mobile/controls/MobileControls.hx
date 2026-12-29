@@ -4,7 +4,7 @@ import citro.CitroG;
 import citro.object.CitroGroup;
 import citro.backend.CitroDestroyUtil;
 
-class MobileControls extends FlxTypedSpriteGroup<MobileInputManager>
+class MobileControls extends CitroGroup<MobileInputManager>
 {
 	public var touchPad:Dynamic = null;
 
@@ -61,6 +61,8 @@ class MobileControls extends FlxTypedSpriteGroup<MobileInputManager>
 		MobileData.forcedMode = null;
 	}
 }
+
+
 
 
 

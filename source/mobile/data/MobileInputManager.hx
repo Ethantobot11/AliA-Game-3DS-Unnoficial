@@ -4,7 +4,7 @@ import citro.CitroG;
 import citro.object.CitroGroup;
 import haxe.ds.Map;
 
-class MobileInputManager extends FlxTypedSpriteGroup<TouchButton>
+class MobileInputManager extends CitroGroup<TouchButton>
 {
 	/**
 	 * A map to keep track of all the buttons using it's ID
@@ -187,6 +187,8 @@ enum ButtonsStates
 	RELEASED;
 	JUST_RELEASED;
 }
+
+
 
 
 

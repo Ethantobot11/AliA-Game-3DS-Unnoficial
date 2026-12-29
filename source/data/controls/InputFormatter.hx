@@ -103,8 +103,8 @@ class InputFormatter {
 
 	public static function getGamepadName(key:CitroGamepadInputID)
 	{
-		var gamepad:FlxGamepad = CitroG.gamepads.firstActive;
-		var model:FlxGamepadModel = gamepad != null ? gamepad.detectedModel : UNKNOWN;
+		var gamepad:CitroGamepad = CitroG.gamepads.firstActive;
+		var model:CitroGamepadModel = gamepad != null ? gamepad.detectedModel : UNKNOWN;
 
 		switch(key)
 		{
@@ -226,6 +226,8 @@ class InputFormatter {
 		}
 	}
 }
+
+
 
 
 

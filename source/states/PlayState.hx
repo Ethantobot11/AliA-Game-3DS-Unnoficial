@@ -411,7 +411,7 @@ class PlayState extends GameState
 		}
 	}
 
-	private function collectFlash(playerSprite:FlxObject, flashSprite:FlxObject):Void
+	private function collectFlash(playerSprite:CitroObject, flashSprite:CitroObject):Void
 	{
 		var item:CitroSprite = cast flashSprite;
 		if (item == null || !item.exists) return;
@@ -844,7 +844,7 @@ class PlayState extends GameState
             var script = new data.scripts.GameEllawyScript(file, sourceCode);
 			
             script.set("PlayState", PlayState);
-            script.set("FlxG", citro.CitroG);
+            script.set("CitroG", citro.CitroG);
             script.set("Paths", Paths);
 			script.set("Mods", Mods);
             
@@ -988,6 +988,8 @@ class PlayState extends GameState
 		super.destroy();
 	}
 }
+
+
 
 
 

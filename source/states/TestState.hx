@@ -237,7 +237,7 @@ class TestState extends GameState
 			if (sourceCode == null) return;
 			var script = new data.scripts.GameEllawyScript(file, sourceCode);
 			script.set("PlayState", TestState);
-			script.set("FlxG", citro.CitroG);
+			script.set("CitroG", citro.CitroG);
 			script.set("Paths", Paths);
 			script.set("Mods", Mods);
 			ellawyScripts.push(script);
@@ -404,6 +404,8 @@ class TestState extends GameState
 		super.destroy();
 	}
 }
+
+
 
 
 

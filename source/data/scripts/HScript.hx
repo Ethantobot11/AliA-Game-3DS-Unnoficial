@@ -51,7 +51,7 @@ class HScript extends SScript
 		super.preset();
 
 		// Commonly used classes
-		set('FlxG', FlxG);
+		set('CitroG', CitroG);
 		set('CitroMath', CitroMath);
 		set('CitroSprite', CitroSprite);
 		set('CitroCamera', CitroCamera);
@@ -68,12 +68,12 @@ class HScript extends SScript
 		set('Achievements', Achievements);
 		#end
 		#if (!flash && sys)
-		set('FlxRuntimeShader', citro.backend.CitroShader);
+		set('CitroShader', citro.backend.CitroShader);
 		#end
 		set('ShaderFilter', openfl.filters.ShaderFilter);
 		set('StringTools', StringTools);
-		#if flxanimate
-		set('FlxAnimate', FlxAnimate);
+		#if CitroAnimate
+		set('CitroAnimate', CitroAnimate);
 		#end
 		set('trace', function(v:Dynamic, ?infos:haxe.PosInfos) {
 		    haxe.Log.trace(v, infos);
@@ -275,6 +275,8 @@ class HScript extends SScript
 	}
 }
 #end
+
+
 
 
 

@@ -217,7 +217,7 @@ class ScriptEditorState extends GameState
         if ("function".startsWith(last.toLowerCase()) || last == "fun")
             hints = ["function name() { ... } end", "onCreate", "onUpdate", "onGame"];
         else if (last.endsWith("."))
-            hints = ["PlayState", "FlxG", "Paths", "Mods"];
+            hints = ["PlayState", "CitroG", "Paths", "Mods"];
         else if (last.length > 0 && last.length < 12)
             hints = ["function", "if", "else", "while", "return", "end"];
         completion.text = hints.length > 0 ? "Suggestions: " + hints.join("   ") : "";
@@ -488,6 +488,8 @@ class ScriptEditorState extends GameState
         super.destroy();
     }
 }
+
+
 
 
 

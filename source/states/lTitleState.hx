@@ -34,7 +34,7 @@ class lTitleState extends GameState
 	// public var startIntro:Bool = false;
 
 	#if VIDEOS_ALLOWED
-    var videoSprite:FlxVideoSprite;
+    var videoSprite:CitroVideoSprite;
 	#end
 
     override public function create()
@@ -101,7 +101,7 @@ class lTitleState extends GameState
             return;
         }
 
-        videoSprite = new FlxVideoSprite(0, 0);
+        videoSprite = new CitroVideoSprite(0, 0);
         videoSprite.bitmap.onEndReached.add(function():Void
         {
             if (videoSprite != null)
@@ -128,6 +128,8 @@ class lTitleState extends GameState
 		#end
     }
 }
+
+
 
 
 

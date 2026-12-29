@@ -175,7 +175,7 @@ class TypedTouchButton<T:CitroSprite> extends CitroSprite implements ICitroInput
 	public var canChangeLabelAlpha:Bool = true;
 
 	/**
-	 * Creates a new `FlxTypedButton` object with a gray background.
+	 * Creates a new `CitroTypedButton` object with a gray background.
 	 *
 	 * @param   X         The x position of the button.
 	 * @param   Y         The y position of the button.
@@ -287,7 +287,7 @@ class TypedTouchButton<T:CitroSprite> extends CitroSprite implements ICitroInput
 		for (camera in cameras)
 		{
 			#if mac
-			var button = CitroMouseButton.getByID(FlxMouseButtonID.LEFT);
+			var button = CitroMouseButton.getByID(CitroMouseButtonID.LEFT);
 			if (checkInput(CitroG.mouse, button, button.justPressedPosition, camera))
 			#else
 			for (touch in CitroG.touches.list)
@@ -547,14 +547,14 @@ private class TouchButtonEvent implements ICitroDestroyable
 	/**
 	 * The sound to play when this event fires.
 	 */
-	public var sound:FlxSound;
+	public var sound:CitroSound;
 	#end
 
 	/**
 	 * @param   Callback   The callback function to call when this even fires.
 	 * @param   sound      The sound to play when this event fires.
 	 */
-	public function new(?Callback:Void->Void, ?sound:FlxSound):Void
+	public function new(?Callback:Void->Void, ?sound:CitroSound):Void
 	{
 		callback = Callback;
 
@@ -635,6 +635,8 @@ enum StatusIndicators
 	// used when u make ur own status indicator like in hitbox
 	NONE;
 }
+
+
 
 
 

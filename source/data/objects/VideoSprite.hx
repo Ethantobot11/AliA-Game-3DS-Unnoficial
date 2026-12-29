@@ -16,7 +16,7 @@ class VideoSprite extends CitroSpriteGroup {
 
 	final _timeToSkip:Float = 1;
 	public var holdingTime:Float = 0;
-	public var videoSprite:FlxVideoSprite;
+	public var videoSprite:CitroVideoSprite;
 	public var skipSprite:CitroPieDial;
 	public var cover:CitroSprite;
 	public var canSkip(default, set):Bool = false;
@@ -43,7 +43,7 @@ class VideoSprite extends CitroSpriteGroup {
 		}
 
 		// initialize sprites
-		videoSprite = new FlxVideoSprite();
+		videoSprite = new CitroVideoSprite();
 		videoSprite.antialiasing = ClientPrefs.data.antialiasing;
 		add(videoSprite);
 		if(canSkip) this.canSkip = true;
@@ -171,6 +171,8 @@ class VideoSprite extends CitroSpriteGroup {
 	public function pause() videoSprite?.pause();
 	#end
 }
+
+
 
 
 

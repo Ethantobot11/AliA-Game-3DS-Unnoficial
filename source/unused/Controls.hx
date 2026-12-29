@@ -85,8 +85,8 @@ class Controls
 	#end
 
 	public var controllerMode:Bool = false;
-	public var activeGamepad:FlxGamepad;
-	public var gamepadsByPlayer:Map<Int, FlxGamepad> = new Map();
+	public var activeGamepad:CitroGamepad;
+	public var gamepadsByPlayer:Map<Int, CitroGamepad> = new Map();
 	public static var instance:Controls;
 
 	private var contextStack:Array<String> = [DEFAULT_CONTEXT];
@@ -505,12 +505,12 @@ class Controls
 		binding.analogInverted = inverted;
 	}
 
-	public function assignGamepadToPlayer(playerIndex:Int, gamepad:FlxGamepad):Void
+	public function assignGamepadToPlayer(playerIndex:Int, gamepad:CitroGamepad):Void
 	{
 		gamepadsByPlayer.set(playerIndex, gamepad);
 	}
 
-	public function getGamepadForPlayer(playerIndex:Int):FlxGamepad
+	public function getGamepadForPlayer(playerIndex:Int):CitroGamepad
 	{
 		return gamepadsByPlayer.exists(playerIndex) ? gamepadsByPlayer.get(playerIndex) : null;
 	}
@@ -723,6 +723,8 @@ class Controls
 	}
 	#end
 }
+
+
 
 
 

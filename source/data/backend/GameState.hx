@@ -160,7 +160,7 @@ class GameState extends CitroUIState
 
 	override function create()
 	{
-		var skip:Bool = FlxTransitionableState.skipNextTransOut;
+		var skip:Bool = CitroTransitionableState.skipNextTransOut;
 
 		super.create();
 
@@ -169,7 +169,7 @@ class GameState extends CitroUIState
 			openSubState(new CustomFadeTransition(0.6, true));
 		}
 
-		FlxTransitionableState.skipNextTransOut = false;
+		CitroTransitionableState.skipNextTransOut = false;
 		timePassedOnState = 0;
 	}
 
@@ -227,6 +227,8 @@ class GameState extends CitroUIState
 		return Std.downcast(CitroG.state, GameState);
 	}
 }
+
+
 
 
 

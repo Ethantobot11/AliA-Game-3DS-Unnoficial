@@ -24,7 +24,7 @@ class TouchUtil
 	public static var touchCount(get, never):Int;
 	public static var hasMultiTouch(get, never):Bool;
 
-	public static function overlaps(object:FlxObject, ?camera:CitroCamera):Bool
+	public static function overlaps(object:CitroObject, ?camera:CitroCamera):Bool
 	{
 		for (touch in CitroG.touches.list)
 			if (touch.overlaps(object, camera ?? object.camera))
@@ -33,7 +33,7 @@ class TouchUtil
 		return false;
 	}
 
-	public static function overlapsComplex(object:FlxObject, ?camera:CitroCamera):Bool
+	public static function overlapsComplex(object:CitroObject, ?camera:CitroCamera):Bool
 	{
 		if (camera == null)
 		{
@@ -54,7 +54,7 @@ class TouchUtil
 		return false;
 	}
 
-	public static function getOverlapping(object:FlxObject, ?camera:CitroCamera):CitroTouch
+	public static function getOverlapping(object:CitroObject, ?camera:CitroCamera):CitroTouch
 	{
 		for (touch in CitroG.touches.list)
 			if (touch.overlaps(object, camera ?? object.camera))
@@ -63,7 +63,7 @@ class TouchUtil
 		return null;
 	}
 
-	public static function pressedOn(object:FlxObject, ?camera:CitroCamera):Bool
+	public static function pressedOn(object:CitroObject, ?camera:CitroCamera):Bool
 	{
 		for (touch in CitroG.touches.list)
 			if (touch.pressed && touch.overlaps(object, camera ?? object.camera))
@@ -72,7 +72,7 @@ class TouchUtil
 		return false;
 	}
 
-	public static function justPressedOn(object:FlxObject, ?camera:CitroCamera):Bool
+	public static function justPressedOn(object:CitroObject, ?camera:CitroCamera):Bool
 	{
 		for (touch in CitroG.touches.list)
 			if (touch.justPressed && touch.overlaps(object, camera ?? object.camera))
@@ -81,7 +81,7 @@ class TouchUtil
 		return false;
 	}
 
-	public static function justReleasedOn(object:FlxObject, ?camera:CitroCamera):Bool
+	public static function justReleasedOn(object:CitroObject, ?camera:CitroCamera):Bool
 	{
 		for (touch in CitroG.touches.list)
 			if (touch.justReleased && touch.overlaps(object, camera ?? object.camera))
@@ -178,6 +178,8 @@ class TouchUtil
 		return CitroG.touches.list.length > 1;
 	}
 }
+
+
 
 
 
