@@ -16,7 +16,7 @@ import citro.backend.CitroApplication;
 @:headerInclude('sys/utsname.h')
 #end
 #end
-class FPSCounter extends TextField
+class FPSCounter
 {
 	/**
 		The current frame rate, expressed using frames-per-second

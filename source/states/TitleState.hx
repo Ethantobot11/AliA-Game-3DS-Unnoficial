@@ -1,6 +1,6 @@
 package states;
 
-import citro.CitroState;
+import citro.state.CitroState;
 import citro.object.CitroSprite;
 import citro.object.CitroText;
 import citro.CitroG;

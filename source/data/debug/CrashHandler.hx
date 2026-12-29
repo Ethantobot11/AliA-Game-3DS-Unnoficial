@@ -6,7 +6,7 @@ import sys.io.File;
 #end
 
 using StringTools;
-using flixel.util.FlxArrayUtil;
+using citro.backend.CitroArrayUtil;
 
 /**
  * Crash Handler & Trace Logger.
