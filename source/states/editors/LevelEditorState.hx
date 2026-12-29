@@ -34,7 +34,7 @@ class LevelEditorState extends GameState
 	private var status:CitroText;
 	private var objectList:CitroText;
 	private var properties:CitroText;
-	private var preview:FlxTypedGroup<FlxSprite>;
+	private var preview:CitroGroup<FlxSprite>;
 	private var selectedKind:Int = 0;
 	private var selectedIndex:Int = 0;
 	private var playerMarker:FlxSprite;
@@ -83,7 +83,7 @@ class LevelEditorState extends GameState
 		var canvasH = CitroG.height - 160;
 		var canvas = new FlxSprite(canvasX, canvasY).makeGraphic(canvasW, canvasH, CitroColor.BLACK);
 		add(canvas);
-		preview = new FlxTypedGroup<FlxSprite>();
+		preview = new CitroGroup<FlxSprite>();
 		add(preview);
 
 		var inspectorX = canvasX + canvasW + 12;
@@ -464,6 +464,7 @@ class LevelEditorState extends GameState
 		}
 	}
 }
+
 
 
 

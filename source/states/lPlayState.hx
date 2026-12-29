@@ -69,8 +69,8 @@ class lPlayState extends GameState
 	public static var isOnlineMode:Bool = false;
 
 	private var remoteGhosts:Map<String, RemotePlayerGhost> = new Map();
-	private var ghostGroup:FlxTypedGroup<RemotePlayerGhost>;
-	private var nameTagGroup:FlxTypedGroup<CitroText>;
+	private var ghostGroup:CitroGroup<RemotePlayerGhost>;
+	private var nameTagGroup:CitroGroup<CitroText>;
 
 	private var chatOverlay:CitroText;
 	private var chatLog:Array<String> = [];
@@ -88,7 +88,7 @@ class lPlayState extends GameState
 	public var instancesExclude:Array<String> = [];
 	#end
 
-	public var debugGroup:FlxTypedGroup<CitroText>;
+	public var debugGroup:CitroGroup<CitroText>;
 
 	public static var instance:PlayState;
 
@@ -126,7 +126,7 @@ class lPlayState extends GameState
 
 		add(actBackground);*/
 
-		debugGroup = new FlxTypedGroup<CitroText>();
+		debugGroup = new CitroGroup<CitroText>();
 		add(debugGroup);
 
 		for (folder in Mods.directoriesWithFile(Paths.getSharedPath(), 'scripts/'))
@@ -182,8 +182,8 @@ class lPlayState extends GameState
 
 	private function setupOnlineMode():Void
 	{
-		ghostGroup = new FlxTypedGroup<RemotePlayerGhost>();
-		nameTagGroup = new FlxTypedGroup<CitroText>();
+		ghostGroup = new CitroGroup<RemotePlayerGhost>();
+		nameTagGroup = new CitroGroup<CitroText>();
 		add(ghostGroup);
 		add(nameTagGroup);
 
@@ -691,6 +691,7 @@ class lPlayState extends GameState
 		super.destroy();
 	}
 }
+
 
 
 

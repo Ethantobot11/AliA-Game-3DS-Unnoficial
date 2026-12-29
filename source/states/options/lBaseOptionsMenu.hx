@@ -25,9 +25,9 @@ class lBaseOptionsMenu extends GameSubState
 	private var curSelected:Int = 0;
 	private var optionsArray:Array<Option>;
 
-	private var grpOptions:FlxTypedGroup<Alphabet>;
-	private var checkboxGroup:FlxTypedGroup<CheckboxThingie>;
-	private var grpTexts:FlxTypedGroup<AttachedText>;
+	private var grpOptions:CitroGroup<Alphabet>;
+	private var checkboxGroup:CitroGroup<CheckboxThingie>;
+	private var grpTexts:CitroGroup<AttachedText>;
 
 	private var descBox:FlxSprite;
 	private var descText:CitroText;
@@ -63,13 +63,13 @@ class lBaseOptionsMenu extends GameSubState
 		bg.antialiasing = ClientPrefs.data.antialiasing;
 		add(bg);
 
-		grpOptions = new FlxTypedGroup<Alphabet>();
+		grpOptions = new CitroGroup<Alphabet>();
 		add(grpOptions);
 
-		grpTexts = new FlxTypedGroup<AttachedText>();
+		grpTexts = new CitroGroup<AttachedText>();
 		add(grpTexts);
 
-		checkboxGroup = new FlxTypedGroup<CheckboxThingie>();
+		checkboxGroup = new CitroGroup<CheckboxThingie>();
 		add(checkboxGroup);
 
 		descBox = new FlxSprite().makeGraphic(1, 1, CitroColor.BLACK);
@@ -576,6 +576,7 @@ class lBaseOptionsMenu extends GameSubState
 		#end
 	}
 }
+
 
 
 

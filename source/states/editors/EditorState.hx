@@ -18,7 +18,7 @@ class EditorState extends GameState
 {
 	private var options:Array<EditorOption>;
 	private var selectedIndex:Int = 0;
-	private var descriptions:FlxTypedGroup<CitroText>;
+	private var descriptions:CitroGroup<CitroText>;
 	private var footer:CitroText;
 	private var optionButtons:Array<AUIButton> = [];
 	private var optionLabels:Array<CitroText> = [];
@@ -63,7 +63,7 @@ class EditorState extends GameState
 			{label:"ELLAWY SCRIPT EDITOR", description:"Write and manage .ellawy mod scripts.", action:openScriptEditor}
 		];
 
-		descriptions = new FlxTypedGroup<CitroText>();
+		descriptions = new CitroGroup<CitroText>();
 		add(descriptions);
 
 		var cardW = CitroG.width - 44;
@@ -77,7 +77,7 @@ class EditorState extends GameState
 				option.action();
 			});
 			// Keep hit testing in AUIButton, but render labels as state-level
-			// text objects so they are not clipped by FlxSpriteGroup bounds.
+			// text objects so they are not clipped by CitroGroup bounds.
 			button.caption.visible = false;
 			optionButtons.push(button);
 			add(button);
@@ -160,6 +160,7 @@ typedef EditorOption =
 	var description:String;
 	var action:Void->Void;
 }
+
 
 
 

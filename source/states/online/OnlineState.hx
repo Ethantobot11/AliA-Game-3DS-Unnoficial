@@ -124,7 +124,7 @@ class OnlineState extends GameState
 	static inline var CHAT_LINES_MAX:Int = 8;
 
 	var mods:Array<Dynamic> = [];
-	var listGroup:FlxSpriteGroup;
+	var listGroup:CitroGroup;
 	var statusText:CitroText;
 
 	var scrollY:Float = 0;
@@ -134,8 +134,8 @@ class OnlineState extends GameState
 	var tabModsBtn:CitroButton;
 	var tabMultiBtn:CitroButton;
 
-	var modsGroup:FlxTypedGroup<FlxSprite>;
-	var multiGroup:FlxTypedGroup<FlxSprite>;
+	var modsGroup:CitroGroup<FlxSprite>;
+	var multiGroup:CitroGroup<FlxSprite>;
 
 	var nameInput:TextInputField;
 	var roomInput:TextInputField;
@@ -225,14 +225,14 @@ class OnlineState extends GameState
 
 	private function buildModsTab():Void
 	{
-		modsGroup = new FlxTypedGroup<FlxSprite>();
+		modsGroup = new CitroGroup<FlxSprite>();
 		add(modsGroup);
 	
 		statusText = new CitroText(0, LIST_START_Y - 30, CitroG.width, "Loading mods...", 16);
 		statusText.alignment = CENTER;
 		modsGroup.add(statusText);
 	
-		listGroup = new FlxSpriteGroup();
+		listGroup = new CitroGroup();
 		modsGroup.add(listGroup);
 	
 		loadModList();
@@ -240,7 +240,7 @@ class OnlineState extends GameState
 
 	private function buildMultiplayerTab():Void
 	{
-		multiGroup = new FlxTypedGroup<FlxSprite>();
+		multiGroup = new CitroGroup<FlxSprite>();
 		add(multiGroup);
 
 		connectionStatusText = new CitroText(0, LIST_START_Y - 30, CitroG.width, "Disconnected", 16);
@@ -758,6 +758,7 @@ class OnlineState extends GameState
 		super.destroy();
 	}
 }
+
 
 
 

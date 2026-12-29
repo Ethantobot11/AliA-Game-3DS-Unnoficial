@@ -180,7 +180,7 @@ class ClientPrefs {
 		#end
 		CitroG.save.flush();
 
-		var save:FlxSave = new FlxSave();
+		var save:CitroSave = new CitroSave();
 		save.bind('controls_v3', CoolUtil.getSavePath());
 		save.data.keyboard = keyBinds;
 		save.data.gamepad = gamepadBinds;
@@ -236,7 +236,7 @@ class ClientPrefs {
 		DiscordClient.check();
 		#end
 
-		var save:FlxSave = new FlxSave();
+		var save:CitroSave = new CitroSave();
 		save.bind('controls_v3', CoolUtil.getSavePath());
 		if (save != null)
 		{
@@ -291,6 +291,7 @@ class ClientPrefs {
 		CitroG.sound.volumeUpKeys = (#if mobile !Controls.instance.mobileC && #end turnOn) ? TitleState.volumeUpKeys : emptyArray;
 	}
 }
+
 
 
 

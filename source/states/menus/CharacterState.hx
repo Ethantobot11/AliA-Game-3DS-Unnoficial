@@ -35,8 +35,8 @@ class CharacterState extends GameState
 	];
 	var chars:Array<String> = [];
 
-	var gridGroup:FlxTypedGroup<FlxSprite>;
-	var iconGroup:FlxTypedGroup<FlxSprite>;
+	var gridGroup:CitroGroup<FlxSprite>;
+	var iconGroup:CitroGroup<FlxSprite>;
 	var nameTxt:CitroText;
 	var selectors:Array<FlxSprite> = [];
 	var characterBoxes:Array<FlxSprite> = [];
@@ -73,8 +73,8 @@ class CharacterState extends GameState
 
 		loadCharactersList();
 
-		gridGroup = new FlxTypedGroup<FlxSprite>();
-		iconGroup = new FlxTypedGroup<FlxSprite>();
+		gridGroup = new CitroGroup<FlxSprite>();
+		iconGroup = new CitroGroup<FlxSprite>();
 		add(gridGroup);
 		add(iconGroup);
 
@@ -102,7 +102,7 @@ class CharacterState extends GameState
 		charOpen = false;
 		var activeBox = characterBoxes[index];
 		if (activeBox != null && activeBox.animation.exists('press')) activeBox.animation.play('press');
-		new FlxTimer().start(1, function(tmr:FlxTimer) { CitroG.sound.music.stop(); GameState.switchState(new PlayState()); });
+		new CitroTimer().start(1, function(tmr:CitroTimer) { CitroG.sound.music.stop(); GameState.switchState(new PlayState()); });
 		CitroG.sound.play(Paths.sound('confirm_sound'));
 	}
 
@@ -318,6 +318,7 @@ class CharacterState extends GameState
 		}
 	}
 }
+
 
 
 

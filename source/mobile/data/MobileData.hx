@@ -14,11 +14,11 @@ class MobileData
 
 	public static var mode(get, set):Int;
 	public static var forcedMode:Null<Int>;
-	public static var save:FlxSave;
+	public static var save:CitroSave;
 
 	public static function init()
 	{
-		save = new FlxSave();
+		save = new CitroSave();
 		save.bind('MobileControls', CoolUtil.getSavePath());
 
 		readDirectory(Paths.getSharedPath('mobile/DPadModes'), dpadModes);
@@ -160,6 +160,7 @@ enum ExtraActions
 	DOUBLE;
 	NONE;
 }
+
 
 
 

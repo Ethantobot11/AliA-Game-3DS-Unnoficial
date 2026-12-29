@@ -60,7 +60,7 @@ class lTitleState extends GameState
 
         CitroG.sound.play(Paths.music('themes/start_nice'));
 
-        new FlxTimer().start(1, function(tmr:FlxTimer)
+        new CitroTimer().start(1, function(tmr:CitroTimer)
         {
             startVideo('alafandy_intro');
             trace('starting video...');
@@ -128,6 +128,7 @@ class lTitleState extends GameState
 		#end
     }
 }
+
 
 
 

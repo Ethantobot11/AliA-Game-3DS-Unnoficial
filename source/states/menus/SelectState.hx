@@ -16,7 +16,7 @@ class SelectState extends GameState
 	private var selected:Int = 0;
 	private var deleting:Bool = false;
 	private var saveStatus:String = "";
-	private var staticSave:FlxSave;
+	private var staticSave:CitroSave;
 
 	private final saves:Array<String> = [
 		'NO SAVE',
@@ -55,7 +55,7 @@ class SelectState extends GameState
         add(t);
 
 		refresh();
-		staticSave = new FlxSave();
+		staticSave = new CitroSave();
 
 		if (CitroG.sound.music == null || !CitroG.sound.music.playing)
 		{
@@ -133,7 +133,7 @@ class SelectState extends GameState
 
 	private function bindSlot(slot:Int):Bool
 	{
-		if (staticSave == null) staticSave = new FlxSave();
+		if (staticSave == null) staticSave = new CitroSave();
 		return staticSave.bind(slotName(slot));
 	}
 
@@ -146,7 +146,7 @@ class SelectState extends GameState
 		{
 			PlayState.saveSlot = 0;
 			PlayState.noSave = true;
-			new FlxTimer().start(0.15, function(tmr:FlxTimer) GameState.switchState(new CharacterState()));
+			new CitroTimer().start(0.15, function(tmr:CitroTimer) GameState.switchState(new CharacterState()));
 			return;
 		}
 
@@ -192,7 +192,7 @@ class SelectState extends GameState
 
 		PlayState.saveSlot = slot;
 		PlayState.noSave = false;
-		new FlxTimer().start(0.15, function(tmr:FlxTimer) GameState.switchState(new PlayState()));
+		new CitroTimer().start(0.15, function(tmr:CitroTimer) GameState.switchState(new PlayState()));
 	}
 
 	private function refresh():Void
@@ -212,6 +212,7 @@ class SelectState extends GameState
         t.screenCenter();
 	}
 }
+
 
 
 

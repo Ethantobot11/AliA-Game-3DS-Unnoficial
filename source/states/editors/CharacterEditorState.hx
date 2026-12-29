@@ -23,8 +23,8 @@ class CharacterEditorState extends GameState
 	private var selected:Int = 0;
 	private var character:Dynamic;
 	private var preview:FlxSprite;
-	private var fileRows:FlxTypedGroup<FlxSprite>;
-	private var fileLabels:FlxTypedGroup<CitroText>;
+	private var fileRows:CitroGroup<FlxSprite>;
+	private var fileLabels:CitroGroup<CitroText>;
 	private var nameLabel:CitroText;
 	private var infoLabel:CitroText;
 	private var status:CitroText;
@@ -49,8 +49,8 @@ class CharacterEditorState extends GameState
 		var leftW = Std.int(CitroG.width * 0.34);
 		add(new AUIBox(10, 64, leftW, CitroG.height - 122, "CHARACTERS"));
 		add(new AUIBox(leftW + 20, 64, CitroG.width - leftW - 30, CitroG.height - 122, "CHARACTER PREVIEW"));
-		fileRows = new FlxTypedGroup<FlxSprite>();
-		fileLabels = new FlxTypedGroup<CitroText>();
+		fileRows = new CitroGroup<FlxSprite>();
+		fileLabels = new CitroGroup<CitroText>();
 		add(fileRows);
 		add(fileLabels);
 
@@ -268,6 +268,7 @@ class CharacterEditorState extends GameState
 		if (controls.BACK) GameState.switchState(new EditorState());
 	}
 }
+
 
 
 

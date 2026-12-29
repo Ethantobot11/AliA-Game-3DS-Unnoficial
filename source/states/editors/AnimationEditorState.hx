@@ -29,8 +29,8 @@ class AnimationEditorState extends GameState
 	private var selectedAnimation:Int = 0;
 	private var characterData:Dynamic;
 	private var animations:Array<Dynamic> = [];
-	private var rows:FlxTypedGroup<FlxSprite>;
-	private var rowLabels:FlxTypedGroup<CitroText>;
+	private var rows:CitroGroup<FlxSprite>;
+	private var rowLabels:CitroGroup<CitroText>;
 	private var preview:FlxSprite;
 	private var details:CitroText;
 	private var status:CitroText;
@@ -57,8 +57,8 @@ class AnimationEditorState extends GameState
 		addAction("ADD", addAnimation, 0);
 		addAction("REMOVE", removeAnimation, 1);
 		addAction("SAVE", save, 2);
-		rows = new FlxTypedGroup<FlxSprite>();
-		rowLabels = new FlxTypedGroup<CitroText>();
+		rows = new CitroGroup<FlxSprite>();
+		rowLabels = new CitroGroup<CitroText>();
 		add(rows);
 		add(rowLabels);
 
@@ -327,6 +327,7 @@ class AnimationEditorState extends GameState
 		if (controls.BACK) GameState.switchState(new EditorState());
 	}
 }
+
 
 
 

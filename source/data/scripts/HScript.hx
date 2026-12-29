@@ -55,7 +55,7 @@ class HScript extends SScript
 		set('CitroMath', CitroMath);
 		set('FlxSprite', FlxSprite);
 		set('CitroCamera', CitroCamera);
-		set('FlxTimer', FlxTimer);
+		set('CitroTimer', CitroTimer);
 		set('CitroTween', CitroTween);
 		set('CitroEase', CitroEase);
 		set('PlayState', PlayState);
@@ -275,6 +275,7 @@ class HScript extends SScript
 	}
 }
 #end
+
 
 
 
