@@ -134,8 +134,8 @@ class OnlineState extends GameState
 	var tabModsBtn:CitroButton;
 	var tabMultiBtn:CitroButton;
 
-	var modsGroup:CitroGroup<FlxSprite>;
-	var multiGroup:CitroGroup<FlxSprite>;
+	var modsGroup:CitroGroup;
+	var multiGroup:CitroGroup;
 
 	var nameInput:TextInputField;
 	var roomInput:TextInputField;
@@ -225,7 +225,7 @@ class OnlineState extends GameState
 
 	private function buildModsTab():Void
 	{
-		modsGroup = new CitroGroup<FlxSprite>();
+		modsGroup = new CitroGroup();
 		add(modsGroup);
 	
 		statusText = new CitroText(0, LIST_START_Y - 30, CitroG.width, "Loading mods...", 16);
@@ -240,7 +240,7 @@ class OnlineState extends GameState
 
 	private function buildMultiplayerTab():Void
 	{
-		multiGroup = new CitroGroup<FlxSprite>();
+		multiGroup = new CitroGroup();
 		add(multiGroup);
 
 		connectionStatusText = new CitroText(0, LIST_START_Y - 30, CitroG.width, "Disconnected", 16);
@@ -758,6 +758,7 @@ class OnlineState extends GameState
 		super.destroy();
 	}
 }
+
 
 
 

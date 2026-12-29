@@ -186,7 +186,7 @@ class StageData
 	}
 
 	/** Load external image files referenced by the Ellawy level. */
-	public static function addLevelImages(stageName:String, group:CitroGroup<FlxSprite>, levelData:LevelBin = null):FlxSprite
+	public static function addLevelImages(stageName:String, group:CitroGroup, levelData:LevelBin = null):FlxSprite
 	{
 		groundSprite = null; floorCollider = null; hasPackedLevelAssets = false; hasLoadedLevelImages = false;
 		if (group == null || levelData == null) return null;
@@ -337,7 +337,7 @@ class LevelBin
 		catch (e:Dynamic) { trace("[LevelBin] Failed to parse " + relative + ": " + Std.string(e)); return null; }
 	}
 
-	public function addBackgrounds(group:CitroGroup<FlxSprite>):Void
+	public function addBackgrounds(group:CitroGroup):Void
 	{
 		if (group == null) return;
 		for (data in backgrounds)
@@ -355,7 +355,7 @@ class LevelBin
 		}
 	}
 
-	public function addFlashes(group:CitroGroup<FlxSprite>):Void
+	public function addFlashes(group:CitroGroup):Void
 	{
 		if (group == null) return;
 		for (data in flashes)
@@ -367,6 +367,7 @@ class LevelBin
 		}
 	}
 }
+
 
 
 

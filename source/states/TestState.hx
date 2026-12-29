@@ -34,10 +34,10 @@ class TestState extends GameState
 	public var partner:Player;
 	
 	private var testGround:FlxSprite;
-	private var groundSegments:CitroGroup<FlxSprite>;
-	private var backgroundLayers:CitroGroup<FlxSprite>;
+	private var groundSegments:CitroGroup;
+	private var backgroundLayers:CitroGroup;
 
-	public var debugGroup:CitroGroup<CitroText>;
+	public var debugGroup:CitroGroup;
 	public static var instance:TestState;
 
 	private var levelStartY:Float = 0;
@@ -64,10 +64,10 @@ class TestState extends GameState
 	{
 		super.create();
 
-		debugGroup = new CitroGroup<CitroText>();
+		debugGroup = new CitroGroup();
 		add(debugGroup);
 		CitroG.camera.bgColor = CitroColor.fromRGB(105, 190, 255);
-		backgroundLayers = new CitroGroup<FlxSprite>();
+		backgroundLayers = new CitroGroup();
 		add(backgroundLayers);
 
 		var hillColors:Array<CitroColor> = [
@@ -86,7 +86,7 @@ class TestState extends GameState
 		loadBinLevel("AliA-Town/MyLevel");
 		if (groundSegments == null || groundSegments.length == 0) {
 			levelStartY = CitroG.height - 48;
-			groundSegments = new CitroGroup<FlxSprite>();
+			groundSegments = new CitroGroup();
 			add(groundSegments);
 			for (i in 0...34) {
 				var dirt = new FlxSprite(-2048 + i * 1024, levelStartY);
@@ -320,7 +320,7 @@ class TestState extends GameState
 				remove(groundSegments, true);
 				groundSegments.destroy();
 			}
-			groundSegments = new CitroGroup<FlxSprite>();
+			groundSegments = new CitroGroup();
 			add(groundSegments);
 			levelStartY = CitroG.height - (rows * tileSize) - 48; 
 			if (levelStartY < 0) levelStartY = 0;
@@ -404,6 +404,7 @@ class TestState extends GameState
 		super.destroy();
 	}
 }
+
 
 
 

@@ -36,7 +36,7 @@ class MenuState extends GameState
 {
 	public static var curSelected:Int = 0;
 
-	var menuItems:CitroGroup<FlxSprite>;
+	var menuItems:CitroGroup;
 	var selectedSomethin:Bool = false;
 
 	var optionShit:Array<String> = [
@@ -86,7 +86,7 @@ class MenuState extends GameState
 		var bg:FlxSprite = new FlxSprite(0, 0).loadGraphic(Paths.image('menus/Menus/background'));
 		add(bg);
 
-		menuItems = new CitroGroup<FlxSprite>();
+		menuItems = new CitroGroup();
 		add(menuItems);
 
 		for (i in 0...optionShit.length)
@@ -271,6 +271,7 @@ class MenuState extends GameState
 	    }
 	}
 }
+
 
 
 

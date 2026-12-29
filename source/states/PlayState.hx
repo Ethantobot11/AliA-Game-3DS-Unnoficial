@@ -77,8 +77,8 @@ class PlayState extends GameState
 
 	public static var isOnlineMode:Bool = false;
 	private var remoteGhosts:Map<String, RemotePlayerGhost> = new Map();
-	private var ghostGroup:CitroGroup<RemotePlayerGhost>;
-	private var nameTagGroup:CitroGroup<CitroText>;
+	private var ghostGroup:CitroGroup;
+	private var nameTagGroup:CitroGroup;
 	private var chatOverlay:CitroText;
 	private var chatLog:Array<String> = [];
 	private var chatInputActive:Bool =false;
@@ -86,10 +86,10 @@ class PlayState extends GameState
 
 	private var paused:Bool = false;
 	private var testGround:FlxSprite;
-	private var groundSegments:CitroGroup<FlxSprite>;
+	private var groundSegments:CitroGroup;
 	private var grassTop:FlxSprite;
-	private var backgroundLayers:CitroGroup<FlxSprite>;
-	private var flashGroup:CitroGroup<FlxSprite>;
+	private var backgroundLayers:CitroGroup;
+	private var flashGroup:CitroGroup;
 	private var levelData:LevelBin;
 	private var flashCount:Int = 0;
 	private var scoreValue:Int = 0;
@@ -113,7 +113,7 @@ class PlayState extends GameState
 	public var ellawyScripts:Array<GameEllawyScript> = [];
 	#end
 
-	public var debugGroup:CitroGroup<CitroText>;
+	public var debugGroup:CitroGroup;
 	public static var instance:PlayState;
 
 	public function new():Void
@@ -130,7 +130,7 @@ class PlayState extends GameState
 	{
 		super.create();
 
-		debugGroup = new CitroGroup<CitroText>();
+		debugGroup = new CitroGroup();
 		add(debugGroup);
 
 		#if ELLAWY_ALLOWED
@@ -150,7 +150,7 @@ class PlayState extends GameState
 
 		// Load the selected level from .ellawy; .bin is only a legacy fallback.
 		CitroG.camera.bgColor = CitroColor.BLACK;
-		backgroundLayers = new CitroGroup<FlxSprite>();
+		backgroundLayers = new CitroGroup();
 		add(backgroundLayers);
 
 		if (levelData == null) {
@@ -164,7 +164,7 @@ class PlayState extends GameState
 		worldWidth = levelData.worldWidth > 0 ? levelData.worldWidth : 1920;
 
 		var groundY:Float = packedFloor != null ? packedFloor.y : levelData.groundY;
-		groundSegments = new CitroGroup<FlxSprite>();
+		groundSegments = new CitroGroup();
 		add(groundSegments);
 
 		if (packedFloor != null) {
@@ -286,7 +286,7 @@ class PlayState extends GameState
 		debugGroup.add(boostLabel);
 		updateBoostHud();
 
-		flashGroup = new CitroGroup<FlxSprite>();
+		flashGroup = new CitroGroup();
 		add(flashGroup);
 		if (levelData != null) levelData.addFlashes(flashGroup);
 		flashCount = 0;
@@ -461,8 +461,8 @@ class PlayState extends GameState
 	}
 	private function setupOnlineMode():Void
 	{
-		ghostGroup = new CitroGroup<RemotePlayerGhost>();
-		nameTagGroup = new CitroGroup<CitroText>();
+		ghostGroup = new CitroGroup();
+		nameTagGroup = new CitroGroup();
 
 		add(ghostGroup);
 		add(nameTagGroup);
@@ -988,6 +988,7 @@ class PlayState extends GameState
 		super.destroy();
 	}
 }
+
 
 
 

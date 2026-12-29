@@ -35,8 +35,8 @@ class CharacterState extends GameState
 	];
 	var chars:Array<String> = [];
 
-	var gridGroup:CitroGroup<FlxSprite>;
-	var iconGroup:CitroGroup<FlxSprite>;
+	var gridGroup:CitroGroup;
+	var iconGroup:CitroGroup;
 	var nameTxt:CitroText;
 	var selectors:Array<FlxSprite> = [];
 	var characterBoxes:Array<FlxSprite> = [];
@@ -73,8 +73,8 @@ class CharacterState extends GameState
 
 		loadCharactersList();
 
-		gridGroup = new CitroGroup<FlxSprite>();
-		iconGroup = new CitroGroup<FlxSprite>();
+		gridGroup = new CitroGroup();
+		iconGroup = new CitroGroup();
 		add(gridGroup);
 		add(iconGroup);
 
@@ -318,6 +318,7 @@ class CharacterState extends GameState
 		}
 	}
 }
+
 
 
 

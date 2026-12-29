@@ -18,7 +18,7 @@ class EditorState extends GameState
 {
 	private var options:Array<EditorOption>;
 	private var selectedIndex:Int = 0;
-	private var descriptions:CitroGroup<CitroText>;
+	private var descriptions:CitroGroup;
 	private var footer:CitroText;
 	private var optionButtons:Array<AUIButton> = [];
 	private var optionLabels:Array<CitroText> = [];
@@ -63,7 +63,7 @@ class EditorState extends GameState
 			{label:"ELLAWY SCRIPT EDITOR", description:"Write and manage .ellawy mod scripts.", action:openScriptEditor}
 		];
 
-		descriptions = new CitroGroup<CitroText>();
+		descriptions = new CitroGroup();
 		add(descriptions);
 
 		var cardW = CitroG.width - 44;
@@ -160,6 +160,7 @@ typedef EditorOption =
 	var description:String;
 	var action:Void->Void;
 }
+
 
 
 
