@@ -1,30 +1,10 @@
 package citro.backend;
 
 enum CitroAssetType {
-	IMAGE;
-	SOUND;
-	FONT;
-	BINARY;
+    IMAGE;
+    SOUND;
+    FONT;
+    BINARY;
+    TEXT;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 

@@ -165,17 +165,17 @@ class Paths
 
 	static public function findAsset(path:String):String
 	{
-		if (OpenFlAssets.exists(path)) return path;
+		if (CitroAssets.exists(path)) return path;
 
 		@:privateAccess
 		for (library in citro.backend.CitroAssets.libraries.keys())
 		{
 			var id:String = '$library:$path';
-			if (OpenFlAssets.exists(id)) return id;
+			if (CitroAssets.exists(id)) return id;
 		}
 
 		var name:String = path.substr(path.lastIndexOf('/') + 1).toLowerCase();
-		for (id in OpenFlAssets.list())
+		for (id in CitroAssets.list())
 		{
 			var lower:String = id.toLowerCase();
 			if (lower == name || lower.endsWith('/' + name)) return id;
@@ -237,7 +237,7 @@ class Paths
 
 		#if mobile
 		var mobilePath:String = getSharedPath('videos/$key.$VIDEO_EXT');
-		if(OpenFlAssets.exists(mobilePath)) {
+		if(CitroAssets.exists(mobilePath)) {
 			return mobilePath;
 		}
 		#end
@@ -286,8 +286,8 @@ class Paths
 				localTrackedAssets.push(file);
 				return currentTrackedAssets.get(file);
 			}
-			else if (OpenFlAssets.exists(file, IMAGE))
-				bitmap = OpenFlAssets.getBitmapData(file);
+			else if (CitroAssets.exists(file, IMAGE))
+				bitmap = CitroAssets.getBitmapData(file);
 		}
 
 		if (bitmap != null)
@@ -310,8 +310,8 @@ class Paths
 			else
 			#end
 			{
-				if (OpenFlAssets.exists(file, IMAGE))
-					bitmap = OpenFlAssets.getBitmapData(file);
+				if (CitroAssets.exists(file, IMAGE))
+					bitmap = CitroAssets.getBitmapData(file);
 			}
 
 			if(bitmap == null) return null;
@@ -354,7 +354,7 @@ class Paths
 		}
 		#end
 		var path:String = getPath(key, TEXT);
-		if(OpenFlAssets.exists(path, TEXT)) return Assets.getText(path);
+		if(CitroAssets.exists(path, TEXT)) return Assets.getText(path);
 		return null;
 	}
 
@@ -394,7 +394,7 @@ class Paths
 		}
 		#end
 
-		if(OpenFlAssets.exists(getPath(key, type, library, false))) {
+		if(CitroAssets.exists(getPath(key, type, library, false))) {
 			return true;
 		}
 		return false;
@@ -406,7 +406,7 @@ class Paths
 		var imageLoaded:CitroGraphic = image(key, library, allowGPU);
 
 		var myXml:Dynamic = getPath('images/$key.xml', TEXT, library, true);
-		if(OpenFlAssets.exists(myXml) #if MODS_ALLOWED || (FileSystem.exists(myXml) && (useMod = true)) #end )
+		if(CitroAssets.exists(myXml) #if MODS_ALLOWED || (FileSystem.exists(myXml) && (useMod = true)) #end )
 		{
 			#if MODS_ALLOWED
 			return CitroAtlasFrames.fromSparrow(imageLoaded, (useMod ? File.getContent(myXml) : myXml));
@@ -417,7 +417,7 @@ class Paths
 		else
 		{
 			var myJson:Dynamic = getPath('images/$key.json', TEXT, library, true);
-			if(OpenFlAssets.exists(myJson) #if MODS_ALLOWED || (FileSystem.exists(myJson) && (useMod = true)) #end )
+			if(CitroAssets.exists(myJson) #if MODS_ALLOWED || (FileSystem.exists(myJson) && (useMod = true)) #end )
 			{
 				#if MODS_ALLOWED
 				return CitroAtlasFrames.fromTexturePackerJson(imageLoaded, (useMod ? File.getContent(myJson) : myJson));
@@ -486,29 +486,29 @@ class Paths
 				trace('[Paths] Loaded from cache (Base): $file');
 				return currentTrackedAssets.get(file);
 			}
-			else if (OpenFlAssets.exists(file, IMAGE))
+			else if (CitroAssets.exists(file, IMAGE))
 			{
-				bitmap = OpenFlAssets.getBitmapData(file);
-				trace('[Paths] Loaded from OpenFlAssets (Base): $file');
+				bitmap = CitroAssets.getBitmapData(file);
+				trace('[Paths] Loaded from CitroAssets (Base): $file');
 			}
 			else 
 			{
 				var lowerKey:String = key.toLowerCase();
 				var lowerFile:String = getPath('characters/$lowerKey.png', IMAGE);
 				
-				if (OpenFlAssets.exists(lowerFile, IMAGE))
+				if (CitroAssets.exists(lowerFile, IMAGE))
 				{
 					file = lowerFile;
-					bitmap = OpenFlAssets.getBitmapData(lowerFile);
+					bitmap = CitroAssets.getBitmapData(lowerFile);
 					trace('[Paths] Loaded via Lowercase Fallback: $file');
 				}
 				else 
 				{
 					var fallbackPath:String = 'assets/characters/$lowerKey.png';
-					if (OpenFlAssets.exists(fallbackPath, IMAGE))
+					if (CitroAssets.exists(fallbackPath, IMAGE))
 					{
 						file = fallbackPath;
-						bitmap = OpenFlAssets.getBitmapData(fallbackPath);
+						bitmap = CitroAssets.getBitmapData(fallbackPath);
 						trace('[Paths] Loaded via Absolute Lowercase Fallback: $file');
 					}
 				}
@@ -563,9 +563,9 @@ class Paths
 		if (!xmlExists) {
 			xmlContent = getPath('characters/$key.xml', TEXT);
 			#if (linux || ios || mac || android)
-			if (!OpenFlAssets.exists(xmlContent, TEXT)) {
+			if (!CitroAssets.exists(xmlContent, TEXT)) {
 				var lowerXml = getPath('characters/${key.toLowerCase()}.xml', TEXT);
-				if (OpenFlAssets.exists(lowerXml, TEXT)) {
+				if (CitroAssets.exists(lowerXml, TEXT)) {
 					xmlContent = lowerXml;
 					trace('[Paths] XML loaded via Lowercase Fallback: $xmlContent');
 				}
@@ -578,7 +578,7 @@ class Paths
 		
 		#else
 		var xmlPath:String = getPath('characters/$key.xml', TEXT);
-		if (!OpenFlAssets.exists(xmlPath, TEXT)) {
+		if (!CitroAssets.exists(xmlPath, TEXT)) {
 			xmlPath = 'assets/characters/$key.xml';
 		}
 		trace('[Paths] Character Atlas SUCCESSFULLY created for: $key (No Mods)');
@@ -639,9 +639,9 @@ class Paths
 		
 		var assetPath:String = getPath(gottenPath, SOUND, library);
 		
-		if (OpenFlAssets.exists(assetPath, SOUND)) {
+		if (CitroAssets.exists(assetPath, SOUND)) {
 			if (!currentTrackedSounds.exists(assetPath)) {
-				currentTrackedSounds.set(assetPath, OpenFlAssets.getSound(assetPath));
+				currentTrackedSounds.set(assetPath, CitroAssets.getSound(assetPath));
 			}
 			localTrackedAssets.push(assetPath);
 			return currentTrackedSounds.get(assetPath);
@@ -655,14 +655,14 @@ class Paths
 		{
 			var retKey:String = (path != null) ? '$path/$key' : key;
 			retKey = ((path == 'music') ? 'music:' : '') + getPath('$retKey.$SOUND_EXT', SOUND, library);
-			if(OpenFlAssets.exists(retKey, SOUND))
+			if(CitroAssets.exists(retKey, SOUND))
 			{
-				currentTrackedSounds.set(assetPath, OpenFlAssets.getSound(retKey));
+				currentTrackedSounds.set(assetPath, CitroAssets.getSound(retKey));
 			}
 			else {
 				var alternativeKey:String = 'assets/music/$key.$SOUND_EXT';
-				if (OpenFlAssets.exists(alternativeKey, SOUND)) {
-					currentTrackedSounds.set(assetPath, OpenFlAssets.getSound(alternativeKey));
+				if (CitroAssets.exists(alternativeKey, SOUND)) {
+					currentTrackedSounds.set(assetPath, CitroAssets.getSound(alternativeKey));
 				}
 			}
 		}
@@ -843,6 +843,7 @@ class Paths
 		#end
 	}
 }
+
 
 
 

@@ -93,7 +93,7 @@ class lTitleState extends GameState
         fileExists = sys.FileSystem.exists(filepath);
         #end
         if (!fileExists) {
-            fileExists = OpenFlAssets.exists(filepath);
+            fileExists = CitroAssets.exists(filepath);
         }
 
         if (!fileExists) {
@@ -128,6 +128,7 @@ class lTitleState extends GameState
 		#end
     }
 }
+
 
 
 
