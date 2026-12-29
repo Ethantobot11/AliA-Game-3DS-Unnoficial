@@ -1,8 +1,8 @@
 package data.scripts;
 
 import citro.backend.CitroEllawy;
-import citro.backend.CitroInterpreter;
-import citro.backend.CitroStmt;
+import citro.backend.CitroInterpreter as Interpreter;
+import citro.backend.CitroStmt as Stmt;
 
 class GameEllawyScript
 {
