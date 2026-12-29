@@ -1,13 +1,13 @@
 package data.objects;
 
-import flixel.FlxG;
-import flixel.FlxObject;
-import flixel.util.FlxDirectionFlags;
-import flixel.FlxSprite;
-import flixel.graphics.frames.FlxAtlasFrames;
-import flixel.math.FlxMath;
+import citro.CitroG;
+import citro.object.CitroObject;
+import citro.backend.CitroDirectionFlags;
+import citro.object.CitroSprite;
+import citro.backend.CitroAtlasFrames;
+import citro.backend.CitroMath;
 
-import openfl.utils.Assets;
+import citro.backend.CitroAssets;
 import haxe.Json;
 
 #if MODS_ALLOWED

@@ -1,14 +1,13 @@
 package states;
 
-import flixel.FlxG;
-import flixel.FlxObject;
-import flixel.util.FlxDirectionFlags;
-import flixel.util.FlxSave;
-import flixel.FlxSprite;
-import flixel.text.FlxText;
-import flixel.util.FlxColor;
-import flixel.group.FlxGroup;
-import flixel.group.FlxGroup.FlxTypedGroup;
+import citro.CitroG;
+import citro.object.CitroObject;
+import citro.backend.CitroDirectionFlags;
+import citro.CitroSave;
+import citro.object.CitroSprite;
+import citro.object.CitroText;
+import citro.backend.CitroColor;
+import citro.object.CitroGroup;
 
 import data.objects.Player;
 import states.menus.CharacterState;

@@ -1,8 +1,8 @@
 package data.objects;
 
-import flixel.group.FlxGroup;
-import flixel.ui.FlxBar;
-import flixel.util.FlxStringUtil;
+import citro.object.CitroGroup;
+import citro.backend.CitroBar;
+import citro.backend.CitroStringUtil;
 
 import funkin.states.FreeplayState;
 
@@ -10,7 +10,7 @@ import funkin.states.FreeplayState;
  * Music player used for Freeplay
  */
 @:access(funkin.states.FreeplayState)
-class MusicPlayer extends FlxGroup 
+class MusicPlayer extends CitroGroup 
 {
 	public var instance:FreeplayState;
 

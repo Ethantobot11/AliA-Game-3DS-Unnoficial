@@ -1,10 +1,10 @@
 package data.objects;
 
-import flixel.FlxSprite;
-import flixel.FlxG;
-import flixel.graphics.frames.FlxAtlasFrames;
+import citro.object.CitroSprite;
+import citro.CitroG;
+import citro.backend.CitroAtlasFrames;
 
-import openfl.utils.Assets;
+import citro.backend.CitroAssets;
 import haxe.Json;
 
 #if MODS_ALLOWED
