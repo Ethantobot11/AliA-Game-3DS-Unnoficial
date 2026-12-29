@@ -108,6 +108,18 @@ jobs:
           sudo apt-get update && sudo apt-get install -y ffmpeg
           export PATH=/opt/devkitpro/tools/bin:$PATH
 
+      - name: Build cwavtool (3DS)
+        if: inputs.name == 'Nintendo 3DS'
+        run: |
+          git clone https://github.com/PabloMK7/cwavtool.git
+          cd cwavtool
+          rm -rf buildtools
+          git clone https://github.com/Steveice10/buildtools.git buildtools
+          make
+          mkdir -p /opt/devkitpro/tools/bin
+          cp output/linux-x86_64/cwavtool /opt/devkitpro/tools/bin/cwavtool
+          chmod +x /opt/devkitpro/tools/bin/cwavtool
+
       - name: Convert Images, XMLs & Audio Files (3DS)
         if: inputs.name == 'Nintendo 3DS'
         run: |
