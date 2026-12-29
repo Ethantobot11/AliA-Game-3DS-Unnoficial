@@ -7,6 +7,7 @@ import sys.io.File;
 
 using StringTools;
 using citro.backend.CitroArrayUtil;
+import citro.backend.CitroErrorEvent as UncaughtErrorEvent;
 
 /**
  * Crash Handler & Trace Logger.

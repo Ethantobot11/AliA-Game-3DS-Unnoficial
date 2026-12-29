@@ -61,7 +61,7 @@ class FPSCounter
 	var deltaTimeout:Float = 0.0;
 
 	// Event Handlers
-	private override function __enterFrame(deltaTime:Float):Void
+	private function __enterFrame(deltaTime:Float):Void
 	{
 		// prevents the overlay from updating every frame, why would you need to anyways
 		if (deltaTimeout > 1000) {
