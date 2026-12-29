@@ -211,7 +211,7 @@ class ModsState extends GameState
     }
 }
 
-class ModPack extends CitroSpriteGroup
+class ModPack extends CitroGroup
 {
 	public var folder:String = 'unknownMod';
 	public var icon:CitroSprite;
@@ -228,6 +228,7 @@ class ModPack extends CitroSpriteGroup
 		super();
 	}
 }
+
 
 
 

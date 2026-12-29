@@ -9,7 +9,7 @@ import citro.backend.CitroPieDial;
 import citro.backend.CitroVideoSprite;
 #end
 
-class VideoSprite extends CitroSpriteGroup {
+class VideoSprite extends CitroGroup {
 	#if VIDEOS_ALLOWED
 	public var finishCallback:Void->Void = null;
 	public var onSkip:Void->Void = null;
@@ -171,6 +171,7 @@ class VideoSprite extends CitroSpriteGroup {
 	public function pause() videoSprite?.pause();
 	#end
 }
+
 
 
 

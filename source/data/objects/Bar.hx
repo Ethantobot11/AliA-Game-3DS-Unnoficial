@@ -4,7 +4,7 @@ import citro.object.CitroSprite;
 import citro.backend.CitroColor;
 import citro.backend.CitroRectangle;
 
-class Bar extends CitroSpriteGroup
+class Bar extends CitroGroup
 {
 	public var leftBar:CitroSprite;
 	public var rightBar:CitroSprite;
@@ -153,6 +153,7 @@ class Bar extends CitroSpriteGroup
 		return value;
 	}
 }
+
 
 
 
