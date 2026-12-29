@@ -32,8 +32,8 @@ class StageData
 {
 	public static var forceNextDirectory:String = null;
 	public static var currentAct:Int = 1;
-	public static var groundSprite:FlxSprite = null;
-	public static var floorCollider:FlxSprite = null;
+	public static var groundSprite:CitroSprite = null;
+	public static var floorCollider:CitroSprite = null;
 	public static var hasPackedLevelAssets:Bool = false;
 	public static var hasLoadedLevelImages:Bool = false;
 	public static var loadedFromEllawy:Bool = false;
@@ -186,7 +186,7 @@ class StageData
 	}
 
 	/** Load external image files referenced by the Ellawy level. */
-	public static function addLevelImages(stageName:String, group:CitroGroup, levelData:LevelBin = null):FlxSprite
+	public static function addLevelImages(stageName:String, group:CitroGroup, levelData:LevelBin = null):CitroSprite
 	{
 		groundSprite = null; floorCollider = null; hasPackedLevelAssets = false; hasLoadedLevelImages = false;
 		if (group == null || levelData == null) return null;
@@ -197,7 +197,7 @@ class StageData
 			if (imageKey.toLowerCase().endsWith(".png")) imageKey = imageKey.substr(0, imageKey.length - 4);
 			try
 			{
-				var sprite:FlxSprite;
+				var sprite:CitroSprite;
 				if (data.isMultiple)
 				{
 					// CitroBackdrop repeats horizontally forever; no copy count or world-width limit.
@@ -208,7 +208,7 @@ class StageData
 				}
 				else
 				{
-					sprite = new FlxSprite();
+					sprite = new CitroSprite();
 					sprite.loadGraphic(Paths.image(imageKey));
 				}
 				sprite.setPosition(data.x, data.y);
@@ -223,7 +223,7 @@ class StageData
 				{
 					groundSprite = sprite;
 					var floorWidth = Std.int(Math.max(levelData.worldWidth, data.x + sprite.width));
-					floorCollider = new FlxSprite(0, sprite.y);
+					floorCollider = new CitroSprite(0, sprite.y);
 					floorCollider.makeGraphic(floorWidth, 16, CitroColor.TRANSPARENT);
 					floorCollider.visible = false;
 					floorCollider.immovable = true;
@@ -342,7 +342,7 @@ class LevelBin
 		if (group == null) return;
 		for (data in backgrounds)
 		{
-			var sprite = new FlxSprite(data.x, data.y);
+			var sprite = new CitroSprite(data.x, data.y);
 			var imageKey = data.image;
 			if (imageKey.toLowerCase().endsWith(".png")) imageKey = imageKey.substr(0, imageKey.length - 4);
 			sprite.loadGraphic(Paths.image(imageKey));
@@ -360,13 +360,14 @@ class LevelBin
 		if (group == null) return;
 		for (data in flashes)
 		{
-			var sprite = new FlxSprite(data.x, data.y);
+			var sprite = new CitroSprite(data.x, data.y);
 			sprite.makeGraphic(18, 18, 0xFFFFD700);
 			sprite.ID = data.value;
 			group.add(sprite);
 		}
 	}
 }
+
 
 
 

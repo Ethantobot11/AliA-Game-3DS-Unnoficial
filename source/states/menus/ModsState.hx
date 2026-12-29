@@ -38,7 +38,7 @@ class ModsState extends GameState
     override public function create() {
         super.create();
 
-        var bg:FlxSprite = new FlxSprite(0, 0).loadGraphic(Paths.image('menus/background'));
+        var bg:CitroSprite = new CitroSprite(0, 0).loadGraphic(Paths.image('menus/background'));
         add(bg);
 
         var titleText = new CitroText(0, 20, 0, "MOD MANAGER", 24);
@@ -108,12 +108,12 @@ class ModsState extends GameState
             }
 
             foundMods = true;
-            var card = new FlxSprite(cardX, yPos);
+            var card = new CitroSprite(cardX, yPos);
             card.makeGraphic(cardWidth, 100, 0xFF202630);
             add(card);
 
             var iconPath = fullPath + "/mod.png";
-            var icon = new FlxSprite(cardX + 12, yPos + 12);
+            var icon = new CitroSprite(cardX + 12, yPos + 12);
             if (FileSystem.exists(iconPath))
             {
                 try
@@ -214,7 +214,7 @@ class ModsState extends GameState
 class ModPack extends CitroSpriteGroup
 {
 	public var folder:String = 'unknownMod';
-	public var icon:FlxSprite;
+	public var icon:CitroSprite;
 	public var text:CitroText;
 	public var name:String = 'Unknown Mod';
 	public var author:String = 'Unknown User';
@@ -228,6 +228,7 @@ class ModPack extends CitroSpriteGroup
 		super();
 	}
 }
+
 
 
 

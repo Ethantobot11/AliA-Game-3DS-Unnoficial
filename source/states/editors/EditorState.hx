@@ -47,7 +47,7 @@ class EditorState extends GameState
 
 		CitroG.camera.bgColor = 0xFF101722;
 
-		var background = new FlxSprite().makeGraphic(CitroG.width, CitroG.height, 0xFF101722);
+		var background = new CitroSprite().makeGraphic(CitroG.width, CitroG.height, 0xFF101722);
 		add(background);
 		// Keep the editor header clear of the engine's top-left debug overlay.
 		add(new AUIBox(0, 48, CitroG.width, 58, "ALI A-GAME / EDITOR ZONE"));
@@ -160,6 +160,7 @@ typedef EditorOption =
 	var description:String;
 	var action:Void->Void;
 }
+
 
 
 

@@ -83,7 +83,7 @@ class MenuState extends GameState
 
 		persistentUpdate = persistentDraw = true;
 
-		var bg:FlxSprite = new FlxSprite(0, 0).loadGraphic(Paths.image('menus/Menus/background'));
+		var bg:CitroSprite = new CitroSprite(0, 0).loadGraphic(Paths.image('menus/Menus/background'));
 		add(bg);
 
 		menuItems = new CitroGroup();
@@ -94,7 +94,7 @@ class MenuState extends GameState
 			var baseX:Float = 40;
 			var baseY:Float = 20;
 			
-			var menuItem:FlxSprite = new FlxSprite(baseX + (i * 180), baseY + (i * 135));
+			var menuItem:CitroSprite = new CitroSprite(baseX + (i * 180), baseY + (i * 135));
 			menuItem.loadGraphic(Paths.image('menus/Menus/' + optionShit[i] + '_button'));
 			menuItems.add(menuItem);
 
@@ -271,6 +271,7 @@ class MenuState extends GameState
 	    }
 	}
 }
+
 
 
 

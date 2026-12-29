@@ -13,7 +13,7 @@ import citro.backend.ICitroDestroyable;
 import citro.backend.CitroMouseButton;
 #end
 
-class TouchButton extends TypedTouchButton<FlxSprite>
+class TouchButton extends TypedTouchButton<CitroSprite>
 {
 	/**
 	 * Used with public variable status, means not highlighted or pressed.
@@ -43,7 +43,7 @@ class TouchButton extends TypedTouchButton<FlxSprite>
 	/**
 	 * A Small invisible bounds used for colision
 	**/
-	public var bounds:FlxSprite = new FlxSprite();
+	public var bounds:CitroSprite = new CitroSprite();
 
 	/**
 	 * Creates a new `TouchButton` object
@@ -77,10 +77,10 @@ class TouchButton extends TypedTouchButton<FlxSprite>
 #if !display
 @:generic
 #end
-class TypedTouchButton<T:FlxSprite> extends CitroSprite implements ICitroInput
+class TypedTouchButton<T:CitroSprite> extends CitroSprite implements ICitroInput
 {
 	/**
-	 * The label that appears on the button. Can be any `FlxSprite`.
+	 * The label that appears on the button. Can be any `CitroSprite`.
 	 */
 	public var label(default, set):T;
 
@@ -158,9 +158,9 @@ class TypedTouchButton<T:FlxSprite> extends CitroSprite implements ICitroInput
 	public var justPressed(get, never):Bool;
 
 	/**
-	 * We cast label to a `FlxSprite` for internal operations to avoid Dynamic casts in C++
+	 * We cast label to a `CitroSprite` for internal operations to avoid Dynamic casts in C++
 	 */
-	var _spriteLabel:FlxSprite;
+	var _spriteLabel:CitroSprite;
 
 	/** 
 	 * We don't need an ID here, so let's just use `Int` as the type.
@@ -635,6 +635,7 @@ enum StatusIndicators
 	// used when u make ur own status indicator like in hitbox
 	NONE;
 }
+
 
 
 

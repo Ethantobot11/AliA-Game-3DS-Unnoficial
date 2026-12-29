@@ -3,7 +3,7 @@ package data.objects;
 import citro.object.CitroSprite;
 class CheckboxThingie extends CitroSprite
 {
-	public var sprTracker:FlxSprite;
+	public var sprTracker:CitroSprite;
 	public var daValue(default, set):Bool;
 	public var copyAlpha:Bool = true;
 	public var offsetX:Float = 0;
@@ -63,6 +63,7 @@ class CheckboxThingie extends CitroSprite
 		}
 	}
 }
+
 
 
 

@@ -30,7 +30,7 @@ class AccountState extends GameState
     {
         super.create();
 
-        var bg:FlxSprite = new FlxSprite(0, 0).loadGraphic(Paths.image('menus/background'));
+        var bg:CitroSprite = new CitroSprite(0, 0).loadGraphic(Paths.image('menus/background'));
         add(bg);
 
         var titleText = new CitroText(0, 40, 0, "ACCOUNT", 32);
@@ -229,6 +229,7 @@ class AccountState extends GameState
         req.request(true);
     }
 }
+
 
 
 

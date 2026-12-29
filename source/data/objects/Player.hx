@@ -472,7 +472,7 @@ class Player extends CitroSprite
 			idleTimer = 0;
 	}
 
-	public function snapToFloorTop(floor:FlxSprite):Void
+	public function snapToFloorTop(floor:CitroSprite):Void
 	{
 		if (floor == null || !floor.exists || velocity.y < 0) return;
 		if (x + width <= floor.x || x >= floor.x + floor.width) return;
@@ -594,6 +594,7 @@ class Player extends CitroSprite
 	    spindashCharge = 0;
 	}
 }
+
 
 
 

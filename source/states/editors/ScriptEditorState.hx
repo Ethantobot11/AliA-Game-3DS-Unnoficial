@@ -68,8 +68,8 @@ class ScriptEditorState extends GameState
         super.create();
         CitroG.camera.bgColor = 0xFF101722;
 
-        add(new FlxSprite().makeGraphic(CitroG.width, CitroG.height, 0xFF101722));
-        add(new FlxSprite(0, 0).makeGraphic(CitroG.width, 48, 0xFF202D40));
+        add(new CitroSprite().makeGraphic(CitroG.width, CitroG.height, 0xFF101722));
+        add(new CitroSprite(0, 0).makeGraphic(CitroG.width, 48, 0xFF202D40));
 
         var heading = new CitroText(14, 13, CitroG.width - 28, "ELLAWY WORKSPACE     .ellawy", 20);
         heading.setFormat(null, 20, CitroColor.WHITE, LEFT);
@@ -488,6 +488,7 @@ class ScriptEditorState extends GameState
         super.destroy();
     }
 }
+
 
 
 

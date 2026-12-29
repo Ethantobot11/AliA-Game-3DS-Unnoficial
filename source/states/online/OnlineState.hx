@@ -170,7 +170,7 @@ class OnlineState extends GameState
 	{
 		super.create();
 
-		var bg:FlxSprite = new FlxSprite(0, 0).loadGraphic(Paths.image('menus/background'));
+		var bg:CitroSprite = new CitroSprite(0, 0).loadGraphic(Paths.image('menus/background'));
 		add(bg);
 
 		if (MultiPlayer.instance == null)
@@ -758,6 +758,7 @@ class OnlineState extends GameState
 		super.destroy();
 	}
 }
+
 
 
 

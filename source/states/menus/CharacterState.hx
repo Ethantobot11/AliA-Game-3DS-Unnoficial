@@ -38,8 +38,8 @@ class CharacterState extends GameState
 	var gridGroup:CitroGroup;
 	var iconGroup:CitroGroup;
 	var nameTxt:CitroText;
-	var selectors:Array<FlxSprite> = [];
-	var characterBoxes:Array<FlxSprite> = [];
+	var selectors:Array<CitroSprite> = [];
+	var characterBoxes:Array<CitroSprite> = [];
 
 	static inline var SLOTS:Int = 5;
 	static inline var BOX_SIZE:Float = 125;
@@ -68,7 +68,7 @@ class CharacterState extends GameState
 			// }
 		// }
 
-		var bg:FlxSprite = new FlxSprite(0, 0).loadGraphic(Paths.image('menus/background'));
+		var bg:CitroSprite = new CitroSprite(0, 0).loadGraphic(Paths.image('menus/background'));
 		add(bg);
 
 		loadCharactersList();
@@ -198,7 +198,7 @@ class CharacterState extends GameState
 			var posX:Float = startX + col * (BOX_SIZE + SPACING_X);
 			var posY:Float = startY + row * (BOX_SIZE + SPACING_Y);
 
-			var box:FlxSprite = new FlxSprite(posX, posY);
+			var box:CitroSprite = new CitroSprite(posX, posY);
 			var atlas:CitroAtlasFrames = Paths.getSparrowAtlas('menus/Selects/char_place');
 			// box.loadGraphic(Paths.image('menus/Selects/char_place_old'));
 
@@ -216,7 +216,7 @@ class CharacterState extends GameState
 			var charName:String = chars[i];
 			var iconPath:String = (charName == "Ellawy+") ? 'characters/Ellawy/icon-partner' : 'characters/$charName/icon';
 
-			var icon:FlxSprite = new FlxSprite(posX, posY);
+			var icon:CitroSprite = new CitroSprite(posX, posY);
 			try {
 				icon.loadGraphic(Paths.image(iconPath));
 			} catch (e:Dynamic) {
@@ -231,7 +231,7 @@ class CharacterState extends GameState
 			icon.ID = i;
 			iconGroup.add(icon);
 
-			var selector:FlxSprite = new FlxSprite(box.x, box.y);
+			var selector:CitroSprite = new CitroSprite(box.x, box.y);
 			selector.frames = atlas;
 			selector.animation.addByPrefix('select', 'Select0000', 24, true);
 			selector.animation.play('select');
@@ -248,8 +248,8 @@ class CharacterState extends GameState
 	{
 		for (i in 0...characterBoxes.length)
 		{
-			var box:FlxSprite = characterBoxes[i];
-			var selector:FlxSprite = selectors[i];
+			var box:CitroSprite = characterBoxes[i];
+			var selector:CitroSprite = selectors[i];
 
 			if (i == index) {
 				if (selector != null) selector.visible = true;
@@ -318,6 +318,7 @@ class CharacterState extends GameState
 		}
 	}
 }
+
 
 
 

@@ -6,9 +6,9 @@ import citro.backend.CitroRectangle;
 
 class Bar extends CitroSpriteGroup
 {
-	public var leftBar:FlxSprite;
-	public var rightBar:FlxSprite;
-	public var bg:FlxSprite;
+	public var leftBar:CitroSprite;
+	public var rightBar:CitroSprite;
+	public var bg:CitroSprite;
 	public var valueFunction:Void->Float = null;
 	public var percent(default, set):Float = 0;
 	public var bounds:Dynamic = {min: 0, max: 1};
@@ -27,16 +27,16 @@ class Bar extends CitroSpriteGroup
 		this.valueFunction = valueFunction;
 		setBounds(boundX, boundY);
 		
-		bg = new FlxSprite().loadGraphic(Paths.image(image));
+		bg = new CitroSprite().loadGraphic(Paths.image(image));
 		bg.antialiasing = ClientPrefs.data.antialiasing;
 		barWidth = Std.int(bg.width - 6);
 		barHeight = Std.int(bg.height - 6);
 
-		leftBar = new FlxSprite().makeGraphic(Std.int(bg.width), Std.int(bg.height), CitroColor.WHITE);
+		leftBar = new CitroSprite().makeGraphic(Std.int(bg.width), Std.int(bg.height), CitroColor.WHITE);
 		//leftBar.color = CitroColor.WHITE;
 		leftBar.antialiasing = antialiasing = ClientPrefs.data.antialiasing;
 
-		rightBar = new FlxSprite().makeGraphic(Std.int(bg.width), Std.int(bg.height), CitroColor.WHITE);
+		rightBar = new CitroSprite().makeGraphic(Std.int(bg.width), Std.int(bg.height), CitroColor.WHITE);
 		rightBar.color = CitroColor.BLACK;
 		rightBar.antialiasing = ClientPrefs.data.antialiasing;
 
@@ -153,6 +153,7 @@ class Bar extends CitroSpriteGroup
 		return value;
 	}
 }
+
 
 
 

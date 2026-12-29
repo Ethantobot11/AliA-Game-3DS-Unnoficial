@@ -25,14 +25,14 @@ class CustomFadeTransition extends CitroSubState {
 		cameras = [CitroG.cameras.list[CitroG.cameras.list.length-1]];
 		var width:Int = Std.int(CitroG.width / Math.max(camera.zoom, 0.001));
 		var height:Int = Std.int(CitroG.height / Math.max(camera.zoom, 0.001));
-		transGradient = CitroGradient.createGradientFlxSprite(1, height, (isTransIn ? [0x0, CitroColor.BLACK] : [CitroColor.BLACK, 0x0]));
+		transGradient = CitroGradient.createGradientCitroSprite(1, height, (isTransIn ? [0x0, CitroColor.BLACK] : [CitroColor.BLACK, 0x0]));
 		transGradient.scale.x = width;
 		transGradient.updateHitbox();
 		transGradient.scrollFactor.set();
 		transGradient.screenCenter(X);
 		add(transGradient);
 
-		transBlack = new FlxSprite().makeGraphic(1, 1, CitroColor.BLACK);
+		transBlack = new CitroSprite().makeGraphic(1, 1, CitroColor.BLACK);
 		transBlack.scale.set(width, height + 400);
 		transBlack.updateHitbox();
 		transBlack.scrollFactor.set();
@@ -70,6 +70,7 @@ class CustomFadeTransition extends CitroSubState {
 		}
 	}
 }
+
 
 
 

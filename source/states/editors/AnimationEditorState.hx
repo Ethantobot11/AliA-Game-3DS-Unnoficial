@@ -31,7 +31,7 @@ class AnimationEditorState extends GameState
 	private var animations:Array<Dynamic> = [];
 	private var rows:CitroGroup;
 	private var rowLabels:CitroGroup;
-	private var preview:FlxSprite;
+	private var preview:CitroSprite;
 	private var details:CitroText;
 	private var status:CitroText;
 	private var fps:Int = 24;
@@ -44,14 +44,14 @@ class AnimationEditorState extends GameState
 	{
 		super.create();
 		CitroG.camera.bgColor = 0xFF101722;
-		add(new FlxSprite().makeGraphic(CitroG.width, CitroG.height, 0xFF101722));
-		add(new FlxSprite(0, 0).makeGraphic(CitroG.width, 54, 0xFF263449));
+		add(new CitroSprite().makeGraphic(CitroG.width, CitroG.height, 0xFF101722));
+		add(new CitroSprite(0, 0).makeGraphic(CitroG.width, 54, 0xFF263449));
 		var title = new CitroText(16, 14, CitroG.width - 32, "ANIMATION WORKSPACE", 21);
 		title.setFormat(null, 21, CitroColor.WHITE, LEFT);
 		add(title);
 
 		var leftW = Std.int(CitroG.width * 0.36);
-		add(new FlxSprite(10, 64).makeGraphic(leftW, CitroG.height - 120, 0xFF1B2736));
+		add(new CitroSprite(10, 64).makeGraphic(leftW, CitroG.height - 120, 0xFF1B2736));
 		add(new AUIBox(10, 64, leftW, CitroG.height - 120, "ANIMATIONS"));
 		add(new AUIBox(leftW + 20, 64, CitroG.width - leftW - 30, CitroG.height - 120, "FRAME PREVIEW"));
 		addAction("ADD", addAnimation, 0);
@@ -62,7 +62,7 @@ class AnimationEditorState extends GameState
 		add(rows);
 		add(rowLabels);
 
-		preview = new FlxSprite();
+		preview = new CitroSprite();
 		add(preview);
 		details = new CitroText(leftW + 34, CitroG.height - 145, CitroG.width - leftW - 50, "", 13);
 		details.setFormat(null, 13, CitroColor.WHITE, LEFT);
@@ -181,7 +181,7 @@ class AnimationEditorState extends GameState
 		{
 			var y = 102 + (i - start) * rowH;
 			var name = fieldString(animations[i], "name", "Animation " + i);
-			rows.add(new FlxSprite(16, y).makeGraphic(leftW - 12, 28, i == selectedAnimation ? 0xFF315A7C : 0xFF243244));
+			rows.add(new CitroSprite(16, y).makeGraphic(leftW - 12, 28, i == selectedAnimation ? 0xFF315A7C : 0xFF243244));
 			var label = new CitroText(25, y + 6, leftW - 30, name, 11);
 			label.setFormat(null, 11, CitroColor.WHITE, LEFT);
 			rowLabels.add(label);
@@ -192,7 +192,7 @@ class AnimationEditorState extends GameState
 	private function refreshPreview():Void
 	{
 		if (preview != null) preview.destroy();
-		preview = new FlxSprite();
+		preview = new CitroSprite();
 		if (selectedAnimation >= 0 && selectedAnimation < animations.length)
 		{
 			var data = animations[selectedAnimation];
@@ -327,6 +327,7 @@ class AnimationEditorState extends GameState
 		if (controls.BACK) GameState.switchState(new EditorState());
 	}
 }
+
 
 
 

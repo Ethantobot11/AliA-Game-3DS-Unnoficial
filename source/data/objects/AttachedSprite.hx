@@ -3,7 +3,7 @@ package data.objects;
 import citro.object.CitroSprite;
 class AttachedSprite extends CitroSprite
 {
-	public var sprTracker:FlxSprite;
+	public var sprTracker:CitroSprite;
 	public var xAdd:Float = 0;
 	public var yAdd:Float = 0;
 	public var angleAdd:Float = 0;
@@ -46,6 +46,7 @@ class AttachedSprite extends CitroSprite
 		}
 	}
 }
+
 
 
 

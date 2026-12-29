@@ -53,7 +53,7 @@ class HScript extends SScript
 		// Commonly used classes
 		set('FlxG', FlxG);
 		set('CitroMath', CitroMath);
-		set('FlxSprite', FlxSprite);
+		set('CitroSprite', CitroSprite);
 		set('CitroCamera', CitroCamera);
 		set('CitroTimer', CitroTimer);
 		set('CitroTween', CitroTween);
@@ -275,6 +275,7 @@ class HScript extends SScript
 	}
 }
 #end
+
 
 
 

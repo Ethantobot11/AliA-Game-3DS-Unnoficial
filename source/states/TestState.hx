@@ -33,7 +33,7 @@ class TestState extends GameState
 	public var player:Player;
 	public var partner:Player;
 	
-	private var testGround:FlxSprite;
+	private var testGround:CitroSprite;
 	private var groundSegments:CitroGroup;
 	private var backgroundLayers:CitroGroup;
 
@@ -77,7 +77,7 @@ class TestState extends GameState
 		];
 		for (i in 0...18)
 		{
-			var hill = new FlxSprite(-900 + i * 420, 210 + (i % 3) * 28);
+			var hill = new CitroSprite(-900 + i * 420, 210 + (i % 3) * 28);
 			hill.makeGraphic(840, 420, CitroColor.TRANSPARENT);
 			CitroSpriteUtil.drawCircle(hill, 420, 420, 390, hillColors[i % hillColors.length]);
 			hill.scrollFactor.set(0.35, 0.55);
@@ -89,7 +89,7 @@ class TestState extends GameState
 			groundSegments = new CitroGroup();
 			add(groundSegments);
 			for (i in 0...34) {
-				var dirt = new FlxSprite(-2048 + i * 1024, levelStartY);
+				var dirt = new CitroSprite(-2048 + i * 1024, levelStartY);
 				dirt.makeGraphic(1024, 48, CitroColor.fromRGB(130, 78, 42));
 				dirt.immovable = true;
 				dirt.allowCollisions = CitroDirectionFlags.UP;
@@ -332,7 +332,7 @@ class TestState extends GameState
 				for (x in 0...cols) {
 					var tileValue = rowBin.get(x).asInt(0);
 					if (tileValue > 0) {
-						var tile = new FlxSprite(x * tileSize, levelStartY + (y * tileSize));
+						var tile = new CitroSprite(x * tileSize, levelStartY + (y * tileSize));
 						
 						var color = switch(tileValue) {
 							case 1: CitroColor.fromRGB(130, 78, 42);
@@ -404,6 +404,7 @@ class TestState extends GameState
 		super.destroy();
 	}
 }
+
 
 
 

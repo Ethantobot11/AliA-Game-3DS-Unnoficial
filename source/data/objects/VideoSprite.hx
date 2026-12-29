@@ -18,7 +18,7 @@ class VideoSprite extends CitroSpriteGroup {
 	public var holdingTime:Float = 0;
 	public var videoSprite:FlxVideoSprite;
 	public var skipSprite:CitroPieDial;
-	public var cover:FlxSprite;
+	public var cover:CitroSprite;
 	public var canSkip(default, set):Bool = false;
 
 	private var videoName:String;
@@ -35,7 +35,7 @@ class VideoSprite extends CitroSpriteGroup {
 		waiting = isWaiting;
 		if(!waiting)
 		{
-			cover = new FlxSprite().makeGraphic(1, 1, CitroColor.BLACK);
+			cover = new CitroSprite().makeGraphic(1, 1, CitroColor.BLACK);
 			cover.scale.set(CitroG.width + 100, CitroG.height + 100);
 			cover.screenCenter();
 			cover.scrollFactor.set();
@@ -171,6 +171,7 @@ class VideoSprite extends CitroSpriteGroup {
 	public function pause() videoSprite?.pause();
 	#end
 }
+
 
 
 

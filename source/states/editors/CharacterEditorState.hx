@@ -22,7 +22,7 @@ class CharacterEditorState extends GameState
 	private var paths:Array<String> = [];
 	private var selected:Int = 0;
 	private var character:Dynamic;
-	private var preview:FlxSprite;
+	private var preview:CitroSprite;
 	private var fileRows:CitroGroup;
 	private var fileLabels:CitroGroup;
 	private var nameLabel:CitroText;
@@ -40,8 +40,8 @@ class CharacterEditorState extends GameState
 	{
 		super.create();
 		CitroG.camera.bgColor = 0xFF101722;
-		add(new FlxSprite().makeGraphic(CitroG.width, CitroG.height, 0xFF101722));
-		add(new FlxSprite(0, 0).makeGraphic(CitroG.width, 54, 0xFF263449));
+		add(new CitroSprite().makeGraphic(CitroG.width, CitroG.height, 0xFF101722));
+		add(new CitroSprite(0, 0).makeGraphic(CitroG.width, 54, 0xFF263449));
 		var title = new CitroText(16, 14, CitroG.width - 32, "CHARACTER WORKSPACE", 21);
 		title.setFormat(null, 21, CitroColor.WHITE, LEFT);
 		add(title);
@@ -56,7 +56,7 @@ class CharacterEditorState extends GameState
 
 		previewX = leftW + (CitroG.width - leftW) * 0.5;
 		previewY = CitroG.height * 0.48;
-		preview = new FlxSprite();
+		preview = new CitroSprite();
 		add(preview);
 
 		nameLabel = new CitroText(leftW + 34, CitroG.height - 112, CitroG.width - leftW - 50, "", 16);
@@ -131,7 +131,7 @@ class CharacterEditorState extends GameState
 		for (i in start...Std.int(Math.min(paths.length, start + maxRows)))
 		{
 			var y = 102 + (i - start) * rowH;
-			var row = new FlxSprite(16, y).makeGraphic(leftW - 12, 30, i == selected ? 0xFF315A7C : 0xFF243244);
+			var row = new CitroSprite(16, y).makeGraphic(leftW - 12, 30, i == selected ? 0xFF315A7C : 0xFF243244);
 			fileRows.add(row);
 			var label = new CitroText(25, y + 7, leftW - 30, haxe.io.Path.withoutExtension(pathToName(paths[i])), 11);
 			label.setFormat(null, 11, CitroColor.WHITE, LEFT);
@@ -175,7 +175,7 @@ class CharacterEditorState extends GameState
 	{
 		if (preview == null || character == null) return;
 		preview.destroy();
-		preview = new FlxSprite();
+		preview = new CitroSprite();
 		var anims:Array<Dynamic> = cast Reflect.field(character, "anim");
 		if (anims != null && anims.length > 0)
 		{
@@ -268,6 +268,7 @@ class CharacterEditorState extends GameState
 		if (controls.BACK) GameState.switchState(new EditorState());
 	}
 }
+
 
 
 

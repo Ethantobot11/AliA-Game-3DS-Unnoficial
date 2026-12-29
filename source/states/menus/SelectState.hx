@@ -47,7 +47,7 @@ class SelectState extends GameState
 
     override public function create()
 	{
-		var bg:FlxSprite = new FlxSprite(0, 0).loadGraphic(Paths.image('menus/background'));
+		var bg:CitroSprite = new CitroSprite(0, 0).loadGraphic(Paths.image('menus/background'));
 		add(bg);
 
         t = new CitroText(0, 0, 0, "", 24);
@@ -212,6 +212,7 @@ class SelectState extends GameState
         t.screenCenter();
 	}
 }
+
 
 
 

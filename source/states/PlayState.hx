@@ -85,9 +85,9 @@ class PlayState extends GameState
 	private var chatBuffer:String = "";
 
 	private var paused:Bool = false;
-	private var testGround:FlxSprite;
+	private var testGround:CitroSprite;
 	private var groundSegments:CitroGroup;
-	private var grassTop:FlxSprite;
+	private var grassTop:CitroSprite;
 	private var backgroundLayers:CitroGroup;
 	private var flashGroup:CitroGroup;
 	private var levelData:LevelBin;
@@ -101,8 +101,8 @@ class PlayState extends GameState
 	public var timer:CitroText;
 	public var score:CitroText;
 	public var flash:CitroText;
-	private var boostBarBack:FlxSprite;
-	private var boostBarFill:FlxSprite;
+	private var boostBarBack:CitroSprite;
+	private var boostBarFill:CitroSprite;
 	private var boostLabel:CitroText;
 
 	#if mobile
@@ -176,7 +176,7 @@ class PlayState extends GameState
 			worldWidth = Math.max(worldWidth, packedFloor.width);
 		} else if (!StageData.loadedFromEllawy) {
 			// Legacy BIN levels without an explicit ground layer retain their old floor.
-			var floor = new FlxSprite(0, groundY);
+			var floor = new CitroSprite(0, groundY);
 			floor.makeGraphic(Std.int(worldWidth), 24, CitroColor.TRANSPARENT);
 			floor.immovable = true;
 			floor.allowCollisions = CitroDirectionFlags.UP;
@@ -267,13 +267,13 @@ class PlayState extends GameState
 		debugGroup.add(livesHud);
 
 		var boostX:Float = CitroG.width - 154;
-		boostBarBack = new FlxSprite(boostX, 25);
+		boostBarBack = new CitroSprite(boostX, 25);
 		boostBarBack.makeGraphic(138, 14, 0xFF101820);
 		boostBarBack.scrollFactor.set(0, 0);
 		boostBarBack.cameras = [CitroG.camera];
 		add(boostBarBack);
 
-		boostBarFill = new FlxSprite(boostX + 2, 27);
+		boostBarFill = new CitroSprite(boostX + 2, 27);
 		boostBarFill.makeGraphic(134, 10, 0xFFFFD52A);
 		boostBarFill.scrollFactor.set(0, 0);
 		boostBarFill.cameras = [CitroG.camera];
@@ -413,7 +413,7 @@ class PlayState extends GameState
 
 	private function collectFlash(playerSprite:FlxObject, flashSprite:FlxObject):Void
 	{
-		var item:FlxSprite = cast flashSprite;
+		var item:CitroSprite = cast flashSprite;
 		if (item == null || !item.exists) return;
 		var collected:Int = item.ID > 0 ? item.ID : 1;
 		flashCount += collected;
@@ -988,6 +988,7 @@ class PlayState extends GameState
 		super.destroy();
 	}
 }
+
 
 
 

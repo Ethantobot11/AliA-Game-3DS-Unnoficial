@@ -37,10 +37,10 @@ class LevelEditorState extends GameState
 	private var preview:CitroGroup;
 	private var selectedKind:Int = 0;
 	private var selectedIndex:Int = 0;
-	private var playerMarker:FlxSprite;
-	private var groundMarker:FlxSprite;
-	private var backgroundMarkers:Array<FlxSprite> = [];
-	private var flashMarkers:Array<FlxSprite> = [];
+	private var playerMarker:CitroSprite;
+	private var groundMarker:CitroSprite;
+	private var backgroundMarkers:Array<CitroSprite> = [];
+	private var flashMarkers:Array<CitroSprite> = [];
 	private var canvasX:Float = 12;
 	private var canvasY:Float = 62;
 	private var canvasScale:Float = 0.35;
@@ -69,7 +69,7 @@ class LevelEditorState extends GameState
 		}
 		levelName = level.name;
 
-		var top = new FlxSprite(0, 0).makeGraphic(CitroG.width, 48, 0xFF263449);
+		var top = new CitroSprite(0, 0).makeGraphic(CitroG.width, 48, 0xFF263449);
 		add(top);
 		title = new CitroText(12, 12, CitroG.width - 24, "LEVEL EDITOR  /  " + levelName, 20);
 		title.setFormat(null, 20, CitroColor.WHITE, LEFT);
@@ -81,7 +81,7 @@ class LevelEditorState extends GameState
 		this.canvasY = canvasY;
 		var canvasW = Std.int(CitroG.width * 0.62);
 		var canvasH = CitroG.height - 160;
-		var canvas = new FlxSprite(canvasX, canvasY).makeGraphic(canvasW, canvasH, CitroColor.BLACK);
+		var canvas = new CitroSprite(canvasX, canvasY).makeGraphic(canvasW, canvasH, CitroColor.BLACK);
 		add(canvas);
 		preview = new CitroGroup();
 		add(preview);
@@ -252,13 +252,13 @@ class LevelEditorState extends GameState
 		groundMarker = null;
 		if (level.backgrounds.length == 0)
 		{
-			groundMarker = new FlxSprite(canvasX, canvasY + level.groundY * canvasScale);
+			groundMarker = new CitroSprite(canvasX, canvasY + level.groundY * canvasScale);
 			groundMarker.makeGraphic(Std.int(Math.min(CitroG.width * 0.62, level.worldWidth * canvasScale)), 12, 0xFF777777);
 			preview.add(groundMarker);
 		}
 		for (bg in level.backgrounds)
 		{
-			var layer = new FlxSprite();
+			var layer = new CitroSprite();
 			try
 			{
 				var imageKey = bg.image;
@@ -275,12 +275,12 @@ class LevelEditorState extends GameState
 			backgroundMarkers.push(layer);
 		}
 
-		playerMarker = new FlxSprite().makeGraphic(16, 24, 0xFF55CCFF);
+		playerMarker = new CitroSprite().makeGraphic(16, 24, 0xFF55CCFF);
 		preview.add(playerMarker);
 
 		for (flash in level.flashes)
 		{
-			var marker = new FlxSprite().makeGraphic(12, 12, 0xFFFFD700);
+			var marker = new CitroSprite().makeGraphic(12, 12, 0xFFFFD700);
 			preview.add(marker);
 			flashMarkers.push(marker);
 		}
@@ -464,6 +464,7 @@ class LevelEditorState extends GameState
 		}
 	}
 }
+
 
 
 
