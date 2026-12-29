@@ -1,5 +1,7 @@
 package data.backend;
 
+import citro.backend.CitroKey;
+import citro.backend.CitroGamepadInputID;
 import mobile.data.MobileInputID;
 
 import states.TitleState;
