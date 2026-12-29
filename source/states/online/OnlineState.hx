@@ -15,7 +15,7 @@ import states.online.mods.ModLoader;
 import citro.backend.CitroTextEvent;
 import citro.backend.CitroKeyboardEvent;
 import citro.backend.CitroEvent;
-import citro.backend.CitroCitroTextField;
+import citro.backend.CitroTextField;
 import citro.backend.CitroTextFieldType;
 import citro.backend.CitroTextFormat;
 
