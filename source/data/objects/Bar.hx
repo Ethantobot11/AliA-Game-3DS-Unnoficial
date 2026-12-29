@@ -30,12 +30,12 @@ class Bar extends CitroSpriteGroup
 		barWidth = Std.int(bg.width - 6);
 		barHeight = Std.int(bg.height - 6);
 
-		leftBar = new FlxSprite().makeGraphic(Std.int(bg.width), Std.int(bg.height), FlxColor.WHITE);
-		//leftBar.color = FlxColor.WHITE;
+		leftBar = new FlxSprite().makeGraphic(Std.int(bg.width), Std.int(bg.height), CitroColor.WHITE);
+		//leftBar.color = CitroColor.WHITE;
 		leftBar.antialiasing = antialiasing = ClientPrefs.data.antialiasing;
 
-		rightBar = new FlxSprite().makeGraphic(Std.int(bg.width), Std.int(bg.height), FlxColor.WHITE);
-		rightBar.color = FlxColor.BLACK;
+		rightBar = new FlxSprite().makeGraphic(Std.int(bg.width), Std.int(bg.height), CitroColor.WHITE);
+		rightBar.color = CitroColor.BLACK;
 		rightBar.antialiasing = ClientPrefs.data.antialiasing;
 
 		add(leftBar);
@@ -54,7 +54,7 @@ class Bar extends CitroSpriteGroup
 
 		if(valueFunction != null)
 		{
-			var value:Null<Float> = FlxMath.remapToRange(FlxMath.bound(valueFunction(), bounds.min, bounds.max), bounds.min, bounds.max, 0, 100);
+			var value:Null<Float> = CitroMath.remapToRange(CitroMath.bound(valueFunction(), bounds.min, bounds.max), bounds.min, bounds.max, 0, 100);
 			percent = (value != null ? value : 0);
 		}
 		else percent = 0;
@@ -67,7 +67,7 @@ class Bar extends CitroSpriteGroup
 		bounds.max = max;
 	}
 
-	public function setColors(left:FlxColor = null, right:FlxColor = null)
+	public function setColors(left:CitroColor = null, right:CitroColor = null)
 	{
 		if (left != null)
 			leftBar.color = left;
@@ -83,8 +83,8 @@ class Bar extends CitroSpriteGroup
 		rightBar.setPosition(bg.x, bg.y);
 
 		var leftSize:Float = 0;
-		if(leftToRight) leftSize = FlxMath.lerp(0, barWidth, percent / 100);
-		else leftSize = FlxMath.lerp(0, barWidth, 1 - percent / 100);
+		if(leftToRight) leftSize = CitroMath.lerp(0, barWidth, percent / 100);
+		else leftSize = CitroMath.lerp(0, barWidth, 1 - percent / 100);
 
 		leftBar.clipRect.width = leftSize;
 		leftBar.clipRect.height = barHeight;
@@ -151,6 +151,10 @@ class Bar extends CitroSpriteGroup
 		return value;
 	}
 }
+
+
+
+
 
 
 

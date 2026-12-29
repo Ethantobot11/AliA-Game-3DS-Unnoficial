@@ -3,13 +3,13 @@ package states.online;
 import haxe.Json;
 import haxe.Timer;
 
-import openfl.events.Event;
-import openfl.events.IOErrorEvent;
-import openfl.events.ProgressEvent;
-import openfl.net.URLLoader;
-import openfl.net.URLLoaderDataFormat;
-import openfl.net.URLRequest;
-import openfl.net.URLRequestMethod;
+import citro.backend.CitroEvent;
+import citro.backend.CitroIOErrorEvent;
+import citro.backend.CitroProgressEvent;
+import citro.backend.CitroURLLoader;
+import citro.backend.CitroURLLoaderDataFormat;
+import citro.backend.CitroURLRequest;
+import citro.backend.CitroURLRequestMethod;
 
 #if sys
 import sys.FileSystem;
@@ -158,6 +158,10 @@ class Network {
         fetchJson(testUrl, function(_) onResult(true), function(_) onResult(false), 0);
     }
 }
+
+
+
+
 
 
 

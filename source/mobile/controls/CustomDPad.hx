@@ -1,10 +1,10 @@
 package mobile.controls;
 
 import mobile.data.MobileInputManager;
-import flixel.util.FlxColor;
+import citro.backend.CitroColor;
 import citro.object.CitroSprite;
 import citro.CitroG;
-import flixel.util.FlxSignal.FlxTypedSignal;
+import citro.backend.ICitroInput;
 
 // @:access(mobile.controls.TouchButton)
 class CustomDPad extends MobileInputManager implements IMobileControls
@@ -39,8 +39,8 @@ class CustomDPad extends MobileInputManager implements IMobileControls
 	
 	public var instance:MobileInputManager;
 
-	public var onButtonDown:FlxTypedSignal<TouchButton->Void> = new FlxTypedSignal<TouchButton->Void>();
-	public var onButtonUp:FlxTypedSignal<TouchButton->Void> = new FlxTypedSignal<TouchButton->Void>();
+	public var onButtonDown:ICitroInput<TouchButton->Void> = new ICitroInput<TouchButton->Void>();
+	public var onButtonUp:ICitroInput<TouchButton->Void> = new ICitroInput<TouchButton->Void>();
 
 	/**
 	* @param DPadMode
@@ -370,6 +370,10 @@ class CustomDPad extends MobileInputManager implements IMobileControls
 		onButtonDown.destroy();
 	}
 }
+
+
+
+
 
 
 

@@ -2,7 +2,7 @@ package citro.math;
 
 import citro.object.CitroObject;
 
-// 100% from haxeflixel https://github.com/HaxeFlixel/flixel/blob/dev/flixel/math/FlxMath.hx
+// 100% from haxeflixel https://github.com/HaxeFlixel/flixel/blob/dev/flixel/math/CitroMath.hx
 // maybe not.
 
 /**
@@ -81,5 +81,9 @@ class CitroMath {
 		return x > max ? max : x < min ? min : x;
 	}
 }
+
+
+
+
 
 

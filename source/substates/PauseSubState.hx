@@ -1,8 +1,8 @@
 package substates;
 
 import citro.CitroG;
-import flixel.text.FlxText;
-import flixel.util.FlxColor;
+import citro.object.CitroText;
+import citro.backend.CitroColor;
 
 #if mobile
 import mobile.TouchUtil;
@@ -22,7 +22,7 @@ class PauseSubState extends GameSubState
         'QUIT'
     ];
 
-    private var menuText:FlxText;
+    private var menuText:CitroText;
 
 	#if mobile
 	public var manager:MobileInputManager;
@@ -38,15 +38,15 @@ class PauseSubState extends GameSubState
 
         CitroG.camera.stopFX();
 
-        var background:FlxText = new FlxText(0, 0, CitroG.width, '', 1);
+        var background:CitroText = new CitroText(0, 0, CitroG.width, '', 1);
         background.scrollFactor.set();
-        background.color = FlxColor.BLACK;
+        background.color = CitroColor.BLACK;
         background.alpha = 0.65;
-        background.makeGraphic(CitroG.width, CitroG.height, FlxColor.BLACK);
+        background.makeGraphic(CitroG.width, CitroG.height, CitroColor.BLACK);
         add(background);
 
-        menuText = new FlxText(0, 120, CitroG.width, '', 28);
-        menuText.setFormat(null, 28, FlxColor.WHITE, CENTER);
+        menuText = new CitroText(0, 120, CitroG.width, '', 28);
+        menuText.setFormat(null, 28, CitroColor.WHITE, CENTER);
         menuText.scrollFactor.set();
         add(menuText);
 
@@ -166,6 +166,10 @@ class PauseSubState extends GameSubState
 		#end*/
     }
 }
+
+
+
+
 
 
 

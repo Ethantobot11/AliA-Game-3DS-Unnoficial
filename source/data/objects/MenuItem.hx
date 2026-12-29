@@ -21,7 +21,7 @@ class MenuItem extends CitroSprite
 	{
 		isFlashing = value;
 		_flashingElapsed = 0;
-		color = (isFlashing) ? _flashColor : FlxColor.WHITE;
+		color = (isFlashing) ? _flashColor : CitroColor.WHITE;
 		return isFlashing;
 	}
 
@@ -29,14 +29,18 @@ class MenuItem extends CitroSprite
 	{
 		super.update(elapsed);
 
-		y = FlxMath.lerp((targetY * 120) + 480, y, Math.exp(-elapsed * 10.2));
+		y = CitroMath.lerp((targetY * 120) + 480, y, Math.exp(-elapsed * 10.2));
 		if (isFlashing)
 		{
 			_flashingElapsed += elapsed;
-			color = (Math.floor(_flashingElapsed * CitroG.updateFramerate * flashes_ps) % 2 == 0) ? _flashColor : FlxColor.WHITE;
+			color = (Math.floor(_flashingElapsed * CitroG.updateFramerate * flashes_ps) % 2 == 0) ? _flashColor : CitroColor.WHITE;
 		}
 	}
 }
+
+
+
+
 
 
 

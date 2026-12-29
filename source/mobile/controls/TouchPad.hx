@@ -1,6 +1,6 @@
 package mobile.controls;
 
-import flixel.util.FlxSignal.FlxTypedSignal;
+import citro.backend.ICitroInput;
 
 @:access(mobile.funkin.data.objects.TouchButton)
 class TouchPad extends MobileInputManager implements IMobileControls
@@ -50,8 +50,8 @@ class TouchPad extends MobileInputManager implements IMobileControls
 	public var pauseButton:TouchButton = new TouchButton(0, 0, [MobileInputID.PAUSE]);
 
 	public var instance:MobileInputManager;
-	public var onButtonDown:FlxTypedSignal<TouchButton->Void> = new FlxTypedSignal<TouchButton->Void>();
-	public var onButtonUp:FlxTypedSignal<TouchButton->Void> = new FlxTypedSignal<TouchButton->Void>();
+	public var onButtonDown:ICitroInput<TouchButton->Void> = new ICitroInput<TouchButton->Void>();
+	public var onButtonUp:ICitroInput<TouchButton->Void> = new ICitroInput<TouchButton->Void>();
 
 	/**
 	 * Create a gamepad.
@@ -152,7 +152,7 @@ class TouchPad extends MobileInputManager implements IMobileControls
 		}
 	}
 
-	private function createButton(X:Float, Y:Float, Graphic:String, ?Color:FlxColor = 0xFFFFFF, ?IDs:Array<MobileInputID>):TouchButton
+	private function createButton(X:Float, Y:Float, Graphic:String, ?Color:CitroColor = 0xFFFFFF, ?IDs:Array<MobileInputID>):TouchButton
 	{
 		var button = new TouchButton(X, Y, IDs);
 		button.label = new FlxSprite();
@@ -167,7 +167,7 @@ class TouchPad extends MobileInputManager implements IMobileControls
 		button.statusIndicatorType = BRIGHTNESS;
 		button.indicateStatus();
 
-		button.bounds.makeGraphic(Std.int(button.width - 50), Std.int(button.height - 50), FlxColor.TRANSPARENT);
+		button.bounds.makeGraphic(Std.int(button.width - 50), Std.int(button.height - 50), CitroColor.TRANSPARENT);
 		button.centerBounds();
 
 		button.immovable = true;
@@ -188,6 +188,10 @@ class TouchPad extends MobileInputManager implements IMobileControls
 		return super.set_alpha(Value);
 	}
 }
+
+
+
+
 
 
 

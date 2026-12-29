@@ -2,20 +2,20 @@ package states.online;
 
 import citro.CitroG;
 import citro.object.CitroSprite;
-import flixel.group.FlxGroup.FlxTypedGroup;
 import citro.object.CitroGroup;
-import flixel.text.FlxText;
-import flixel.ui.FlxButton;
-import flixel.util.FlxColor;
+import citro.object.CitroGroup;
+import citro.object.CitroText;
+import citro.backend.CitroButton;
+import citro.backend.CitroColor;
 import citro.backend.CitroAxes;
 
 import states.online.mods.ModLoader;
 
-import openfl.events.TextEvent;
-import openfl.events.KeyboardEvent;
-import openfl.events.Event;
+import citro.backend.CitroCitroTextEvent;
+import citro.backend.CitroCitroKeyboardEvent;
+import citro.backend.CitroEvent;
 import citro.backend.CitroTextField;
-import openfl.text.TextFieldType;
+import citro.backend.CitroCitroTextFieldType;
 import citro.backend.CitroTextFormat;
 
 import states.online.Network;
@@ -36,17 +36,17 @@ class TextInputField
 	public var value:String = "";
 	public var maxLength:Int = 24;
 	public var active:Bool = false;
-	public var display:FlxText;
+	public var display:CitroText;
 	public var placeholder:String;
 	public var onSubmit:String->Void;
 
 	public function new(x:Float, y:Float, width:Int, placeholder:String)
 	{
 		this.placeholder = placeholder;
-		display = new FlxText(x, y, width, "", 16);
-		display.setFormat(null, 16, FlxColor.WHITE, CENTER);
+		display = new CitroText(x, y, width, "", 16);
+		display.setFormat(null, 16, CitroColor.WHITE, CENTER);
 		display.borderStyle = OUTLINE;
-		display.borderColor = FlxColor.BLACK;
+		display.borderColor = CitroColor.BLACK;
 		display.borderSize = 2;
 		refresh();
 	}
@@ -113,7 +113,7 @@ class TextInputField
 		}
 		
 		display.text = (active ? "> " : "  ") + shown + (active ? "_" : "");
-		display.color = value.length > 0 ? FlxColor.WHITE : FlxColor.GRAY;
+		display.color = value.length > 0 ? CitroColor.WHITE : CitroColor.GRAY;
 	}
 }
 
@@ -125,14 +125,14 @@ class OnlineState extends GameState
 
 	var mods:Array<Dynamic> = [];
 	var listGroup:FlxSpriteGroup;
-	var statusText:FlxText;
+	var statusText:CitroText;
 
 	var scrollY:Float = 0;
 	var maxScroll:Float = 0;
 
 	var currentTab:OnlineTab = MODS;
-	var tabModsBtn:FlxButton;
-	var tabMultiBtn:FlxButton;
+	var tabModsBtn:CitroButton;
+	var tabMultiBtn:CitroButton;
 
 	var modsGroup:FlxTypedGroup<FlxSprite>;
 	var multiGroup:FlxTypedGroup<FlxSprite>;
@@ -143,15 +143,15 @@ class OnlineState extends GameState
 	var activeInput:TextInputField;
 	var nativeTextInput:TextField;
 
-	var connectionStatusText:FlxText;
-	var playerListText:FlxText;
-	var chatLogText:FlxText;
+	var connectionStatusText:CitroText;
+	var playerListText:CitroText;
+	var chatLogText:CitroText;
 	var chatLines:Array<String> = [];
 
-	var connectBtn:FlxButton;
-	var joinBtn:FlxButton;
-	var disconnectBtn:FlxButton;
-	var sendChatBtn:FlxButton;
+	var connectBtn:CitroButton;
+	var joinBtn:CitroButton;
+	var disconnectBtn:CitroButton;
+	var sendChatBtn:CitroButton;
 
 	#if mobile
 	public var manager:MobileInputManager;
@@ -176,12 +176,12 @@ class OnlineState extends GameState
 		if (MultiPlayer.instance == null)
 			new MultiPlayer();
 
-		var titleText = new FlxText(0, 20, 0, "ONLINE", 24);
+		var titleText = new CitroText(0, 20, 0, "ONLINE", 24);
 		titleText.screenCenter(CitroAxes.X);
 		add(titleText);
 
-		tabModsBtn = new FlxButton(CitroG.width / 2 - 90, 55, "Mods", function() switchTab(MODS));
-		tabMultiBtn = new FlxButton(CitroG.width / 2 + 10, 55, "Multiplayer", function() switchTab(MULTIPLAYER));
+		tabModsBtn = new CitroButton(CitroG.width / 2 - 90, 55, "Mods", function() switchTab(MODS));
+		tabMultiBtn = new CitroButton(CitroG.width / 2 + 10, 55, "Multiplayer", function() switchTab(MULTIPLAYER));
 		add(tabModsBtn);
 		add(tabMultiBtn);
 
@@ -198,14 +198,14 @@ class OnlineState extends GameState
 		#end
 
 		#if (js || sys)
-		openfl.Lib.current.stage.addEventListener(TextEvent.TEXT_INPUT, onTextInput);
+		openfl.Lib.current.stage.addEventListener(CitroTextEvent.TEXT_INPUT, onTextInput);
 		#end
 
-		// A FlxText is only a visual label; it cannot request Android/iOS's
+		// A CitroText is only a visual label; it cannot request Android/iOS's
 		// soft keyboard. Use a real OpenFL INPUT TextField as the native editor.
 		// It is nearly transparent but remains focusable by the platform.
 		nativeTextInput = new TextField();
-		nativeTextInput.type = TextFieldType.INPUT;
+		nativeTextInput.type = CitroTextFieldType.INPUT;
 		nativeTextInput.defaultTextFormat = new TextFormat("_sans", 16, 0xFFFFFF);
 		nativeTextInput.text = "";
 		nativeTextInput.width = 280;
@@ -216,7 +216,7 @@ class OnlineState extends GameState
 		nativeTextInput.multiline = false;
 		nativeTextInput.visible = true;
 		nativeTextInput.addEventListener(Event.CHANGE, onNativeTextChanged);
-		nativeTextInput.addEventListener(KeyboardEvent.KEY_DOWN, onNativeKeyDown);
+		nativeTextInput.addEventListener(CitroKeyboardEvent.KEY_DOWN, onNativeKeyDown);
 		openfl.Lib.current.addChild(nativeTextInput);
 		nativeTextInput.visible = false;
 
@@ -228,7 +228,7 @@ class OnlineState extends GameState
 		modsGroup = new FlxTypedGroup<FlxSprite>();
 		add(modsGroup);
 	
-		statusText = new FlxText(0, LIST_START_Y - 30, CitroG.width, "Loading mods...", 16);
+		statusText = new CitroText(0, LIST_START_Y - 30, CitroG.width, "Loading mods...", 16);
 		statusText.alignment = CENTER;
 		modsGroup.add(statusText);
 	
@@ -243,8 +243,8 @@ class OnlineState extends GameState
 		multiGroup = new FlxTypedGroup<FlxSprite>();
 		add(multiGroup);
 
-		connectionStatusText = new FlxText(0, LIST_START_Y - 30, CitroG.width, "Disconnected", 16);
-		connectionStatusText.setFormat(null, 16, FlxColor.RED, CENTER);
+		connectionStatusText = new CitroText(0, LIST_START_Y - 30, CitroG.width, "Disconnected", 16);
+		connectionStatusText.setFormat(null, 16, CitroColor.RED, CENTER);
 		multiGroup.add(connectionStatusText);
 
 		var inputWidth = 280;
@@ -258,26 +258,26 @@ class OnlineState extends GameState
 		roomInput.onSubmit = function(code) attemptJoinRoom(code);
 		multiGroup.add(roomInput.display);
 
-		connectBtn = new FlxButton(CitroG.width / 2 - 130, LIST_START_Y + 75, "Connect", onConnectPressed);
-		joinBtn = new FlxButton(CitroG.width / 2 - 40, LIST_START_Y + 75, "Join Room", onJoinPressed);
-		disconnectBtn = new FlxButton(CitroG.width / 2 + 50, LIST_START_Y + 75, "Disconnect", onDisconnectPressed);
+		connectBtn = new CitroButton(CitroG.width / 2 - 130, LIST_START_Y + 75, "Connect", onConnectPressed);
+		joinBtn = new CitroButton(CitroG.width / 2 - 40, LIST_START_Y + 75, "Join Room", onJoinPressed);
+		disconnectBtn = new CitroButton(CitroG.width / 2 + 50, LIST_START_Y + 75, "Disconnect", onDisconnectPressed);
 		multiGroup.add(connectBtn);
 		multiGroup.add(joinBtn);
 		multiGroup.add(disconnectBtn);
 
-		playerListText = new FlxText(0, LIST_START_Y + 115, CitroG.width, "", 14);
-		playerListText.setFormat(null, 14, FlxColor.WHITE, CENTER);
+		playerListText = new CitroText(0, LIST_START_Y + 115, CitroG.width, "", 14);
+		playerListText.setFormat(null, 14, CitroColor.WHITE, CENTER);
 		multiGroup.add(playerListText);
 
-		chatLogText = new FlxText(0, LIST_START_Y + 175, CitroG.width, "", 13);
-		chatLogText.setFormat(null, 13, FlxColor.LIME, CENTER);
+		chatLogText = new CitroText(0, LIST_START_Y + 175, CitroG.width, "", 13);
+		chatLogText.setFormat(null, 13, CitroColor.LIME, CENTER);
 		multiGroup.add(chatLogText);
 
 		chatInput = new TextInputField(centerX - 60, LIST_START_Y + 300, 260, "Type a message...");
 		chatInput.onSubmit = function(message) sendChatMessage(message);
 		multiGroup.add(chatInput.display);
 
-		sendChatBtn = new FlxButton(centerX + 210, LIST_START_Y + 300, "Send", function() sendChatMessage(chatInput.value));
+		sendChatBtn = new CitroButton(centerX + 210, LIST_START_Y + 300, "Send", function() sendChatMessage(chatInput.value));
 		multiGroup.add(sendChatBtn);
 
 		refreshPlayerList();
@@ -316,8 +316,8 @@ class OnlineState extends GameState
 		modsGroup.visible = (tab == MODS);
 		multiGroup.visible = (tab == MULTIPLAYER);
 
-		tabModsBtn.color = (tab == MODS) ? FlxColor.YELLOW : FlxColor.WHITE;
-		tabMultiBtn.color = (tab == MULTIPLAYER) ? FlxColor.YELLOW : FlxColor.WHITE;
+		tabModsBtn.color = (tab == MODS) ? CitroColor.YELLOW : CitroColor.WHITE;
+		tabMultiBtn.color = (tab == MULTIPLAYER) ? CitroColor.YELLOW : CitroColor.WHITE;
 	}
 
 	private function loadModList():Void
@@ -344,21 +344,21 @@ class OnlineState extends GameState
 		var y = LIST_START_Y;
 		for (mod in mods)
 		{
-			var nameText = new FlxText(0, y, CitroG.width, mod.name, 16);
-			nameText.setFormat(null, 16, FlxColor.YELLOW, CENTER);
+			var nameText = new CitroText(0, y, CitroG.width, mod.name, 16);
+			nameText.setFormat(null, 16, CitroColor.YELLOW, CENTER);
 			listGroup.add(nameText);
 	
 			var authorName:String = mod.uploader != null ? mod.uploader : "Unknown";
 			var likesCount:Int = mod.likes != null ? mod.likes : 0;
-			var infoText = new FlxText(0, y + 20, CitroG.width, 'By: $authorName  |  ❤️ Likes: $likesCount', 12);
-			infoText.setFormat(null, 12, FlxColor.WHITE, CENTER);
+			var infoText = new CitroText(0, y + 20, CitroG.width, 'By: $authorName  |  ❤️ Likes: $likesCount', 12);
+			infoText.setFormat(null, 12, CitroColor.WHITE, CENTER);
 			listGroup.add(infoText);
 
-			var descText = new FlxText(0, y + 38, CitroG.width, mod.description, 11);
-			descText.setFormat(null, 11, FlxColor.GRAY, CENTER);
+			var descText = new CitroText(0, y + 38, CitroG.width, mod.description, 11);
+			descText.setFormat(null, 11, CitroColor.GRAY, CENTER);
 			listGroup.add(descText);
 	
-			var btn = new FlxButton(0, y + 56, "Download", null);
+			var btn = new CitroButton(0, y + 56, "Download", null);
 			btn.screenCenter(CitroAxes.X);
 			
 			var modId = mod.id;
@@ -390,7 +390,7 @@ class OnlineState extends GameState
 		listGroup.y = 0;
 	}
 
-	private function downloadMod(mod:Dynamic, btn:FlxButton):Void
+	private function downloadMod(mod:Dynamic, btn:CitroButton):Void
 	{
 		#if sys
 		btn.onUp.callback = null;
@@ -421,7 +421,7 @@ class OnlineState extends GameState
 	}
 
 	#if sys
-	private function handleInstall(zipPath:String, modData:Dynamic, btn:FlxButton):Void
+	private function handleInstall(zipPath:String, modData:Dynamic, btn:CitroButton):Void
 	{
 		var meta:states.online.mods.ModInstaller.ModMeta = {
 			id: modData.id != null ? modData.id : modData.download_url.split("/").pop().split(".").shift(),
@@ -519,22 +519,22 @@ class OnlineState extends GameState
 	private function refreshConnectionStatus():Void
 	{
 		var label:String;
-		var color:FlxColor;
+		var color:CitroColor;
 
 		switch (MultiPlayer.instance.state)
 		{
 			case CONNECTED:
 				label = 'Connected as ${MultiPlayer.instance.localPlayerName}';
-				color = FlxColor.LIME;
+				color = CitroColor.LIME;
 			case CONNECTING:
 				label = "Connecting...";
-				color = FlxColor.YELLOW;
+				color = CitroColor.YELLOW;
 			case RECONNECTING:
 				label = "Reconnecting...";
-				color = FlxColor.ORANGE;
+				color = CitroColor.ORANGE;
 			case DISCONNECTED:
 				label = "Disconnected";
-				color = FlxColor.RED;
+				color = CitroColor.RED;
 		}
 
 		connectionStatusText.text = label;
@@ -609,7 +609,7 @@ class OnlineState extends GameState
 		if (!pressed) return;
 
 		// These are HUD labels (screen-space), so test their screen rectangles
-		// directly instead of FlxText.overlapsPoint(), which can use camera/world
+		// directly instead of CitroText.overlapsPoint(), which can use camera/world
 		// coordinates and miss taps on scaled mobile displays.
 		if (hitInput(nameInput, pointerX, pointerY))
 			setActiveInput(nameInput);
@@ -683,7 +683,7 @@ class OnlineState extends GameState
 		activeInput.refreshFromNative();
 	}
 
-	private function onNativeKeyDown(event:KeyboardEvent):Void
+	private function onNativeKeyDown(event:CitroKeyboardEvent):Void
 	{
 		if (activeInput == null) return;
 		if (event.keyCode == 13)
@@ -711,7 +711,7 @@ class OnlineState extends GameState
 	}
 
 	#if (js || sys)
-	private function onTextInput(event:TextEvent):Void
+	private function onTextInput(event:CitroTextEvent):Void
 	{
 		if (activeInput != null)
 			activeInput.handleChar(event.text);
@@ -746,18 +746,22 @@ class OnlineState extends GameState
 	override public function destroy():Void
 	{
 		#if (js || sys)
-		openfl.Lib.current.stage.removeEventListener(TextEvent.TEXT_INPUT, onTextInput);
+		openfl.Lib.current.stage.removeEventListener(CitroTextEvent.TEXT_INPUT, onTextInput);
 		#end
 		if (nativeTextInput != null)
 		{
 			nativeTextInput.removeEventListener(Event.CHANGE, onNativeTextChanged);
-			nativeTextInput.removeEventListener(KeyboardEvent.KEY_DOWN, onNativeKeyDown);
+			nativeTextInput.removeEventListener(CitroKeyboardEvent.KEY_DOWN, onNativeKeyDown);
 			if (nativeTextInput.parent != null) nativeTextInput.parent.removeChild(nativeTextInput);
 			nativeTextInput = null;
 		}
 		super.destroy();
 	}
 }
+
+
+
+
 
 
 

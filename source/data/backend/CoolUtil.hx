@@ -97,7 +97,7 @@ class CoolUtil
 
 		var maxCount:Int = 0;
 		var maxKey:Int = 0;
-		countByColor.remove(FlxColor.BLACK);
+		countByColor.remove(CitroColor.BLACK);
 
 		for (key in countByColor.keys()) {
 			var count = countByColor.get(key);
@@ -157,7 +157,7 @@ class CoolUtil
 		return '${company}/${flixel.util.CitroSave.validate(CitroG.stage.application.meta.get('file'))}';
 	}
 
-	public static function setTextBorderFromString(text:FlxText, border:String):Void
+	public static function setTextBorderFromString(text:CitroText, border:String):Void
 	{
 		switch (border.toLowerCase().trim())
 		{
@@ -181,6 +181,10 @@ class CoolUtil
 		#end
 	}
 }
+
+
+
+
 
 
 

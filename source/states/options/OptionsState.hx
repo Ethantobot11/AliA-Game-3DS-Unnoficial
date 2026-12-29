@@ -1,8 +1,8 @@
 package states.options;
 
 import citro.CitroG;
-import flixel.text.FlxText;
-import flixel.util.FlxColor;
+import citro.object.CitroText;
+import citro.backend.CitroColor;
 import states.MenuState;
 
 class OptionsState extends GameState
@@ -18,7 +18,7 @@ class OptionsState extends GameState
     ];
 
 	public var bg:FlxSprite;
-    private var text:FlxText;
+    private var text:CitroText;
 
     function openSelectedSubstate(label:String) {
 		switch(label) {
@@ -42,8 +42,8 @@ class OptionsState extends GameState
         bg = new FlxSprite(0, 0).loadGraphic(Paths.image('menus/Options/background'));
 		add(bg);
 
-        text = new FlxText(0, 0, CitroG.width, '', 24);
-        text.setFormat(null, 24, FlxColor.WHITE, CENTER);
+        text = new CitroText(0, 0, CitroG.width, '', 24);
+        text.setFormat(null, 24, CitroColor.WHITE, CENTER);
         add(text);
 
 		refresh();
@@ -157,6 +157,10 @@ class OptionsState extends GameState
 		super.destroy();
 	}
 }
+
+
+
+
 
 
 

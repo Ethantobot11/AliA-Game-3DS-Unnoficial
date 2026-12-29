@@ -32,7 +32,7 @@ class VideoSprite extends CitroSpriteGroup {
 		waiting = isWaiting;
 		if(!waiting)
 		{
-			cover = new FlxSprite().makeGraphic(1, 1, FlxColor.BLACK);
+			cover = new FlxSprite().makeGraphic(1, 1, CitroColor.BLACK);
 			cover.scale.set(CitroG.width + 100, CitroG.height + 100);
 			cover.screenCenter();
 			cover.scrollFactor.set();
@@ -115,7 +115,7 @@ class VideoSprite extends CitroSpriteGroup {
 			}
 			else if (holdingTime > 0)
 			{
-				holdingTime = Math.max(0, FlxMath.lerp(holdingTime, -0.1, FlxMath.bound(elapsed * 3, 0, 1)));
+				holdingTime = Math.max(0, CitroMath.lerp(holdingTime, -0.1, CitroMath.bound(elapsed * 3, 0, 1)));
 			}
 			updateSkipAlpha();
 
@@ -138,8 +138,8 @@ class VideoSprite extends CitroSpriteGroup {
 		{
 			if(skipSprite == null)
 			{
-				skipSprite = new CitroPieDial(0, 0, 40, FlxColor.WHITE, 40, true, 24);
-				skipSprite.replaceColor(FlxColor.BLACK, FlxColor.TRANSPARENT);
+				skipSprite = new CitroPieDial(0, 0, 40, CitroColor.WHITE, 40, true, 24);
+				skipSprite.replaceColor(CitroColor.BLACK, CitroColor.TRANSPARENT);
 				skipSprite.x = CitroG.width - (skipSprite.width + 80);
 				skipSprite.y = CitroG.height - (skipSprite.height + 72);
 				skipSprite.amount = 0;
@@ -160,7 +160,7 @@ class VideoSprite extends CitroSpriteGroup {
 		if(skipSprite == null) return;
 
 		skipSprite.amount = Math.min(1, Math.max(0, (holdingTime / _timeToSkip) * 1.025));
-		skipSprite.alpha = FlxMath.remapToRange(skipSprite.amount, 0.025, 1, 0, 1);
+		skipSprite.alpha = CitroMath.remapToRange(skipSprite.amount, 0.025, 1, 0, 1);
 	}
 
 	public function play() videoSprite?.play();
@@ -168,6 +168,10 @@ class VideoSprite extends CitroSpriteGroup {
 	public function pause() videoSprite?.pause();
 	#end
 }
+
+
+
+
 
 
 

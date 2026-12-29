@@ -1,7 +1,7 @@
 package states.online;
 
 import haxe.Timer;
-import flixel.math.FlxMath;
+import citro.backend.CitroMath;
 
 enum abstract PacketType(String) to String
 {
@@ -49,8 +49,8 @@ class RemotePlayer
 
     public function interpolate(elapsed:Float, speed:Float):Void
     {
-        x = FlxMath.lerp(x, targetX, FlxMath.bound(speed * elapsed, 0, 1));
-        y = FlxMath.lerp(y, targetY, FlxMath.bound(speed * elapsed, 0, 1));
+        x = CitroMath.lerp(x, targetX, CitroMath.bound(speed * elapsed, 0, 1));
+        y = CitroMath.lerp(y, targetY, CitroMath.bound(speed * elapsed, 0, 1));
     }
 }
 
@@ -290,6 +290,10 @@ class MultiPlayer
         for (callback in listeners.get(event).copy()) callback(data);
     }
 }
+
+
+
+
 
 
 

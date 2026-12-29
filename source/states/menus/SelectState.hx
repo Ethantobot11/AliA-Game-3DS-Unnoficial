@@ -4,10 +4,10 @@ import states.MenuState;
 import substates.GameplaySettingsSubState;
 import citro.CitroG;
 import citro.object.CitroSprite;
-import flixel.text.FlxText;
-import flixel.util.FlxColor;
-import flixel.util.FlxTimer;
-import flixel.util.FlxSave;
+import citro.object.CitroText;
+import citro.backend.CitroColor;
+import citro.backend.CitroTimer;
+import citro.CitroSave;
 import states.PlayState;
 import states.menus.CharacterState;
 
@@ -31,7 +31,7 @@ class SelectState extends GameState
 		'DELETE'
     ];
 
-	private var t:FlxText;
+	private var t:CitroText;
 
     #if mobile
     public var manager:MobileInputManager;
@@ -50,8 +50,8 @@ class SelectState extends GameState
 		var bg:FlxSprite = new FlxSprite(0, 0).loadGraphic(Paths.image('menus/background'));
 		add(bg);
 
-        t = new FlxText(0, 0, 0, "", 24);
-        t.setFormat(null, 24, FlxColor.WHITE, CENTER);
+        t = new CitroText(0, 0, 0, "", 24);
+        t.setFormat(null, 24, CitroColor.WHITE, CENTER);
         add(t);
 
 		refresh();
@@ -212,6 +212,10 @@ class SelectState extends GameState
         t.screenCenter();
 	}
 }
+
+
+
+
 
 
 

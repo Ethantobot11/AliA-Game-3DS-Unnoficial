@@ -4,10 +4,10 @@ import citro.CitroG;
 import citro.object.CitroObject;
 import citro.backend.CitroDirectionFlags;
 import citro.object.CitroSprite;
-import flixel.text.FlxText;
-import flixel.util.FlxColor;
-import flixel.util.FlxSpriteUtil;
-import flixel.group.FlxGroup.FlxTypedGroup;
+import citro.object.CitroText;
+import citro.backend.CitroColor;
+import citro.backend.CitroSpriteUtil;
+import citro.object.CitroGroup;
 
 import data.objects.Player;
 import states.menus.CharacterState;
@@ -36,7 +36,7 @@ class TestState extends GameState
 	private var groundSegments:FlxTypedGroup<FlxSprite>;
 	private var backgroundLayers:FlxTypedGroup<FlxSprite>;
 
-	public var debugGroup:FlxTypedGroup<FlxText>;
+	public var debugGroup:FlxTypedGroup<CitroText>;
 	public static var instance:TestState;
 
 	private var levelStartY:Float = 0;
@@ -63,22 +63,22 @@ class TestState extends GameState
 	{
 		super.create();
 
-		debugGroup = new FlxTypedGroup<FlxText>();
+		debugGroup = new FlxTypedGroup<CitroText>();
 		add(debugGroup);
-		CitroG.camera.bgColor = FlxColor.fromRGB(105, 190, 255);
+		CitroG.camera.bgColor = CitroColor.fromRGB(105, 190, 255);
 		backgroundLayers = new FlxTypedGroup<FlxSprite>();
 		add(backgroundLayers);
 
-		var hillColors:Array<FlxColor> = [
-			FlxColor.fromRGB(90, 190, 100),
-			FlxColor.fromRGB(55, 160, 80),
-			FlxColor.fromRGB(40, 135, 70)
+		var hillColors:Array<CitroColor> = [
+			CitroColor.fromRGB(90, 190, 100),
+			CitroColor.fromRGB(55, 160, 80),
+			CitroColor.fromRGB(40, 135, 70)
 		];
 		for (i in 0...18)
 		{
 			var hill = new FlxSprite(-900 + i * 420, 210 + (i % 3) * 28);
-			hill.makeGraphic(840, 420, FlxColor.TRANSPARENT);
-			FlxSpriteUtil.drawCircle(hill, 420, 420, 390, hillColors[i % hillColors.length]);
+			hill.makeGraphic(840, 420, CitroColor.TRANSPARENT);
+			CitroSpriteUtil.drawCircle(hill, 420, 420, 390, hillColors[i % hillColors.length]);
 			hill.scrollFactor.set(0.35, 0.55);
 			backgroundLayers.add(hill);
 		}
@@ -89,7 +89,7 @@ class TestState extends GameState
 			add(groundSegments);
 			for (i in 0...34) {
 				var dirt = new FlxSprite(-2048 + i * 1024, levelStartY);
-				dirt.makeGraphic(1024, 48, FlxColor.fromRGB(130, 78, 42));
+				dirt.makeGraphic(1024, 48, CitroColor.fromRGB(130, 78, 42));
 				dirt.immovable = true;
 				dirt.allowCollisions = CitroDirectionFlags.UP;
 				groundSegments.add(dirt);
@@ -136,8 +136,8 @@ class TestState extends GameState
 			200, 
 			200
 		);
-		var debugText = new FlxText(20, 20, CitroG.width, "TEST STATE - BIN LEVEL LOADER", 24);
-		debugText.setFormat(null, 24, FlxColor.WHITE, LEFT, OUTLINE, FlxColor.BLACK);
+		var debugText = new CitroText(20, 20, CitroG.width, "TEST STATE - BIN LEVEL LOADER", 24);
+		debugText.setFormat(null, 24, CitroColor.WHITE, LEFT, OUTLINE, CitroColor.BLACK);
 		debugText.scrollFactor.set(0, 0);
 		debugGroup.add(debugText);
 
@@ -172,7 +172,7 @@ class TestState extends GameState
 			player.grounded = false;
 			add(player);
 			CitroG.camera.follow(player, LOCKON, 0.05);
-			addTextToDebug("Loaded custom character via Ellawy: " + charName, FlxColor.GREEN);
+			addTextToDebug("Loaded custom character via Ellawy: " + charName, CitroColor.GREEN);
 		}
 		#end
 	}
@@ -256,11 +256,11 @@ class TestState extends GameState
 		return returnVal;
 	}
 	
-	public function addTextToDebug(text:String, color:FlxColor):Void {
+	public function addTextToDebug(text:String, color:CitroColor):Void {
 		if (debugGroup == null) return;
-		var newText:FlxText = debugGroup.recycle(FlxText, function() {
-			var txt = new FlxText(10, 0, 0, "", 12);
-			txt.setFormat(null, 12, FlxColor.WHITE, LEFT, OUTLINE, FlxColor.BLACK);
+		var newText:CitroText = debugGroup.recycle(CitroText, function() {
+			var txt = new CitroText(10, 0, 0, "", 12);
+			txt.setFormat(null, 12, CitroColor.WHITE, LEFT, OUTLINE, CitroColor.BLACK);
 			txt.scrollFactor.set(0, 0);
 			return txt;
 		});
@@ -334,12 +334,12 @@ class TestState extends GameState
 						var tile = new FlxSprite(x * tileSize, levelStartY + (y * tileSize));
 						
 						var color = switch(tileValue) {
-							case 1: FlxColor.fromRGB(130, 78, 42);
-							case 2: FlxColor.fromRGB(70, 180, 65);
-							case 3: FlxColor.CYAN;
-							case 4: FlxColor.ORANGE;
-							case 5: FlxColor.MAGENTA;
-							default: FlxColor.WHITE;
+							case 1: CitroColor.fromRGB(130, 78, 42);
+							case 2: CitroColor.fromRGB(70, 180, 65);
+							case 3: CitroColor.CYAN;
+							case 4: CitroColor.ORANGE;
+							case 5: CitroColor.MAGENTA;
+							default: CitroColor.WHITE;
 						}
 						
 						tile.makeGraphic(tileSize, tileSize, color);
@@ -403,6 +403,10 @@ class TestState extends GameState
 		super.destroy();
 	}
 }
+
+
+
+
 
 
 

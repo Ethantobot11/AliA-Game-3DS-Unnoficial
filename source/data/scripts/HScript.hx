@@ -1,16 +1,16 @@
 package data.scripts;
 
-import flixel.FlxBasic;
+import citro.object.CitroObject;
 import citro.CitroG;
 import citro.object.CitroSprite;
-import flixel.CitroCamera;
-import flixel.util.FlxColor;
-import flixel.util.FlxTimer;
+import citro.object.CitroCamera;
+import citro.backend.CitroColor;
+import citro.backend.CitroTimer;
 import citro.backend.CitroTween;
 import citro.backend.CitroEase;
-import flixel.math.FlxMath;
+import citro.backend.CitroMath;
 import citro.backend.CitroGamepadInputID;
-import flixel.group.FlxGroup.FlxTypedGroup;
+import citro.object.CitroGroup;
 #if mobile
 import mobile.StorageUtil;
 #end
@@ -52,7 +52,7 @@ class HScript extends SScript
 
 		// Commonly used classes
 		set('FlxG', FlxG);
-		set('FlxMath', FlxMath);
+		set('CitroMath', CitroMath);
 		set('FlxSprite', FlxSprite);
 		set('CitroCamera', CitroCamera);
 		set('FlxTimer', FlxTimer);
@@ -114,8 +114,8 @@ class HScript extends SScript
 			}
 			return false;
 		});
-		set('debugPrint', function(text:String, ?color:FlxColor = null) {
-			if(color == null) color = FlxColor.WHITE;
+		set('debugPrint', function(text:String, ?color:CitroColor = null) {
+			if(color == null) color = CitroColor.WHITE;
 			if (PlayState.instance != null && Reflect.hasField(PlayState.instance, 'addTextToDebug')) {
 				PlayState.instance.addTextToDebug(text, color);
 			} else {
@@ -212,7 +212,7 @@ class HScript extends SScript
 			}
 			catch (e:Dynamic) {
 				var msg:String = e.message.substr(0, e.message.indexOf('\n'));
-				if(PlayState.instance != null && Reflect.hasField(PlayState.instance, 'addTextToDebug')) PlayState.instance.addTextToDebug('$origin - $msg', FlxColor.RED);
+				if(PlayState.instance != null && Reflect.hasField(PlayState.instance, 'addTextToDebug')) PlayState.instance.addTextToDebug('$origin - $msg', CitroColor.RED);
 				else trace('$origin - $msg');
 			}
 		});
@@ -245,7 +245,7 @@ class HScript extends SScript
 
 		if(!exists(funcToRun)) {
 			if (PlayState.instance != null && Reflect.hasField(PlayState.instance, 'addTextToDebug'))
-				PlayState.instance.addTextToDebug(origin + ' - No HScript function named: $funcToRun', FlxColor.RED);
+				PlayState.instance.addTextToDebug(origin + ' - No HScript function named: $funcToRun', CitroColor.RED);
 			return null;
 		}
 
@@ -256,7 +256,7 @@ class HScript extends SScript
 			if (e != null) {
 				var msg:String = e.toString();
 				if (PlayState.instance != null && Reflect.hasField(PlayState.instance, 'addTextToDebug'))
-					PlayState.instance.addTextToDebug('$origin - $msg', FlxColor.RED);
+					PlayState.instance.addTextToDebug('$origin - $msg', CitroColor.RED);
 			}
 			return null;
 		}
@@ -275,6 +275,10 @@ class HScript extends SScript
 	}
 }
 #end
+
+
+
+
 
 
 

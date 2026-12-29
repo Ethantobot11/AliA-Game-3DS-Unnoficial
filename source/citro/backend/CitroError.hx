@@ -6,3 +6,7 @@ class CitroError {
 		this.message = message;
 	}
 }
+
+
+
+

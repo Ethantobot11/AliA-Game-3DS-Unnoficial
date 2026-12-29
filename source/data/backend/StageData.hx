@@ -7,8 +7,8 @@ import citro.CitroG;
 import citro.object.CitroSprite;
 import citro.backend.CitroBackdrop;
 import citro.backend.CitroAxes;
-import flixel.util.FlxColor;
-import flixel.group.FlxGroup.FlxTypedGroup;
+import citro.backend.CitroColor;
+import citro.object.CitroGroup;
 import citro.backend.CitroAssets;
 import data.scripts.GameEllawyScript;
 import haxe.io.Bytes;
@@ -224,7 +224,7 @@ class StageData
 					groundSprite = sprite;
 					var floorWidth = Std.int(Math.max(levelData.worldWidth, data.x + sprite.width));
 					floorCollider = new FlxSprite(0, sprite.y);
-					floorCollider.makeGraphic(floorWidth, 16, FlxColor.TRANSPARENT);
+					floorCollider.makeGraphic(floorWidth, 16, CitroColor.TRANSPARENT);
 					floorCollider.visible = false;
 					floorCollider.immovable = true;
 					floorCollider.allowCollisions = flixel.util.CitroDirectionFlags.UP;
@@ -367,6 +367,10 @@ class LevelBin
 		}
 	}
 }
+
+
+
+
 
 
 

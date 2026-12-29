@@ -6,16 +6,16 @@ import citro.state.CitroState;
 import citro.object.CitroGroup;
 import haxe.Json;
 import StringTools;
-import flixel.text.FlxText;
-import flixel.ui.FlxButton;
+import citro.object.CitroText;
+import citro.backend.CitroButton;
 import citro.backend.CitroAxes;
-import flixel.util.FlxColor;
+import citro.backend.CitroColor;
 #if sys
 import sys.FileSystem;
 import sys.io.File;
 #end
-import lime.ui.FileDialog;
-import lime.ui.FileDialogType;
+import citro.backend.CitroFileDialog;
+import citro.backend.CitroFileDialogType;
 
 import states.MenuState;
 import states.online.mods.ModLoader;
@@ -41,7 +41,7 @@ class ModsState extends GameState
         var bg:FlxSprite = new FlxSprite(0, 0).loadGraphic(Paths.image('menus/background'));
         add(bg);
 
-        var titleText = new FlxText(0, 20, 0, "MOD MANAGER", 24);
+        var titleText = new CitroText(0, 20, 0, "MOD MANAGER", 24);
         titleText.screenCenter(CitroAxes.X);
         add(titleText);
 
@@ -131,20 +131,20 @@ class ModsState extends GameState
 
             var textX = cardX + 98;
             var textWidth = cardWidth - 112;
-            var title = new FlxText(textX, yPos + 10, textWidth, modName, 17);
-            title.setFormat(null, 17, FlxColor.WHITE, LEFT);
+            var title = new CitroText(textX, yPos + 10, textWidth, modName, 17);
+            title.setFormat(null, 17, CitroColor.WHITE, LEFT);
             add(title);
 
             var detailsText = author + "  |  v" + version;
             if (description.length > 0) detailsText += "  |  " + description;
             if (settings.length > 0) detailsText += "  |  " + settings.length + " settings";
             if (website.length > 0) detailsText += "  |  " + website;
-            var details = new FlxText(textX, yPos + 36, textWidth, detailsText, 10);
-            details.setFormat(null, 10, FlxColor.GRAY, LEFT);
+            var details = new CitroText(textX, yPos + 36, textWidth, detailsText, 10);
+            details.setFormat(null, 10, CitroColor.GRAY, LEFT);
             add(details);
 
             var enabled = ModLoader.isModEnabled(item);
-            var enableBtn = new FlxButton(textX, yPos + 66, enabled ? "Disable" : "Enable", function() {
+            var enableBtn = new CitroButton(textX, yPos + 66, enabled ? "Disable" : "Enable", function() {
                 if (enabled) ModLoader.disable(item);
                 else ModLoader.enable(item);
                 CitroG.resetState();
@@ -156,13 +156,13 @@ class ModsState extends GameState
 
         if (!foundMods)
         {
-            var empty = new FlxText(cardX, yPos + 24, cardWidth, "No mods found. Add a mod folder with mod.json and mod.png.", 13);
-            empty.setFormat(null, 13, FlxColor.WHITE, CENTER);
+            var empty = new CitroText(cardX, yPos + 24, cardWidth, "No mods found. Add a mod folder with mod.json and mod.png.", 13);
+            empty.setFormat(null, 13, CitroColor.WHITE, CENTER);
             add(empty);
             yPos += 70;
         }
 
-        var installBtn = new FlxButton(0, yPos + 16, "Load ZIP Mod", function() {
+        var installBtn = new CitroButton(0, yPos + 16, "Load ZIP Mod", function() {
             var fileDialog = new FileDialog();
             fileDialog.onSelect.add(function(path:String) {
                 var result = ModInstaller.install(path, true);
@@ -180,7 +180,7 @@ class ModsState extends GameState
         installBtn.screenCenter(CitroAxes.X);
         add(installBtn);
 
-        var reloadBtn = new FlxButton(0, yPos + 52, "Reload Mods", function() {
+        var reloadBtn = new CitroButton(0, yPos + 52, "Reload Mods", function() {
             ModLoader.loadAllMods();
             CitroG.resetState();
         });
@@ -215,7 +215,7 @@ class ModPack extends CitroSpriteGroup
 {
 	public var folder:String = 'unknownMod';
 	public var icon:FlxSprite;
-	public var text:FlxText;
+	public var text:CitroText;
 	public var name:String = 'Unknown Mod';
 	public var author:String = 'Unknown User';
 	public var desc:String = 'No description provided.';
@@ -228,6 +228,10 @@ class ModPack extends CitroSpriteGroup
 		super();
 	}
 }
+
+
+
+
 
 
 

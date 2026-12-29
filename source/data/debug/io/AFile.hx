@@ -1,6 +1,6 @@
 package data.debug.io;
 
-import openfl.Assets;
+import citro.backend.CitroAssets;
 
 #if mobile
 import mobile.StorageUtil;
@@ -123,6 +123,10 @@ class AFile
 		#end
 	}
 }
+
+
+
+
 
 
 

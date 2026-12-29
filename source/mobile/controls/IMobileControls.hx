@@ -1,6 +1,6 @@
 package mobile.controls;
 
-import flixel.util.FlxSignal.FlxTypedSignal;
+import citro.backend.ICitroInput;
 
 interface IMobileControls
 {
@@ -13,9 +13,13 @@ interface IMobileControls
 	public var buttonExtra2:TouchButton;
 	
 	public var instance:MobileInputManager;
-	public var onButtonDown:FlxTypedSignal<TouchButton->Void>;
-	public var onButtonUp:FlxTypedSignal<TouchButton->Void>;
+	public var onButtonDown:ICitroInput<TouchButton->Void>;
+	public var onButtonUp:ICitroInput<TouchButton->Void>;
 }
+
+
+
+
 
 
 

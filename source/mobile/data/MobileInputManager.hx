@@ -1,6 +1,6 @@
 package mobile.data;
 
-import flixel.group.FlxSpriteGroup.FlxTypedSpriteGroup;
+import citro.object.CitroGroup;
 import haxe.ds.Map;
 
 class MobileInputManager extends FlxTypedSpriteGroup<TouchButton>
@@ -186,6 +186,10 @@ enum ButtonsStates
 	RELEASED;
 	JUST_RELEASED;
 }
+
+
+
+
 
 
 

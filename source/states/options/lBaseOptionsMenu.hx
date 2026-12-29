@@ -27,7 +27,7 @@ class lBaseOptionsMenu extends GameSubState
 	private var grpTexts:FlxTypedGroup<AttachedText>;
 
 	private var descBox:FlxSprite;
-	private var descText:FlxText;
+	private var descText:CitroText;
 
 	public var title:String;
 	public var rpcTitle:String;
@@ -69,7 +69,7 @@ class lBaseOptionsMenu extends GameSubState
 		checkboxGroup = new FlxTypedGroup<CheckboxThingie>();
 		add(checkboxGroup);
 
-		descBox = new FlxSprite().makeGraphic(1, 1, FlxColor.BLACK);
+		descBox = new FlxSprite().makeGraphic(1, 1, CitroColor.BLACK);
 		descBox.alpha = 0.6;
 		add(descBox);
 
@@ -78,8 +78,8 @@ class lBaseOptionsMenu extends GameSubState
 		titleText.alpha = 0.4;
 		add(titleText);
 
-		descText = new FlxText(50, 600, 1180, "", 32);
-		descText.setFormat(Paths.font("vcr.ttf"), 32, FlxColor.WHITE, CENTER, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
+		descText = new CitroText(50, 600, 1180, "", 32);
+		descText.setFormat(Paths.font("vcr.ttf"), 32, CitroColor.WHITE, CENTER, FlxTextBorderStyle.OUTLINE, CitroColor.BLACK);
 		descText.scrollFactor.set();
 		descText.borderSize = 2.4;
 		add(descText);
@@ -183,7 +183,7 @@ class lBaseOptionsMenu extends GameSubState
 				{
 					if (controls.ACCEPT)
 					{
-						bindingBlack = new FlxSprite().makeGraphic(1, 1, FlxColor.WHITE);
+						bindingBlack = new FlxSprite().makeGraphic(1, 1, CitroColor.WHITE);
 						bindingBlack.scale.set(CitroG.width, CitroG.height);
 						bindingBlack.updateHitbox();
 						bindingBlack.alpha = 0;
@@ -241,7 +241,7 @@ class lBaseOptionsMenu extends GameSubState
 											curOption.setValue(holdValue);
 
 										case 'float' | 'percent':
-											holdValue = FlxMath.roundDecimal(holdValue, curOption.decimals);
+											holdValue = CitroMath.roundDecimal(holdValue, curOption.decimals);
 											curOption.setValue(holdValue);
 									}
 
@@ -275,7 +275,7 @@ class lBaseOptionsMenu extends GameSubState
 									curOption.setValue(Math.round(holdValue));
 
 								case 'float' | 'percent':
-									curOption.setValue(FlxMath.roundDecimal(holdValue, curOption.decimals));
+									curOption.setValue(CitroMath.roundDecimal(holdValue, curOption.decimals));
 							}
 							updateTextFrom(curOption);
 							curOption.change();
@@ -573,6 +573,10 @@ class lBaseOptionsMenu extends GameSubState
 		#end
 	}
 }
+
+
+
+
 
 
 

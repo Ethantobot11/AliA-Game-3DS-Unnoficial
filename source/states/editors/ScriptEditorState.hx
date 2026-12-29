@@ -2,22 +2,22 @@ package states.editors;
 
 import citro.CitroG;
 import citro.object.CitroSprite;
-import flixel.text.FlxText;
-import flixel.util.FlxColor;
-import flixel.math.FlxMath;
+import citro.object.CitroText;
+import citro.backend.CitroColor;
+import citro.backend.CitroMath;
 import citro.backend.CitroRectangle;
-import flixel.ui.AUIBox;
-import flixel.ui.AUIButton;
-import openfl.events.TextEvent;
-import openfl.events.KeyboardEvent;
-import openfl.ui.Keyboard;
+import citro.backend.CitroUIBox;
+import citro.backend.CitroUIButton;
+import citro.backend.CitroCitroTextEvent;
+import citro.backend.CitroCitroKeyboardEvent;
+import citro.backend.CitroKeyboard;
 
 #if sys
 import sys.FileSystem;
 import sys.io.File;
-import lime.ui.FileDialog;
-import lime.ui.FileDialogType;
-import lime.utils.Bytes;
+import citro.backend.CitroFileDialog;
+import citro.backend.CitroFileDialogType;
+import haxe.io.Bytes;
 #end
 using StringTools;
 
@@ -37,12 +37,12 @@ class ScriptEditorState extends GameState
     private var buffers:Map<String, String> = new Map();
     private var dirtyPaths:Map<String, Bool> = new Map();
 
-    private var fileText:FlxText;
-    private var tabText:FlxText;
-    private var codeText:FlxText;
-    private var status:FlxText;
-    private var completion:FlxText;
-    private var lineNumbers:FlxText;
+    private var fileText:CitroText;
+    private var tabText:CitroText;
+    private var codeText:CitroText;
+    private var status:CitroText;
+    private var completion:CitroText;
+    private var lineNumbers:CitroText;
 
     private var codeAreaRect:CitroRectangle;
     private var isFocused:Bool = false;
@@ -71,23 +71,23 @@ class ScriptEditorState extends GameState
         add(new FlxSprite().makeGraphic(CitroG.width, CitroG.height, 0xFF101722));
         add(new FlxSprite(0, 0).makeGraphic(CitroG.width, 48, 0xFF202D40));
 
-        var heading = new FlxText(14, 13, CitroG.width - 28, "ELLAWY WORKSPACE     .ellawy", 20);
-        heading.setFormat(null, 20, FlxColor.WHITE, LEFT);
+        var heading = new CitroText(14, 13, CitroG.width - 28, "ELLAWY WORKSPACE     .ellawy", 20);
+        heading.setFormat(null, 20, CitroColor.WHITE, LEFT);
         add(heading);
 
         var filePanelWidth = Std.int(CitroG.width * 0.28);
         add(new AUIBox(10, 60, filePanelWidth, CitroG.height - 126, "FILES"));
         add(new AUIBox(Std.int(CitroG.width * 0.30), 92, Std.int(CitroG.width * 0.69) - 10, CitroG.height - 158));
 
-        fileText = new FlxText(20, 96, filePanelWidth - 22, "", 12);
-        fileText.setFormat("_typewriter", 12, FlxColor.WHITE, LEFT);
+        fileText = new CitroText(20, 96, filePanelWidth - 22, "", 12);
+        fileText.setFormat("_typewriter", 12, CitroColor.WHITE, LEFT);
         add(fileText);
 
-        tabText = new FlxText(Std.int(CitroG.width * 0.30) + 8, 62, CitroG.width * 0.68, "No file open", 12);
-        tabText.setFormat(null, 12, FlxColor.YELLOW, LEFT);
+        tabText = new CitroText(Std.int(CitroG.width * 0.30) + 8, 62, CitroG.width * 0.68, "No file open", 12);
+        tabText.setFormat(null, 12, CitroColor.YELLOW, LEFT);
         add(tabText);
 
-        lineNumbers = new FlxText(Std.int(CitroG.width * 0.30) + 12, 102, 38, "1", 12);
+        lineNumbers = new CitroText(Std.int(CitroG.width * 0.30) + 12, 102, 38, "1", 12);
         lineNumbers.setFormat("_typewriter", 12, 0xFF6F829B, RIGHT);
         add(lineNumbers);
 
@@ -96,17 +96,17 @@ class ScriptEditorState extends GameState
         var codeW = Std.int(CitroG.width * 0.66);
         var codeH = CitroG.height - 168;
         
-        codeText = new FlxText(codeX, codeY, codeW, "", 14);
+        codeText = new CitroText(codeX, codeY, codeW, "", 14);
         codeText.setFormat("_typewriter", 14, 0xFFE5EDF7, LEFT);
         add(codeText);
         
         codeAreaRect = new CitroRectangle(codeX, codeY, codeW, codeH);
 
-        completion = new FlxText(codeX, CitroG.height - 82, codeW, "", 12);
-        completion.setFormat(null, 12, FlxColor.YELLOW, LEFT);
+        completion = new CitroText(codeX, CitroG.height - 82, codeW, "", 12);
+        completion.setFormat(null, 12, CitroColor.YELLOW, LEFT);
         add(completion);
 
-        status = new FlxText(12, CitroG.height - 28, CitroG.width - 24, "Click code area to type | UP/DOWN files | ENTER open | CTRL+S save | N new script | ESC back", 12);
+        status = new CitroText(12, CitroG.height - 28, CitroG.width - 24, "Click code area to type | UP/DOWN files | ENTER open | CTRL+S save | N new script | ESC back", 12);
         status.setFormat(null, 12, 0xFF9EADC2, LEFT);
         add(status);
 
@@ -118,8 +118,8 @@ class ScriptEditorState extends GameState
         refreshCode();
 
         #if (js || sys)
-        CitroG.stage.addEventListener(TextEvent.TEXT_INPUT, onTextInput);
-        CitroG.stage.addEventListener(KeyboardEvent.KEY_DOWN, onKeyDown);
+        CitroG.stage.addEventListener(CitroTextEvent.TEXT_INPUT, onTextInput);
+        CitroG.stage.addEventListener(CitroKeyboardEvent.KEY_DOWN, onKeyDown);
         #end
 
         addEditorButton(12, CitroG.height - 66, "OPEN", openWithDialog);
@@ -364,7 +364,7 @@ class ScriptEditorState extends GameState
         #end
     }
 
-    private function onTextInput(event:TextEvent):Void
+    private function onTextInput(event:CitroTextEvent):Void
     {
         if (!isFocused || selectedTab < 0 || event.text == null) return;
         
@@ -379,7 +379,7 @@ class ScriptEditorState extends GameState
         refreshCode();
     }
 
-    private function onKeyDown(event:KeyboardEvent):Void
+    private function onKeyDown(event:CitroKeyboardEvent):Void
     {
         // ONLY accept special editor keys if focused
         if (!isFocused) return; 
@@ -465,8 +465,8 @@ class ScriptEditorState extends GameState
         {
             if (selectedTab < 0)
             {
-                if (controls.GAME_UP_P && files.length > 0) { selectedFile = FlxMath.wrap(selectedFile - 1, -1, files.length - 1); refreshFiles(); }
-                if (controls.GAME_DOWN_P && files.length > 0) { selectedFile = FlxMath.wrap(selectedFile + 1, -1, files.length - 1); refreshFiles(); }
+                if (controls.GAME_UP_P && files.length > 0) { selectedFile = CitroMath.wrap(selectedFile - 1, -1, files.length - 1); refreshFiles(); }
+                if (controls.GAME_DOWN_P && files.length > 0) { selectedFile = CitroMath.wrap(selectedFile + 1, -1, files.length - 1); refreshFiles(); }
                 if (controls.ACCEPT)
                 {
                     if (selectedFile < 0) createScript();
@@ -482,12 +482,16 @@ class ScriptEditorState extends GameState
     override public function destroy():Void
     {
         #if (js || sys)
-        CitroG.stage.removeEventListener(TextEvent.TEXT_INPUT, onTextInput);
-        CitroG.stage.removeEventListener(KeyboardEvent.KEY_DOWN, onKeyDown);
+        CitroG.stage.removeEventListener(CitroTextEvent.TEXT_INPUT, onTextInput);
+        CitroG.stage.removeEventListener(CitroKeyboardEvent.KEY_DOWN, onKeyDown);
         #end
         super.destroy();
     }
 }
+
+
+
+
 
 
 

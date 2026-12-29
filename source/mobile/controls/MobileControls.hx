@@ -1,7 +1,7 @@
 package mobile.controls;
 
-import flixel.group.FlxSpriteGroup.FlxTypedSpriteGroup;
-import flixel.util.FlxDestroyUtil;
+import citro.object.CitroGroup;
+import citro.backend.CitroDestroyUtil;
 
 class MobileControls extends FlxTypedSpriteGroup<MobileInputManager>
 {
@@ -60,6 +60,10 @@ class MobileControls extends FlxTypedSpriteGroup<MobileInputManager>
 		MobileData.forcedMode = null;
 	}
 }
+
+
+
+
 
 
 

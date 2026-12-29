@@ -317,7 +317,7 @@ class Player extends CitroSprite
 		{
 			if (direction != 0) {
 				var accelerationBlend:Float = 1 - Math.exp(-moveAcceleration * CitroG.elapsed / Math.max(targetMoveSpeed, 1));
-				velocity.x = FlxMath.lerp(velocity.x, direction * targetMoveSpeed, accelerationBlend);
+				velocity.x = CitroMath.lerp(velocity.x, direction * targetMoveSpeed, accelerationBlend);
 			} else {
 				if (velocity.x > 0) {
 					velocity.x -= moveFriction * CitroG.elapsed;
@@ -561,7 +561,7 @@ class Player extends CitroSprite
 	    {
 	        moveDirection = chaseDir;
 	        var accelerationBlend:Float = 1 - Math.exp(-moveAcceleration * elapsed / Math.max(moveSpeed, 1));
-	        velocity.x = FlxMath.lerp(velocity.x, chaseDir * (moveSpeed * 0.9), accelerationBlend);
+	        velocity.x = CitroMath.lerp(velocity.x, chaseDir * (moveSpeed * 0.9), accelerationBlend);
 	    }
 	    else if (!isSpindashing)
 	    {
@@ -594,6 +594,10 @@ class Player extends CitroSprite
 	    spindashCharge = 0;
 	}
 }
+
+
+
+
 
 
 

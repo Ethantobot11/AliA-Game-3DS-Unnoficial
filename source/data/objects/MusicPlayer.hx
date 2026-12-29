@@ -21,12 +21,12 @@ class MusicPlayer extends CitroGroup
 	public var curTime:Float;
 
 	var songBG:FlxSprite;
-	var songTxt:FlxText;
-	var timeTxt:FlxText;
+	var songTxt:CitroText;
+	var timeTxt:CitroText;
 	var progressBar:CitroBar;
 	var playbackBG:FlxSprite;
-	var playbackSymbols:Array<FlxText> = [];
-	var playbackTxt:FlxText;
+	var playbackSymbols:Array<CitroText> = [];
+	var playbackTxt:CitroText;
 
 	var wasPlaying:Bool;
 
@@ -49,18 +49,18 @@ class MusicPlayer extends CitroGroup
 		playbackBG.alpha = 0.6;
 		add(playbackBG);
 
-		songTxt = new FlxText(CitroG.width * 0.7, 5, 0, "", 32);
-		songTxt.setFormat(Paths.font("vcr.ttf"), 32, FlxColor.WHITE, RIGHT);
+		songTxt = new CitroText(CitroG.width * 0.7, 5, 0, "", 32);
+		songTxt.setFormat(Paths.font("vcr.ttf"), 32, CitroColor.WHITE, RIGHT);
 		add(songTxt);
 
-		timeTxt = new FlxText(xPos, songTxt.y + 60, 0, "", 32);
-		timeTxt.setFormat(Paths.font("vcr.ttf"), 32, FlxColor.WHITE, RIGHT);
+		timeTxt = new CitroText(xPos, songTxt.y + 60, 0, "", 32);
+		timeTxt.setFormat(Paths.font("vcr.ttf"), 32, CitroColor.WHITE, RIGHT);
 		add(timeTxt);
 
 		for (i in 0...2)
 		{
-			var text:FlxText = new FlxText();
-			text.setFormat(Paths.font('vcr.ttf'), 32, FlxColor.WHITE, CENTER);
+			var text:CitroText = new CitroText();
+			text.setFormat(Paths.font('vcr.ttf'), 32, CitroColor.WHITE, CENTER);
 			text.text = '^';
 			if (i == 1)
 				text.flipY = true;
@@ -70,11 +70,11 @@ class MusicPlayer extends CitroGroup
 		}
 
 		progressBar = new CitroBar(timeTxt.x, timeTxt.y + timeTxt.height, LEFT_TO_RIGHT, Std.int(timeTxt.width), 8, null, "", 0, Math.POSITIVE_INFINITY);
-		progressBar.createFilledBar(FlxColor.WHITE, FlxColor.BLACK);
+		progressBar.createFilledBar(CitroColor.WHITE, CitroColor.BLACK);
 		add(progressBar);
 
-		playbackTxt = new FlxText(CitroG.width * 0.6, 20, 0, "", 32);
-		playbackTxt.setFormat(Paths.font("vcr.ttf"), 32, FlxColor.WHITE);
+		playbackTxt = new CitroText(CitroG.width * 0.6, 20, 0, "", 32);
+		playbackTxt.setFormat(Paths.font("vcr.ttf"), 32, CitroColor.WHITE);
 		add(playbackTxt);
 
 		switchPlayMusic();
@@ -373,7 +373,7 @@ class MusicPlayer extends CitroGroup
 
 	function set_playbackRate(value:Float):Float 
 	{
-		var value = FlxMath.roundDecimal(value, 2);
+		var value = CitroMath.roundDecimal(value, 2);
 		if (value > 3)
 			value = 3;
 		else if (value <= 0.25)
@@ -381,6 +381,10 @@ class MusicPlayer extends CitroGroup
 		return playbackRate = value;
 	}
 }
+
+
+
+
 
 
 

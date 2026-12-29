@@ -1,12 +1,12 @@
 package mobile.controls;
 
-import flixel.input.CitroInput;
-import flixel.input.CitroPointer;
-import flixel.input.ICitroInput;
-import flixel.util.FlxDestroyUtil.ICitroDestroyable;
+import citro.backend.CitroInput;
+import citro.backend.CitroPointer;
+import citro.backend.ICitroInput;
+import citro.backend.ICitroDestroyable;
 
 #if mac
-import flixel.input.mouse.CitroMouseButton;
+import citro.backend.CitroMouseButton;
 #end
 
 class TouchButton extends TypedTouchButton<FlxSprite>
@@ -456,7 +456,7 @@ class TypedTouchButton<T:FlxSprite> extends CitroSprite implements ICitroInput
 		return y;
 	}
 
-	override function set_color(Value:FlxColor):Int
+	override function set_color(Value:CitroColor):Int
 	{
 		if (_spriteLabel != null)
 			_spriteLabel.color = Value;
@@ -588,7 +588,7 @@ private class TouchButtonEvent implements ICitroDestroyable
 
 class ButtonBrightnessShader extends CitroShader
 {
-	public var color(default, set):Null<FlxColor> = FlxColor.WHITE;
+	public var color(default, set):Null<CitroColor> = CitroColor.WHITE;
 
 	@:glFragmentSource('
 		#pragma header
@@ -608,7 +608,7 @@ class ButtonBrightnessShader extends CitroShader
 		super();
 	}
 
-	private function set_color(?laColor:FlxColor)
+	private function set_color(?laColor:CitroColor)
 	{
 		if (laColor == null)
 		{
@@ -631,6 +631,10 @@ enum StatusIndicators
 	// used when u make ur own status indicator like in hitbox
 	NONE;
 }
+
+
+
+
 
 
 

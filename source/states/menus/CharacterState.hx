@@ -2,9 +2,9 @@ package states.menus;
 
 import citro.CitroG;
 import citro.object.CitroSprite;
-import flixel.group.FlxGroup.FlxTypedGroup;
-import flixel.text.FlxText;
-import flixel.util.FlxColor;
+import citro.object.CitroGroup;
+import citro.object.CitroText;
+import citro.backend.CitroColor;
 import citro.backend.CitroAxes;
 import citro.backend.CitroAtlasFrames;
 
@@ -37,7 +37,7 @@ class CharacterState extends GameState
 
 	var gridGroup:FlxTypedGroup<FlxSprite>;
 	var iconGroup:FlxTypedGroup<FlxSprite>;
-	var nameTxt:FlxText;
+	var nameTxt:CitroText;
 	var selectors:Array<FlxSprite> = [];
 	var characterBoxes:Array<FlxSprite> = [];
 
@@ -80,8 +80,8 @@ class CharacterState extends GameState
 
 		createGrid();
 
-		nameTxt = new FlxText(0, 60, CitroG.width, "Select Character", 22);
-		nameTxt.setFormat(null, 22, FlxColor.WHITE, CENTER, OUTLINE, FlxColor.BLACK);
+		nameTxt = new CitroText(0, 60, CitroG.width, "Select Character", 22);
+		nameTxt.setFormat(null, 22, CitroColor.WHITE, CENTER, OUTLINE, CitroColor.BLACK);
 		add(nameTxt);
 
 		updateSelection();
@@ -318,6 +318,10 @@ class CharacterState extends GameState
 		}
 	}
 }
+
+
+
+
 
 
 

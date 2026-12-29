@@ -1,10 +1,10 @@
 package states;
 
 import citro.CitroG;
-import flixel.text.FlxText;
-import flixel.util.FlxColor;
-import flixel.group.FlxGroup;
-import flixel.group.FlxGroup.FlxTypedGroup;
+import citro.object.CitroText;
+import citro.backend.CitroColor;
+import citro.object.CitroGroup;
+import citro.object.CitroGroup;
 
 import data.objects.Player;
 import states.menus.CharacterState;
@@ -32,15 +32,15 @@ import tea.SScript;
 class lRemotePlayerGhost extends Player
 {
 	public var netId:String;
-	public var nameTag:FlxText;
+	public var nameTag:CitroText;
 
 	public function new(netId:String, name:String)
 	{
 		super(0, 0, 'Ellawy', false);
 		this.netId = netId;
 
-		nameTag = new FlxText(0, 0, 120, name, 12);
-		nameTag.setFormat(null, 12, FlxColor.CYAN, CENTER, OUTLINE, FlxColor.BLACK);
+		nameTag = new CitroText(0, 0, 120, name, 12);
+		nameTag.setFormat(null, 12, CitroColor.CYAN, CENTER, OUTLINE, CitroColor.BLACK);
 	}
 
 	override public function update(elapsed:Float):Void
@@ -68,9 +68,9 @@ class lPlayState extends GameState
 
 	private var remoteGhosts:Map<String, RemotePlayerGhost> = new Map();
 	private var ghostGroup:FlxTypedGroup<RemotePlayerGhost>;
-	private var nameTagGroup:FlxTypedGroup<FlxText>;
+	private var nameTagGroup:FlxTypedGroup<CitroText>;
 
-	private var chatOverlay:FlxText;
+	private var chatOverlay:CitroText;
 	private var chatLog:Array<String> = [];
 	private var chatInputActive:Bool = false;
 	private var chatBuffer:String = "";
@@ -86,7 +86,7 @@ class lPlayState extends GameState
 	public var instancesExclude:Array<String> = [];
 	#end
 
-	public var debugGroup:FlxTypedGroup<FlxText>;
+	public var debugGroup:FlxTypedGroup<CitroText>;
 
 	public static var instance:PlayState;
 
@@ -124,7 +124,7 @@ class lPlayState extends GameState
 
 		add(actBackground);*/
 
-		debugGroup = new FlxTypedGroup<FlxText>();
+		debugGroup = new FlxTypedGroup<CitroText>();
 		add(debugGroup);
 
 		for (folder in Mods.directoriesWithFile(Paths.getSharedPath(), 'scripts/'))
@@ -141,7 +141,7 @@ class lPlayState extends GameState
 			}
 		}
 
-		CitroG.camera.bgColor = FlxColor.BLACK;
+		CitroG.camera.bgColor = CitroColor.BLACK;
 
 		var character:String = CharacterState.selectedCharacter;
 		if (character == null || character.length == 0)
@@ -153,12 +153,12 @@ class lPlayState extends GameState
 
 		CitroG.camera.follow(player, flixel.FlxCameraFollowStyle.LOCKON, 1.0);
 
-		/*var title:FlxText = new FlxText(0, 20, CitroG.width, 'ALI ALAFANDY GAME', 24);
-		title.setFormat(null, 24, FlxColor.WHITE, CENTER);
+		/*var title:CitroText = new CitroText(0, 20, CitroG.width, 'ALI ALAFANDY GAME', 24);
+		title.setFormat(null, 24, CitroColor.WHITE, CENTER);
 		add(title);
 
-		var help:FlxText = new FlxText(0, CitroG.height - 50, CitroG.width, 'ARROW KEYS / WASD    PAUSE: ESC', 16);
-		help.setFormat(null, 16, FlxColor.WHITE, CENTER);
+		var help:CitroText = new CitroText(0, CitroG.height - 50, CitroG.width, 'ARROW KEYS / WASD    PAUSE: ESC', 16);
+		help.setFormat(null, 16, CitroColor.WHITE, CENTER);
 		add(help);*/
 
 		CitroG.sound.music.resume();
@@ -181,12 +181,12 @@ class lPlayState extends GameState
 	private function setupOnlineMode():Void
 	{
 		ghostGroup = new FlxTypedGroup<RemotePlayerGhost>();
-		nameTagGroup = new FlxTypedGroup<FlxText>();
+		nameTagGroup = new FlxTypedGroup<CitroText>();
 		add(ghostGroup);
 		add(nameTagGroup);
 
-		chatOverlay = new FlxText(10, 70, CitroG.width - 20, "", 14);
-		chatOverlay.setFormat(null, 14, FlxColor.WHITE, LEFT, OUTLINE, FlxColor.BLACK);
+		chatOverlay = new CitroText(10, 70, CitroG.width - 20, "", 14);
+		chatOverlay.setFormat(null, 14, CitroColor.WHITE, LEFT, OUTLINE, CitroColor.BLACK);
 		add(chatOverlay);
 
 		for (remote in MultiPlayer.instance.getPlayers())
@@ -198,7 +198,7 @@ class lPlayState extends GameState
 		MultiPlayer.instance.on("connection_lost", onConnectionLost);
 
 		#if (js || sys)
-		openfl.Lib.current.stage.addEventListener(openfl.events.TextEvent.TEXT_INPUT, onChatTextInput);
+		openfl.Lib.current.stage.addEventListener(openfl.events.CitroTextEvent.TEXT_INPUT, onChatTextInput);
 		#end
 	}
 
@@ -260,14 +260,14 @@ class lPlayState extends GameState
 	}
 
 	#if HSCRIPT_ALLOWED
-	public function addTextToDebug(text:String, color:FlxColor)
+	public function addTextToDebug(text:String, color:CitroColor)
 	{
 		if (debugGroup == null) return;
 
-		var newText:flixel.text.FlxText = debugGroup.recycle(flixel.text.FlxText, function()
+		var newText:flixel.text.CitroText = debugGroup.recycle(flixel.text.CitroText, function()
 		{
-			var txt = new flixel.text.FlxText(10, 0, 0, "", 12);
-			txt.setFormat(null, 12, FlxColor.WHITE, LEFT, OUTLINE, FlxColor.BLACK);
+			var txt = new flixel.text.CitroText(10, 0, 0, "", 12);
+			txt.setFormat(null, 12, CitroColor.WHITE, LEFT, OUTLINE, CitroColor.BLACK);
 			return txt;
 		});
 
@@ -276,7 +276,7 @@ class lPlayState extends GameState
 		newText.alpha = 1;
 		newText.setPosition(10, 8);
 
-		debugGroup.forEachAlive(function(spr:flixel.text.FlxText)
+		debugGroup.forEachAlive(function(spr:flixel.text.CitroText)
 		{
 			if (spr != newText)
 				spr.y += newText.height + 2;
@@ -393,7 +393,7 @@ class lPlayState extends GameState
 	}
 
 	#if (js || sys)
-	private function onChatTextInput(event:openfl.events.TextEvent):Void
+	private function onChatTextInput(event:openfl.events.CitroTextEvent):Void
 	{
 		if (!chatInputActive)
 			return;
@@ -430,7 +430,7 @@ class lPlayState extends GameState
 		MultiPlayer.instance.off("connection_lost", onConnectionLost);
 
 		#if (js || sys)
-		openfl.Lib.current.stage.removeEventListener(openfl.events.TextEvent.TEXT_INPUT, onChatTextInput);
+		openfl.Lib.current.stage.removeEventListener(openfl.events.CitroTextEvent.TEXT_INPUT, onChatTextInput);
 		#end
 	}
 
@@ -497,7 +497,7 @@ class lPlayState extends GameState
 			var newScript:HScript = new HScript(null, finalFilePath);
 			if (newScript.parsingException != null)
 			{
-				addTextToDebug('ERROR ON LOADING ($file): ${newScript.parsingException.message}', FlxColor.RED);
+				addTextToDebug('ERROR ON LOADING ($file): ${newScript.parsingException.message}', CitroColor.RED);
 				newScript.destroy();
 				return;
 			}
@@ -514,7 +514,7 @@ class lPlayState extends GameState
 						{
 							var len:Int = e.message.indexOf('\n') + 1;
 							if (len <= 0) len = e.message.length;
-							addTextToDebug('ERROR ($file: onCreate) - ${e.message.substr(0, len)}', FlxColor.RED);
+							addTextToDebug('ERROR ($file: onCreate) - ${e.message.substr(0, len)}', CitroColor.RED);
 						}
 					}
 
@@ -527,7 +527,7 @@ class lPlayState extends GameState
 		{
 			var len:Int = e.message.indexOf('\n') + 1;
 			if (len <= 0) len = e.message.length;
-			addTextToDebug('ERROR - ' + e.message.substr(0, len), FlxColor.RED);
+			addTextToDebug('ERROR - ' + e.message.substr(0, len), CitroColor.RED);
 			var newScript:HScript = cast (SScript.global.get(file), HScript);
 			if (newScript != null)
 			{
@@ -576,7 +576,7 @@ class lPlayState extends GameState
 					{
 						var errLen:Int = e.message.indexOf('\n') + 1;
 						if (errLen <= 0) errLen = e.message.length;
-						addTextToDebug('ERROR (${callValue.calledFunction}) - ' + e.message.substr(0, errLen), FlxColor.RED);
+						addTextToDebug('ERROR (${callValue.calledFunction}) - ' + e.message.substr(0, errLen), CitroColor.RED);
 					}
 				}
 				else
@@ -588,7 +588,7 @@ class lPlayState extends GameState
 			}
 			catch (e)
 			{
-				addTextToDebug('ERROR (${funcToCall}) - ${e.message}', FlxColor.RED);
+				addTextToDebug('ERROR (${funcToCall}) - ${e.message}', CitroColor.RED);
 			}
 		}
 		#end
@@ -689,6 +689,10 @@ class lPlayState extends GameState
 		super.destroy();
 	}
 }
+
+
+
+
 
 
 

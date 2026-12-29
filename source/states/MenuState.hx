@@ -3,15 +3,15 @@ package states;
 import citro.CitroG;
 import citro.object.CitroSprite;
 import citro.object.CitroObject;
-import flixel.group.FlxGroup.FlxTypedGroup;
-import flixel.text.FlxText;
-import flixel.util.FlxColor;
+import citro.object.CitroGroup;
+import citro.object.CitroText;
+import citro.backend.CitroColor;
 import citro.backend.CitroTransitionableState;
-import flixel.effects.FlxFlicker;
+import citro.backend.CitroFlicker;
 import citro.backend.CitroEase;
 import citro.backend.CitroTween;
 import citro.backend.CitroKey;
-import flixel.graphics.frames.FlxFramesCollection;
+import citro.backend.CitroAtlasFrames;
 
 import citro.backend.CitroSystem as CitroSystem;
 import citro.backend.CitroApplication;
@@ -106,9 +106,9 @@ class MenuState extends GameState
 			menuItem.updateHitbox();
 		}
 
-		/*var version:FlxText = new FlxText(12, CitroG.height - 24, 0, 'Ali Alafandy Game v' + Application.current.meta.get('version'), 12);
+		/*var version:CitroText = new CitroText(12, CitroG.height - 24, 0, 'Ali Alafandy Game v' + Application.current.meta.get('version'), 12);
 		version.scrollFactor.set();
-		version.setFormat("VCR OSD Mono", 16, FlxColor.WHITE, LEFT, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
+		version.setFormat("VCR OSD Mono", 16, CitroColor.WHITE, LEFT, FlxTextBorderStyle.OUTLINE, CitroColor.BLACK);
 		add(version);*/
 
 		changeItem();
@@ -165,7 +165,7 @@ class MenuState extends GameState
 				CitroG.sound.play(Paths.sound('confirm_sound'));
 				selectedSomethin = true;
 
-				FlxFlicker.flicker(menuItems.members[curSelected], 1, 0.06, false, false, function(flick:FlxFlicker)
+				CitroFlicker.flicker(menuItems.members[curSelected], 1, 0.06, false, false, function(flick:CitroFlicker)
 				{
 					switch (optionShit[curSelected]) {
 						case 'play': GameState.switchState(new SelectState());
@@ -209,7 +209,7 @@ class MenuState extends GameState
 		CitroG.sound.play(Paths.sound('confirm_sound'));
 		selectedSomethin = true;
 
-		FlxFlicker.flicker(menuItems.members[index], 1, 0.06, false, false, function(flick:FlxFlicker)
+		CitroFlicker.flicker(menuItems.members[index], 1, 0.06, false, false, function(flick:CitroFlicker)
 		{
 			switch (optionShit[index]) {
 				case 'play': GameState.switchState(new SelectState());
@@ -271,6 +271,10 @@ class MenuState extends GameState
 	    }
 	}
 }
+
+
+
+
 
 
 

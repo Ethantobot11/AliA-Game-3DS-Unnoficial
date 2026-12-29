@@ -5,7 +5,7 @@ import citro.backend.CitroGamepadInputID;
 import citro.backend.CitroGamepad;
 import flixel.input.gamepad.mappings.FlxGamepadMapping;
 import citro.backend.CitroKey;
-import flixel.math.FlxMath;
+import citro.backend.CitroMath;
 import haxe.Timer;
 
 import data.backend.GameState;
@@ -722,6 +722,10 @@ class Controls
 	}
 	#end
 }
+
+
+
+
 
 
 

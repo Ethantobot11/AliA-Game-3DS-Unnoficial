@@ -2,12 +2,12 @@ package states.online;
 
 import citro.CitroG;
 import citro.object.CitroSprite;
-import flixel.text.FlxText;
-import flixel.ui.FlxButton;
-import flixel.util.FlxColor;
+import citro.object.CitroText;
+import citro.backend.CitroButton;
+import citro.backend.CitroColor;
 import citro.backend.CitroAxes;
-import openfl.events.Event;
-import openfl.events.TextEvent;
+import citro.backend.CitroEvent;
+import citro.backend.CitroCitroTextEvent;
 
 import data.backend.GameState;
 import states.online.OnlineState;
@@ -18,7 +18,7 @@ class AccountState extends GameState
     var usernameInput:TextInputField;
     var passwordInput:TextInputField;
     var activeInput:TextInputField;
-    var statusText:FlxText;
+    var statusText:CitroText;
 
     public function new()
     {
@@ -32,7 +32,7 @@ class AccountState extends GameState
         var bg:FlxSprite = new FlxSprite(0, 0).loadGraphic(Paths.image('menus/background'));
         add(bg);
 
-        var titleText = new FlxText(0, 40, 0, "ACCOUNT", 32);
+        var titleText = new CitroText(0, 40, 0, "ACCOUNT", 32);
         titleText.screenCenter(CitroAxes.X);
         add(titleText);
 
@@ -45,19 +45,19 @@ class AccountState extends GameState
         passwordInput = new TextInputField(centerX - 5, 180, inputWidth, "Password");
         add(passwordInput.display);
 
-        var loginBtn = new FlxButton(CitroG.width / 2 - 90, 240, "Login", onLogin);
+        var loginBtn = new CitroButton(CitroG.width / 2 - 90, 240, "Login", onLogin);
         // loginBtn.setGraphicSize(Std.int(loginBtn.width * 1.2), Std.int(loginBtn.height * 1.3));
         loginBtn.updateHitbox();
         add(loginBtn);
 
-        var registerBtn = new FlxButton(CitroG.width / 2 + 10, 240, "Register", onRegister);
+        var registerBtn = new CitroButton(CitroG.width / 2 + 10, 240, "Register", onRegister);
         // registerBtn.setGraphicSize(Std.int(loginBtn.width * 1.2), Std.int(loginBtn.height * 1.3));
         registerBtn.updateHitbox();
         add(registerBtn);
 
-        statusText = new FlxText(0, 360, CitroG.width, "", 16);
+        statusText = new CitroText(0, 360, CitroG.width, "", 16);
         statusText.alignment = CENTER;
-        statusText.color = FlxColor.YELLOW;
+        statusText.color = CitroColor.YELLOW;
         add(statusText);
 
         #if mobile
@@ -66,7 +66,7 @@ class AccountState extends GameState
         #end
 
         #if (js || sys)
-        openfl.Lib.current.stage.addEventListener(TextEvent.TEXT_INPUT, onTextInput);
+        openfl.Lib.current.stage.addEventListener(CitroTextEvent.TEXT_INPUT, onTextInput);
         #end
     }
 
@@ -75,12 +75,12 @@ class AccountState extends GameState
         if (usernameInput.value.length == 0 || passwordInput.value.length == 0)
         {
             statusText.text = "Please fill in all fields.";
-            statusText.color = FlxColor.RED;
+            statusText.color = CitroColor.RED;
             return;
         }
 
         statusText.text = "Logging in...";
-        statusText.color = FlxColor.YELLOW;
+        statusText.color = CitroColor.YELLOW;
 
         var payload = {
             identifier: usernameInput.value,
@@ -95,12 +95,12 @@ class AccountState extends GameState
         if (usernameInput.value.length == 0 || passwordInput.value.length == 0)
         {
             statusText.text = "Please fill in all fields.";
-            statusText.color = FlxColor.RED;
+            statusText.color = CitroColor.RED;
             return;
         }
 
         statusText.text = "Registering...";
-        statusText.color = FlxColor.YELLOW;
+        statusText.color = CitroColor.YELLOW;
 
         var payload = {
             username: usernameInput.value,
@@ -118,7 +118,7 @@ class AccountState extends GameState
         {
             var uname = data.username != null ? data.username : usernameInput.value;
             statusText.text = "Success! Welcome, " + uname;
-            statusText.color = FlxColor.LIME;
+            statusText.color = CitroColor.LIME;
             CitroG.save.data.loggedInUser = uname;
             CitroG.save.flush();
             new flixel.util.FlxTimer().start(1.5, function(tmr:flixel.util.FlxTimer) {
@@ -128,14 +128,14 @@ class AccountState extends GameState
         else
         {
             statusText.text = data.error != null ? data.error : "Failed.";
-            statusText.color = FlxColor.RED;
+            statusText.color = CitroColor.RED;
         }
     }
 
     function onDataError(reason:String)
     {
         statusText.text = "Network error: " + reason;
-        statusText.color = FlxColor.RED;
+        statusText.color = CitroColor.RED;
     }
 
     override public function update(elapsed:Float)
@@ -193,7 +193,7 @@ class AccountState extends GameState
     }
 
     #if (js || sys)
-    function onTextInput(event:TextEvent):Void
+    function onTextInput(event:CitroTextEvent):Void
     {
         if (activeInput != null)
             activeInput.handleChar(event.text);
@@ -203,7 +203,7 @@ class AccountState extends GameState
     override public function destroy():Void
     {
         #if (js || sys)
-        openfl.Lib.current.stage.removeEventListener(TextEvent.TEXT_INPUT, onTextInput);
+        openfl.Lib.current.stage.removeEventListener(CitroTextEvent.TEXT_INPUT, onTextInput);
         #end
         super.destroy();
     }
@@ -228,6 +228,10 @@ class AccountState extends GameState
         req.request(true);
     }
 }
+
+
+
+
 
 
 

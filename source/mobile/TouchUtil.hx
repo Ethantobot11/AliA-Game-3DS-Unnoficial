@@ -1,10 +1,10 @@
 package mobile;
 
-import flixel.CitroCamera;
+import citro.object.CitroCamera;
 import citro.object.CitroObject;
 import citro.CitroG;
-import flixel.input.touch.CitroTouch;
-import flixel.math.CitroPoint;
+import citro.backend.CitroTouch;
+import citro.backend.CitroPoint;
 
 enum SwipeDirection
 {
@@ -178,6 +178,10 @@ class TouchUtil
 		return CitroG.touches.list.length > 1;
 	}
 }
+
+
+
+
 
 
 

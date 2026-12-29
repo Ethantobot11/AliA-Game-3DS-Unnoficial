@@ -2,11 +2,11 @@ package states.editors;
 
 import citro.CitroG;
 import citro.object.CitroSprite;
-import flixel.text.FlxText;
-import flixel.util.FlxColor;
-import flixel.group.FlxGroup.FlxTypedGroup;
-import flixel.ui.AUIBox;
-import flixel.ui.AUIButton;
+import citro.object.CitroText;
+import citro.backend.CitroColor;
+import citro.object.CitroGroup;
+import citro.backend.CitroUIBox;
+import citro.backend.CitroUIButton;
 #if sys
 import sys.FileSystem;
 import sys.io.File;
@@ -24,10 +24,10 @@ class CharacterEditorState extends GameState
 	private var character:Dynamic;
 	private var preview:FlxSprite;
 	private var fileRows:FlxTypedGroup<FlxSprite>;
-	private var fileLabels:FlxTypedGroup<FlxText>;
-	private var nameLabel:FlxText;
-	private var infoLabel:FlxText;
-	private var status:FlxText;
+	private var fileLabels:FlxTypedGroup<CitroText>;
+	private var nameLabel:CitroText;
+	private var infoLabel:CitroText;
+	private var status:CitroText;
 	private var previewScale:Float = 1;
 	private var previewFlip:Bool = false;
 	private var previewX:Float;
@@ -42,15 +42,15 @@ class CharacterEditorState extends GameState
 		CitroG.camera.bgColor = 0xFF101722;
 		add(new FlxSprite().makeGraphic(CitroG.width, CitroG.height, 0xFF101722));
 		add(new FlxSprite(0, 0).makeGraphic(CitroG.width, 54, 0xFF263449));
-		var title = new FlxText(16, 14, CitroG.width - 32, "CHARACTER WORKSPACE", 21);
-		title.setFormat(null, 21, FlxColor.WHITE, LEFT);
+		var title = new CitroText(16, 14, CitroG.width - 32, "CHARACTER WORKSPACE", 21);
+		title.setFormat(null, 21, CitroColor.WHITE, LEFT);
 		add(title);
 
 		var leftW = Std.int(CitroG.width * 0.34);
 		add(new AUIBox(10, 64, leftW, CitroG.height - 122, "CHARACTERS"));
 		add(new AUIBox(leftW + 20, 64, CitroG.width - leftW - 30, CitroG.height - 122, "CHARACTER PREVIEW"));
 		fileRows = new FlxTypedGroup<FlxSprite>();
-		fileLabels = new FlxTypedGroup<FlxText>();
+		fileLabels = new FlxTypedGroup<CitroText>();
 		add(fileRows);
 		add(fileLabels);
 
@@ -59,13 +59,13 @@ class CharacterEditorState extends GameState
 		preview = new FlxSprite();
 		add(preview);
 
-		nameLabel = new FlxText(leftW + 34, CitroG.height - 112, CitroG.width - leftW - 50, "", 16);
-		nameLabel.setFormat(null, 16, FlxColor.WHITE, LEFT);
+		nameLabel = new CitroText(leftW + 34, CitroG.height - 112, CitroG.width - leftW - 50, "", 16);
+		nameLabel.setFormat(null, 16, CitroColor.WHITE, LEFT);
 		add(nameLabel);
-		infoLabel = new FlxText(leftW + 34, CitroG.height - 86, CitroG.width - leftW - 50, "", 11);
+		infoLabel = new CitroText(leftW + 34, CitroG.height - 86, CitroG.width - leftW - 50, "", 11);
 		infoLabel.setFormat(null, 11, 0xFFB7C5D8, LEFT);
 		add(infoLabel);
-		status = new FlxText(14, CitroG.height - 28, CitroG.width - 28, "UP/DOWN Select  |  LEFT/RIGHT Scale  |  F Flip  |  S Save  |  BACK Return", 11);
+		status = new CitroText(14, CitroG.height - 28, CitroG.width - 28, "UP/DOWN Select  |  LEFT/RIGHT Scale  |  F Flip  |  S Save  |  BACK Return", 11);
 		status.setFormat(null, 11, 0xFF9EADC2, CENTER);
 		add(status);
 		addEditorButton(leftW + 34, CitroG.height - 62, "SCALE -", function() adjustScale(-0.05));
@@ -133,8 +133,8 @@ class CharacterEditorState extends GameState
 			var y = 102 + (i - start) * rowH;
 			var row = new FlxSprite(16, y).makeGraphic(leftW - 12, 30, i == selected ? 0xFF315A7C : 0xFF243244);
 			fileRows.add(row);
-			var label = new FlxText(25, y + 7, leftW - 30, haxe.io.Path.withoutExtension(pathToName(paths[i])), 11);
-			label.setFormat(null, 11, FlxColor.WHITE, LEFT);
+			var label = new CitroText(25, y + 7, leftW - 30, haxe.io.Path.withoutExtension(pathToName(paths[i])), 11);
+			label.setFormat(null, 11, CitroColor.WHITE, LEFT);
 			fileLabels.add(label);
 		}
 	}
@@ -148,7 +148,7 @@ class CharacterEditorState extends GameState
 	private function loadCharacter(index:Int):Void
 	{
 		if (paths.length == 0) return;
-		selected = FlxMath.wrap(index, 0, paths.length - 1);
+		selected = CitroMath.wrap(index, 0, paths.length - 1);
 		#if sys
 		try
 		{
@@ -268,6 +268,10 @@ class CharacterEditorState extends GameState
 		if (controls.BACK) GameState.switchState(new EditorState());
 	}
 }
+
+
+
+
 
 
 

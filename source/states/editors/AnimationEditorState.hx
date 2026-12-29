@@ -2,15 +2,15 @@ package states.editors;
 
 import citro.CitroG;
 import citro.object.CitroSprite;
-import flixel.text.FlxText;
-import flixel.util.FlxColor;
-import flixel.group.FlxGroup.FlxTypedGroup;
+import citro.object.CitroText;
+import citro.backend.CitroColor;
+import citro.object.CitroGroup;
 import mobile.TouchUtil;
-import flixel.ui.AUIBox;
-import flixel.ui.AUIButton;
-import lime.ui.FileDialog;
-import lime.ui.FileDialogType;
-import lime.utils.Bytes;
+import citro.backend.CitroUIBox;
+import citro.backend.CitroUIButton;
+import citro.backend.CitroFileDialog;
+import citro.backend.CitroFileDialogType;
+import haxe.io.Bytes;
 
 #if sys
 import sys.FileSystem;
@@ -30,10 +30,10 @@ class AnimationEditorState extends GameState
 	private var characterData:Dynamic;
 	private var animations:Array<Dynamic> = [];
 	private var rows:FlxTypedGroup<FlxSprite>;
-	private var rowLabels:FlxTypedGroup<FlxText>;
+	private var rowLabels:FlxTypedGroup<CitroText>;
 	private var preview:FlxSprite;
-	private var details:FlxText;
-	private var status:FlxText;
+	private var details:CitroText;
+	private var status:CitroText;
 	private var fps:Int = 24;
 	private var loop:Bool = true;
 	private var actionButtons:Array<AUIButton> = [];
@@ -46,8 +46,8 @@ class AnimationEditorState extends GameState
 		CitroG.camera.bgColor = 0xFF101722;
 		add(new FlxSprite().makeGraphic(CitroG.width, CitroG.height, 0xFF101722));
 		add(new FlxSprite(0, 0).makeGraphic(CitroG.width, 54, 0xFF263449));
-		var title = new FlxText(16, 14, CitroG.width - 32, "ANIMATION WORKSPACE", 21);
-		title.setFormat(null, 21, FlxColor.WHITE, LEFT);
+		var title = new CitroText(16, 14, CitroG.width - 32, "ANIMATION WORKSPACE", 21);
+		title.setFormat(null, 21, CitroColor.WHITE, LEFT);
 		add(title);
 
 		var leftW = Std.int(CitroG.width * 0.36);
@@ -58,16 +58,16 @@ class AnimationEditorState extends GameState
 		addAction("REMOVE", removeAnimation, 1);
 		addAction("SAVE", save, 2);
 		rows = new FlxTypedGroup<FlxSprite>();
-		rowLabels = new FlxTypedGroup<FlxText>();
+		rowLabels = new FlxTypedGroup<CitroText>();
 		add(rows);
 		add(rowLabels);
 
 		preview = new FlxSprite();
 		add(preview);
-		details = new FlxText(leftW + 34, CitroG.height - 145, CitroG.width - leftW - 50, "", 13);
-		details.setFormat(null, 13, FlxColor.WHITE, LEFT);
+		details = new CitroText(leftW + 34, CitroG.height - 145, CitroG.width - leftW - 50, "", 13);
+		details.setFormat(null, 13, CitroColor.WHITE, LEFT);
 		add(details);
-		status = new FlxText(14, CitroG.height - 28, CitroG.width - 28, "UP/DOWN Animation  |  LEFT/RIGHT FPS  |  L Loop  |  S Save  |  BACK Return", 11);
+		status = new CitroText(14, CitroG.height - 28, CitroG.width - 28, "UP/DOWN Animation  |  LEFT/RIGHT FPS  |  L Loop  |  S Save  |  BACK Return", 11);
 		status.setFormat(null, 11, 0xFF9EADC2, CENTER);
 		add(status);
 
@@ -154,7 +154,7 @@ class AnimationEditorState extends GameState
 	private function loadCharacter(index:Int):Void
 	{
 		if (paths.length == 0) return;
-		selectedFile = FlxMath.wrap(index, 0, paths.length - 1);
+		selectedFile = CitroMath.wrap(index, 0, paths.length - 1);
 		#if sys
 		try
 		{
@@ -182,8 +182,8 @@ class AnimationEditorState extends GameState
 			var y = 102 + (i - start) * rowH;
 			var name = fieldString(animations[i], "name", "Animation " + i);
 			rows.add(new FlxSprite(16, y).makeGraphic(leftW - 12, 28, i == selectedAnimation ? 0xFF315A7C : 0xFF243244));
-			var label = new FlxText(25, y + 6, leftW - 30, name, 11);
-			label.setFormat(null, 11, FlxColor.WHITE, LEFT);
+			var label = new CitroText(25, y + 6, leftW - 30, name, 11);
+			label.setFormat(null, 11, CitroColor.WHITE, LEFT);
 			rowLabels.add(label);
 		}
 		refreshPreview();
@@ -310,12 +310,12 @@ class AnimationEditorState extends GameState
 		#end
 		if (controls.GAME_UP_P && animations.length > 0)
 		{
-			selectedAnimation = FlxMath.wrap(selectedAnimation - 1, 0, animations.length - 1);
+			selectedAnimation = CitroMath.wrap(selectedAnimation - 1, 0, animations.length - 1);
 			refreshAnimations();
 		}
 		else if (controls.GAME_DOWN_P && animations.length > 0)
 		{
-			selectedAnimation = FlxMath.wrap(selectedAnimation + 1, 0, animations.length - 1);
+			selectedAnimation = CitroMath.wrap(selectedAnimation + 1, 0, animations.length - 1);
 			refreshAnimations();
 		}
 		if (controls.GAME_LEFT_P) changeFPS(-1);
@@ -327,6 +327,10 @@ class AnimationEditorState extends GameState
 		if (controls.BACK) GameState.switchState(new EditorState());
 	}
 }
+
+
+
+
 
 
 

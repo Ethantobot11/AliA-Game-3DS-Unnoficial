@@ -35,15 +35,15 @@ import data.scripts.GameEllawyScript;
 class RemotePlayerGhost extends Player
 {
 	public var netId:String;
-	public var nameTag:FlxText;
+	public var nameTag:CitroText;
 
 	public function new(netId:String, name:String)
 	{
 		super(0, 0, 'Ellawy', false);
 		this.netId = netId;
 
-		nameTag = new FlxText(0, 0, 120, name, 12);
-		nameTag.setFormat(null, 12, FlxColor.CYAN, CENTER, OUTLINE, FlxColor.BLACK);
+		nameTag = new CitroText(0, 0, 120, name, 12);
+		nameTag.setFormat(null, 12, CitroColor.CYAN, CENTER, OUTLINE, CitroColor.BLACK);
 	}
 
 	override public function update(elapsed:Float):Void
@@ -77,8 +77,8 @@ class PlayState extends GameState
 	public static var isOnlineMode:Bool = false;
 	private var remoteGhosts:Map<String, RemotePlayerGhost> = new Map();
 	private var ghostGroup:FlxTypedGroup<RemotePlayerGhost>;
-	private var nameTagGroup:FlxTypedGroup<FlxText>;
-	private var chatOverlay:FlxText;
+	private var nameTagGroup:FlxTypedGroup<CitroText>;
+	private var chatOverlay:CitroText;
 	private var chatLog:Array<String> = [];
 	private var chatInputActive:Bool =false;
 	private var chatBuffer:String = "";
@@ -93,16 +93,16 @@ class PlayState extends GameState
 	private var flashCount:Int = 0;
 	private var scoreValue:Int = 0;
 	public var lives:Int = 3;
-	private var livesHud:FlxText;
+	private var livesHud:CitroText;
 	private var stageCompletionStarted:Bool = false;
 	private var worldWidth:Float = 1920;
 
-	public var timer:FlxText;
-	public var score:FlxText;
-	public var flash:FlxText;
+	public var timer:CitroText;
+	public var score:CitroText;
+	public var flash:CitroText;
 	private var boostBarBack:FlxSprite;
 	private var boostBarFill:FlxSprite;
-	private var boostLabel:FlxText;
+	private var boostLabel:CitroText;
 
 	#if mobile
 	public var manager:MobileInputManager;
@@ -112,7 +112,7 @@ class PlayState extends GameState
 	public var ellawyScripts:Array<GameEllawyScript> = [];
 	#end
 
-	public var debugGroup:FlxTypedGroup<FlxText>;
+	public var debugGroup:FlxTypedGroup<CitroText>;
 	public static var instance:PlayState;
 
 	public function new():Void
@@ -129,7 +129,7 @@ class PlayState extends GameState
 	{
 		super.create();
 
-		debugGroup = new FlxTypedGroup<FlxText>();
+		debugGroup = new FlxTypedGroup<CitroText>();
 		add(debugGroup);
 
 		#if ELLAWY_ALLOWED
@@ -148,7 +148,7 @@ class PlayState extends GameState
 		levelData = LevelBin.load(curStage);
 
 		// Load the selected level from .ellawy; .bin is only a legacy fallback.
-		CitroG.camera.bgColor = FlxColor.BLACK;
+		CitroG.camera.bgColor = CitroColor.BLACK;
 		backgroundLayers = new FlxTypedGroup<FlxSprite>();
 		add(backgroundLayers);
 
@@ -176,7 +176,7 @@ class PlayState extends GameState
 		} else if (!StageData.loadedFromEllawy) {
 			// Legacy BIN levels without an explicit ground layer retain their old floor.
 			var floor = new FlxSprite(0, groundY);
-			floor.makeGraphic(Std.int(worldWidth), 24, FlxColor.TRANSPARENT);
+			floor.makeGraphic(Std.int(worldWidth), 24, CitroColor.TRANSPARENT);
 			floor.immovable = true;
 			floor.allowCollisions = CitroDirectionFlags.UP;
 			groundSegments.add(floor);
@@ -241,26 +241,26 @@ class PlayState extends GameState
 		var hudY:Float = 12;
 		var hudLineHeight:Float = 19;
 
-		score = new FlxText(hudX, hudY, 150, "SCORE:  0", 16);
-		score.setFormat(null, 16, FlxColor.WHITE, LEFT, OUTLINE, FlxColor.BLACK);
+		score = new CitroText(hudX, hudY, 150, "SCORE:  0", 16);
+		score.setFormat(null, 16, CitroColor.WHITE, LEFT, OUTLINE, CitroColor.BLACK);
 		score.scrollFactor.set(0, 0);
 		score.cameras = [CitroG.camera];
 		debugGroup.add(score);
 
-		timer = new FlxText(hudX, hudY + hudLineHeight, 150, "TIME:  0'00''00", 16);
-		timer.setFormat(null, 16, FlxColor.WHITE, LEFT, OUTLINE, FlxColor.BLACK);
+		timer = new CitroText(hudX, hudY + hudLineHeight, 150, "TIME:  0'00''00", 16);
+		timer.setFormat(null, 16, CitroColor.WHITE, LEFT, OUTLINE, CitroColor.BLACK);
 		timer.scrollFactor.set(0, 0);
 		timer.cameras = [CitroG.camera];
 		debugGroup.add(timer);
 
-		flash = new FlxText(hudX, hudY + hudLineHeight * 2, 150, "FLASH:  0", 16);
-		flash.setFormat(null, 16, FlxColor.WHITE, LEFT, OUTLINE, FlxColor.BLACK);
+		flash = new CitroText(hudX, hudY + hudLineHeight * 2, 150, "FLASH:  0", 16);
+		flash.setFormat(null, 16, CitroColor.WHITE, LEFT, OUTLINE, CitroColor.BLACK);
 		flash.scrollFactor.set(0, 0);
 		flash.cameras = [CitroG.camera];
 		debugGroup.add(flash);
 
-		livesHud = new FlxText(16, CitroG.height - 28, 150, "LIVES  x 3", 14);
-		livesHud.setFormat(null, 14, FlxColor.WHITE, LEFT, OUTLINE, FlxColor.BLACK);
+		livesHud = new CitroText(16, CitroG.height - 28, 150, "LIVES  x 3", 14);
+		livesHud.setFormat(null, 14, CitroColor.WHITE, LEFT, OUTLINE, CitroColor.BLACK);
 		livesHud.scrollFactor.set(0, 0);
 		livesHud.cameras = [CitroG.camera];
 		debugGroup.add(livesHud);
@@ -278,8 +278,8 @@ class PlayState extends GameState
 		boostBarFill.cameras = [CitroG.camera];
 		add(boostBarFill);
 
-		boostLabel = new FlxText(boostX, 5, 138, "BOOST", 12);
-		boostLabel.setFormat(null, 12, FlxColor.WHITE, CENTER, OUTLINE, FlxColor.BLACK);
+		boostLabel = new CitroText(boostX, 5, 138, "BOOST", 12);
+		boostLabel.setFormat(null, 12, CitroColor.WHITE, CENTER, OUTLINE, CitroColor.BLACK);
 		boostLabel.scrollFactor.set(0, 0);
 		boostLabel.cameras = [CitroG.camera];
 		debugGroup.add(boostLabel);
@@ -337,7 +337,7 @@ class PlayState extends GameState
 				player.touching = CitroDirectionFlags.FLOOR;
 				add(player);
 				CitroG.camera.follow(player, LOCKON, 0.05);
-				addTextToDebug("Ellawy selected character: " + charName, FlxColor.GREEN);
+				addTextToDebug("Ellawy selected character: " + charName, CitroColor.GREEN);
 			}
 		}
 
@@ -366,7 +366,7 @@ class PlayState extends GameState
 					partner.maxMoveSpeed *= 0.80;
 					partner.maxVelocity.x = partner.maxMoveSpeed;
 					add(partner);
-					addTextToDebug("Ellawy selected partner: " + partnerName, FlxColor.GREEN);
+					addTextToDebug("Ellawy selected partner: " + partnerName, CitroColor.GREEN);
 				}
 			}
 		}
@@ -461,13 +461,13 @@ class PlayState extends GameState
 	private function setupOnlineMode():Void
 	{
 		ghostGroup = new FlxTypedGroup<RemotePlayerGhost>();
-		nameTagGroup = new FlxTypedGroup<FlxText>();
+		nameTagGroup = new FlxTypedGroup<CitroText>();
 
 		add(ghostGroup);
 		add(nameTagGroup);
 
-		chatOverlay = new FlxText(10, 70, CitroG.width - 20, "", 14);
-		chatOverlay.setFormat(null, 14, FlxColor.WHITE, LEFT, OUTLINE, FlxColor.BLACK);
+		chatOverlay = new CitroText(10, 70, CitroG.width - 20, "", 14);
+		chatOverlay.setFormat(null, 14, CitroColor.WHITE, LEFT, OUTLINE, CitroColor.BLACK);
 		chatOverlay.scrollFactor.set(0, 0);
 		add(chatOverlay);
 
@@ -482,7 +482,7 @@ class PlayState extends GameState
 		MultiPlayer.instance.on("connection_lost", onConnectionLost);
 
 		#if (js || sys)
-		openfl.Lib.current.stage.addEventListener(openfl.events.TextEvent.TEXT_INPUT, onChatTextInput);
+		openfl.Lib.current.stage.addEventListener(openfl.events.CitroTextEvent.TEXT_INPUT, onChatTextInput);
 		#end
 	}
 
@@ -786,7 +786,7 @@ class PlayState extends GameState
 	}
 
 	#if (js || sys)
-	private function onChatTextInput(event:openfl.events.TextEvent):Void
+	private function onChatTextInput(event:openfl.events.CitroTextEvent):Void
 	{
 		if (!chatInputActive)
 			return;
@@ -814,7 +814,7 @@ class PlayState extends GameState
 		MultiPlayer.instance.off("connection_lost", onConnectionLost);
 
 		#if (js || sys)
-		openfl.Lib.current.stage.removeEventListener(openfl.events.TextEvent.TEXT_INPUT, onChatTextInput);
+		openfl.Lib.current.stage.removeEventListener(openfl.events.CitroTextEvent.TEXT_INPUT, onChatTextInput);
 		#end
 	}
 
@@ -836,7 +836,7 @@ class PlayState extends GameState
             #end
             
             if (sourceCode == null) {
-                addTextToDebug('ERROR: Could not read file ($file)', FlxColor.RED);
+                addTextToDebug('ERROR: Could not read file ($file)', CitroColor.RED);
                 return;
             }
 
@@ -848,19 +848,19 @@ class PlayState extends GameState
 			script.set("Mods", Mods);
             
             script.set("print", Reflect.makeVarArgs(function(args:Array<Dynamic>) {
-                addTextToDebug("[PRINT] " + args.map(Std.string).join(" "), FlxColor.GREEN);
+                addTextToDebug("[PRINT] " + args.map(Std.string).join(" "), CitroColor.GREEN);
             }));
             
             script.set("trace", Reflect.makeVarArgs(function(args:Array<Dynamic>) {
-                addTextToDebug("[TRACE] " + args.map(Std.string).join(" "), FlxColor.GREEN);
+                addTextToDebug("[TRACE] " + args.map(Std.string).join(" "), CitroColor.GREEN);
             }));
             
             script.set("warn", Reflect.makeVarArgs(function(args:Array<Dynamic>) {
-                addTextToDebug("[WARN] " + args.map(Std.string).join(" "), FlxColor.YELLOW);
+                addTextToDebug("[WARN] " + args.map(Std.string).join(" "), CitroColor.YELLOW);
             }));
             
             script.set("error", Reflect.makeVarArgs(function(args:Array<Dynamic>) {
-                addTextToDebug("[ERROR] " + args.map(Std.string).join(" "), FlxColor.RED);
+                addTextToDebug("[ERROR] " + args.map(Std.string).join(" "), CitroColor.RED);
             }));
             
             ellawyScripts.push(script);
@@ -869,7 +869,7 @@ class PlayState extends GameState
         }
         catch (e:Dynamic)
         {
-            addTextToDebug('ERROR ON LOADING ($file): ${e}', FlxColor.RED);
+            addTextToDebug('ERROR ON LOADING ($file): ${e}', CitroColor.RED);
         }
     }
 
@@ -889,14 +889,14 @@ class PlayState extends GameState
 		return returnVal;
 	}
 	
-	public function addTextToDebug(text:String, color:FlxColor):Void
+	public function addTextToDebug(text:String, color:CitroColor):Void
 	{
 		if (debugGroup == null) return;
 
-		var newText:flixel.text.FlxText = debugGroup.recycle(flixel.text.FlxText, function()
+		var newText:flixel.text.CitroText = debugGroup.recycle(flixel.text.CitroText, function()
 		{
-			var txt = new flixel.text.FlxText(10, 0, 0, "", 12);
-			txt.setFormat(null, 12, FlxColor.WHITE, LEFT, OUTLINE, FlxColor.BLACK);
+			var txt = new flixel.text.CitroText(10, 0, 0, "", 12);
+			txt.setFormat(null, 12, CitroColor.WHITE, LEFT, OUTLINE, CitroColor.BLACK);
 			txt.scrollFactor.set(0, 0);
 			return txt;
 		});
@@ -908,7 +908,7 @@ class PlayState extends GameState
 
 		debugGroup.add(newText);
 
-		debugGroup.forEachAlive(function(spr:flixel.text.FlxText)
+		debugGroup.forEachAlive(function(spr:flixel.text.CitroText)
 		{
 			if (spr != newText)
 				spr.y += newText.height + 2;
@@ -987,6 +987,10 @@ class PlayState extends GameState
 		super.destroy();
 	}
 }
+
+
+
+
 
 
 

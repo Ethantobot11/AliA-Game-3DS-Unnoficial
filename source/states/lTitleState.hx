@@ -3,17 +3,17 @@ package states;
 import citro.backend.CitroKey;
 import citro.backend.CitroTransitionableState;
 import citro.backend.CitroAtlasFrames;
-import flixel.graphics.frames.FlxFrame;
-import flixel.group.FlxGroup;
+import citro.backend.CitroFrame;
+import citro.object.CitroGroup;
 import citro.backend.CitroGamepad;
 import haxe.Json;
 
 import citro.backend.CitroBackdrop;
-import flixel.addons.display.FlxGridOverlay;
+import citro.backend.CitroGridOverlay;
 
-import openfl.Assets;
+import citro.backend.CitroAssets;
 import citro.backend.CitroAssets as CitroAssets;
-import openfl.display.Bitmap;
+import citro.backend.CitroBitmap;
 import citro.backend.CitroBitmapData;
 
 import states.MenuState;
@@ -40,12 +40,12 @@ class lTitleState extends GameState
 		Paths.clearStoredMemory();
 		ClientPrefs.loadPrefs();
 
-        var title = new FlxText(0, 0, 0, "Ali Alafandy Game", 24);
+        var title = new CitroText(0, 0, 0, "Ali Alafandy Game", 24);
         title.screenCenter(X);
         title.y = 140;
         add(title);
 
-		var press = new FlxText(0, 0, 0, "", 12);
+		var press = new CitroText(0, 0, 0, "", 12);
 		press.screenCenter(X);
         press.y = 200;
         add(press);
@@ -126,6 +126,10 @@ class lTitleState extends GameState
 		#end
     }
 }
+
+
+
+
 
 
 

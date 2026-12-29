@@ -1,8 +1,8 @@
 package states.options;
 
 import citro.CitroG;
-import flixel.text.FlxText;
-import flixel.util.FlxColor;
+import citro.object.CitroText;
+import citro.backend.CitroColor;
 
 class BaseOptionsMenu extends GameSubState
 {
@@ -10,10 +10,10 @@ class BaseOptionsMenu extends GameSubState
 	public var title:String;
 
     var rows:Array<Dynamic> = [];
-    var labels:Array<FlxText> = [];
+    var labels:Array<CitroText> = [];
     var selected:Int = 0;
-	var heading:FlxText;
-    var help:FlxText;
+	var heading:CitroText;
+    var help:CitroText;
 
     public function new(category:String)
     {
@@ -86,25 +86,25 @@ class BaseOptionsMenu extends GameSubState
     override function create():Void
     {
         super.create();
-        var shade = new FlxSprite().makeGraphic(CitroG.width, CitroG.height, FlxColor.BLACK);
+        var shade = new FlxSprite().makeGraphic(CitroG.width, CitroG.height, CitroColor.BLACK);
         shade.alpha = 0.78;
         add(shade);
 
-        heading = new FlxText(0, 24, CitroG.width, title, 32);
-        heading.setFormat(null, 32, FlxColor.WHITE, CENTER);
+        heading = new CitroText(0, 24, CitroG.width, title, 32);
+        heading.setFormat(null, 32, CitroColor.WHITE, CENTER);
         add(heading);
 
         for (i in 0...rows.length)
         {
-            var label = new FlxText(70, 130 + i * 42, CitroG.width - 140, "", 22);
-            label.setFormat(null, 22, FlxColor.WHITE, CENTER);
+            var label = new CitroText(70, 130 + i * 42, CitroG.width - 140, "", 22);
+            label.setFormat(null, 22, CitroColor.WHITE, CENTER);
             label.scrollFactor.set();
             labels.push(label);
             add(label);
         }
 
-        help = new FlxText(35, CitroG.height - 72, CitroG.width - 70, "", 16);
-        help.setFormat(null, 16, FlxColor.WHITE, CENTER);
+        help = new CitroText(35, CitroG.height - 72, CitroG.width - 70, "", 16);
+        help.setFormat(null, 16, CitroColor.WHITE, CENTER);
         add(help);
         refresh();
     }
@@ -246,7 +246,7 @@ class BaseOptionsMenu extends GameSubState
 				labels[i].text = (i == selected ? "> " : "  ") + row.label + ": " + shown;
 			}
 
-            labels[i].color = i == selected ? FlxColor.YELLOW : FlxColor.WHITE;
+            labels[i].color = i == selected ? CitroColor.YELLOW : CitroColor.WHITE;
         }
         if (rows.length > 0) help.text = rows[selected].description; // + "\nLEFT/RIGHT: change   ENTER: toggle   ESC/BACK: return"
     }
@@ -319,6 +319,10 @@ class BaseOptionsMenu extends GameSubState
         super.destroy();
     }
 }
+
+
+
+
 
 
 

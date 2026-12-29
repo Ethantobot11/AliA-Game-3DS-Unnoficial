@@ -9,12 +9,12 @@ import flixel.FlxGame;
 import citro.CitroG;
 import citro.state.CitroState;
 import haxe.io.Path;
-import openfl.Assets;
+import citro.backend.CitroAssets;
 import openfl.Lib;
 import openfl.display.Sprite;
 import openfl.display.StageScaleMode;
-import openfl.events.Event;
-import openfl.events.KeyboardEvent;
+import citro.backend.CitroEvent;
+import citro.backend.CitroCitroKeyboardEvent;
 import citro.backend.CitroErrorEvent;
 import citro.backend.CitroSystem as CitroSystem;
 import citro.backend.CitroApplication;
@@ -170,7 +170,7 @@ class Main extends Sprite {
 		#end
 
 		#if desktop
-		CitroG.stage.addEventListener(KeyboardEvent.KEY_UP, toggleFullScreen);
+		CitroG.stage.addEventListener(CitroKeyboardEvent.KEY_UP, toggleFullScreen);
 		#end
 
 		#if html5
@@ -237,7 +237,7 @@ class Main extends Sprite {
 		}
 	}
 
-	function toggleFullScreen(event:KeyboardEvent):Void
+	function toggleFullScreen(event:CitroKeyboardEvent):Void
 	{
 		if (Controls.instance.justReleased('fullscreen'))
 		{
@@ -245,6 +245,10 @@ class Main extends Sprite {
 		}
 	}
 }
+
+
+
+
 
 
 

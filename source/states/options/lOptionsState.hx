@@ -1,8 +1,8 @@
 package states.options;
 
 import citro.CitroG;
-import flixel.text.FlxText;
-import flixel.util.FlxColor;
+import citro.object.CitroText;
+import citro.backend.CitroColor;
 
 class lOptionsState extends GameState
 {
@@ -16,7 +16,7 @@ class lOptionsState extends GameState
 		'Gameplay',
     ];
 
-    private var text:FlxText;
+    private var text:CitroText;
 
     #if mobile
     public var manager:MobileInputManager;
@@ -37,8 +37,8 @@ class lOptionsState extends GameState
         var bg:FlxSprite = new FlxSprite(0, 0).loadGraphic(Paths.image('menus/Options/background'));
 		add(bg);
 
-        text = new FlxText(0, 0, CitroG.width, '', 24);
-        text.setFormat(null, 24, FlxColor.WHITE, CENTER);
+        text = new CitroText(0, 0, CitroG.width, '', 24);
+        text.setFormat(null, 24, CitroColor.WHITE, CENTER);
         add(text);
 
         refresh();
@@ -202,6 +202,10 @@ class lOptionsState extends GameState
         text.screenCenter();
     }
 }
+
+
+
+
 
 
 

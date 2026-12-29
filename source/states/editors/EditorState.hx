@@ -2,13 +2,13 @@ package states.editors;
 
 import citro.CitroG;
 import citro.object.CitroSprite;
-import flixel.text.FlxText;
-import flixel.util.FlxColor;
+import citro.object.CitroText;
+import citro.backend.CitroColor;
 import citro.backend.CitroTween;
 import citro.backend.CitroEase;
-import flixel.group.FlxGroup.FlxTypedGroup;
-import flixel.ui.AUIBox;
-import flixel.ui.AUIButton;
+import citro.object.CitroGroup;
+import citro.backend.CitroUIBox;
+import citro.backend.CitroUIButton;
 
 /**
  * Visual editor hub for AliA-Game.
@@ -18,10 +18,10 @@ class EditorState extends GameState
 {
 	private var options:Array<EditorOption>;
 	private var selectedIndex:Int = 0;
-	private var descriptions:FlxTypedGroup<FlxText>;
-	private var footer:FlxText;
+	private var descriptions:FlxTypedGroup<CitroText>;
+	private var footer:CitroText;
 	private var optionButtons:Array<AUIButton> = [];
-	private var optionLabels:Array<FlxText> = [];
+	private var optionLabels:Array<CitroText> = [];
 
 	#if mobile
 	public var manager:MobileInputManager;
@@ -52,7 +52,7 @@ class EditorState extends GameState
 		// Keep the editor header clear of the engine's top-left debug overlay.
 		add(new AUIBox(0, 48, CitroG.width, 58, "ALI A-GAME / EDITOR ZONE"));
 
-		var subtitle = new FlxText(22, 118, CitroG.width - 44, "Choose a workspace", 16);
+		var subtitle = new CitroText(22, 118, CitroG.width - 44, "Choose a workspace", 16);
 		subtitle.setFormat(null, 16, 0xFF9EADC2, LEFT);
 		add(subtitle);
 
@@ -63,7 +63,7 @@ class EditorState extends GameState
 			{label:"ELLAWY SCRIPT EDITOR", description:"Write and manage .ellawy mod scripts.", action:openScriptEditor}
 		];
 
-		descriptions = new FlxTypedGroup<FlxText>();
+		descriptions = new FlxTypedGroup<CitroText>();
 		add(descriptions);
 
 		var cardW = CitroG.width - 44;
@@ -82,18 +82,18 @@ class EditorState extends GameState
 			optionButtons.push(button);
 			add(button);
 
-			var label = new FlxText(40, y + 10, cardW - 36, options[i].label, 17);
-			label.setFormat(null, 17, FlxColor.WHITE, LEFT);
-			label.color = i == selectedIndex ? FlxColor.YELLOW : FlxColor.WHITE;
+			var label = new CitroText(40, y + 10, cardW - 36, options[i].label, 17);
+			label.setFormat(null, 17, CitroColor.WHITE, LEFT);
+			label.color = i == selectedIndex ? CitroColor.YELLOW : CitroColor.WHITE;
 			optionLabels.push(label);
 			add(label);
 
-			var desc = new FlxText(40, y + 42, cardW - 36, options[i].description, 12);
+			var desc = new CitroText(40, y + 42, cardW - 36, options[i].description, 12);
 			desc.setFormat(null, 12, 0xFF9EADC2, LEFT);
 			descriptions.add(desc);
 		}
 
-		footer = new FlxText(20, CitroG.height - 32, CitroG.width - 40, "UP / DOWN  SELECT     ENTER  OPEN     BACK  MENU", 12);
+		footer = new CitroText(20, CitroG.height - 32, CitroG.width - 40, "UP / DOWN  SELECT     ENTER  OPEN     BACK  MENU", 12);
 		footer.setFormat(null, 12, 0xFF8798AE, CENTER);
 		add(footer);
 
@@ -115,7 +115,7 @@ class EditorState extends GameState
 
 	private function moveSelection(amount:Int):Void
 	{
-		selectedIndex = FlxMath.wrap(selectedIndex + amount, 0, options.length - 1);
+		selectedIndex = CitroMath.wrap(selectedIndex + amount, 0, options.length - 1);
 		CitroG.sound.play(Paths.sound("scroll_sound"));
 		refreshSelection();
 	}
@@ -127,17 +127,17 @@ class EditorState extends GameState
 			var active = i == selectedIndex;
 			optionButtons[i].background.color = active ? 0xFF315A7C : 0xFF202B3A;
 			optionButtons[i].background.alpha = active ? 0.65 : 0.28;
-			// Card titles are rendered as standalone FlxText objects; the AUIButton
+			// Card titles are rendered as standalone CitroText objects; the AUIButton
 			// captions stay hidden and are used only for click/touch hit testing.
 			if (optionLabels[i] != null)
 			{
-				optionLabels[i].color = active ? FlxColor.YELLOW : FlxColor.WHITE;
+				optionLabels[i].color = active ? CitroColor.YELLOW : CitroColor.WHITE;
 				CitroTween.cancelTweensOf(optionLabels[i]);
 				CitroTween.tween(optionLabels[i], {x: active ? 46 : 40, alpha: active ? 1 : 0.78}, 0.16, {ease: CitroEase.quadOut});
 			}
 			if (descriptions.members[i] != null)
 			{
-				descriptions.members[i].color = active ? FlxColor.WHITE : 0xFF9EADC2;
+				descriptions.members[i].color = active ? CitroColor.WHITE : 0xFF9EADC2;
 				CitroTween.cancelTweensOf(descriptions.members[i]);
 				CitroTween.tween(descriptions.members[i], {x: active ? 46 : 40, alpha: active ? 1 : 0.68}, 0.16, {ease: CitroEase.quadOut});
 			}
@@ -160,6 +160,10 @@ typedef EditorOption =
 	var description:String;
 	var action:Void->Void;
 }
+
+
+
+
 
 
 

@@ -206,7 +206,7 @@ class ClientPrefs {
 		if (CitroG.save.data.framerate == null)
 		{
 			final refreshRate:Int = CitroG.stage.application.window.displayMode.refreshRate;
-			data.framerate = Std.int(FlxMath.bound(refreshRate, 60, 240));
+			data.framerate = Std.int(CitroMath.bound(refreshRate, 60, 240));
 		}
 		#end
 
@@ -288,6 +288,10 @@ class ClientPrefs {
 		CitroG.sound.volumeUpKeys = (#if mobile !Controls.instance.mobileC && #end turnOn) ? TitleState.volumeUpKeys : emptyArray;
 	}
 }
+
+
+
+
 
 
 

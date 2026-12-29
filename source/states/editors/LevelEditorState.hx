@@ -2,19 +2,19 @@ package states.editors;
 
 import citro.CitroG;
 import citro.object.CitroSprite;
-import flixel.text.FlxText;
-import flixel.util.FlxColor;
-import flixel.group.FlxGroup.FlxTypedGroup;
+import citro.object.CitroText;
+import citro.backend.CitroColor;
+import citro.object.CitroGroup;
 import data.backend.StageData.LevelBin;
 import data.backend.StageData;
-import flixel.ui.AUIBox;
-import flixel.ui.AUIButton;
-import flixel.ui.AUILabel;
+import citro.backend.CitroUIBox;
+import citro.backend.CitroUIButton;
+import citro.backend.CitroUILabel;
 import mobile.TouchUtil;
 import haxe.io.Bytes;
-import lime.utils.Resource;
-import lime.ui.FileDialog;
-import lime.ui.FileDialogType;
+import citro.backend.CitroResource;
+import citro.backend.CitroFileDialog;
+import citro.backend.CitroFileDialogType;
 
 #if sys
 import sys.FileSystem;
@@ -30,10 +30,10 @@ class LevelEditorState extends GameState
 {
 	private var levelName:String = "NewLevel";
 	private var level:LevelBin;
-	private var title:FlxText;
-	private var status:FlxText;
-	private var objectList:FlxText;
-	private var properties:FlxText;
+	private var title:CitroText;
+	private var status:CitroText;
+	private var objectList:CitroText;
+	private var properties:CitroText;
 	private var preview:FlxTypedGroup<FlxSprite>;
 	private var selectedKind:Int = 0;
 	private var selectedIndex:Int = 0;
@@ -71,8 +71,8 @@ class LevelEditorState extends GameState
 
 		var top = new FlxSprite(0, 0).makeGraphic(CitroG.width, 48, 0xFF263449);
 		add(top);
-		title = new FlxText(12, 12, CitroG.width - 24, "LEVEL EDITOR  /  " + levelName, 20);
-		title.setFormat(null, 20, FlxColor.WHITE, LEFT);
+		title = new CitroText(12, 12, CitroG.width - 24, "LEVEL EDITOR  /  " + levelName, 20);
+		title.setFormat(null, 20, CitroColor.WHITE, LEFT);
 		add(title);
 
 		var canvasX = 12;
@@ -81,7 +81,7 @@ class LevelEditorState extends GameState
 		this.canvasY = canvasY;
 		var canvasW = Std.int(CitroG.width * 0.62);
 		var canvasH = CitroG.height - 160;
-		var canvas = new FlxSprite(canvasX, canvasY).makeGraphic(canvasW, canvasH, FlxColor.BLACK);
+		var canvas = new FlxSprite(canvasX, canvasY).makeGraphic(canvasW, canvasH, CitroColor.BLACK);
 		add(canvas);
 		preview = new FlxTypedGroup<FlxSprite>();
 		add(preview);
@@ -94,11 +94,11 @@ class LevelEditorState extends GameState
 		add(objectList);
 		var propertiesPanel = new AUIBox(inspectorX, canvasY + 148, inspectorW, 150, "INSPECTOR");
 		add(propertiesPanel);
-		properties = new AUILabel(inspectorX + 10, canvasY + 184, inspectorW - 20, "", 11, FlxColor.CYAN);
+		properties = new AUILabel(inspectorX + 10, canvasY + 184, inspectorW - 20, "", 11, CitroColor.CYAN);
 		add(properties);
 
-		status = new FlxText(12, CitroG.height - 20, CitroG.width - 24, "", 10);
-		status.setFormat(null, 12, FlxColor.LIME, LEFT);
+		status = new CitroText(12, CitroG.height - 20, CitroG.width - 24, "", 10);
+		status.setFormat(null, 12, CitroColor.LIME, LEFT);
 		add(status);
 
 		addButton(11, "PLAYER", function() { selectedKind = 0; selectedIndex = 0; refreshUI(); });
@@ -311,7 +311,7 @@ class LevelEditorState extends GameState
 			var flash = level.flashes[i];
 			var marker = flashMarkers[i];
 			marker.setPosition(canvasX + flash.x * canvasScale, canvasY + flash.y * canvasScale);
-			marker.color = selectedKind == 2 && selectedIndex == i ? FlxColor.YELLOW : 0xFFFFD700;
+			marker.color = selectedKind == 2 && selectedIndex == i ? CitroColor.YELLOW : 0xFFFFD700;
 		}
 	}
 
@@ -464,6 +464,10 @@ class LevelEditorState extends GameState
 		}
 	}
 }
+
+
+
+
 
 
 
