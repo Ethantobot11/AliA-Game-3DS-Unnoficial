@@ -13,6 +13,7 @@ import citro.backend.CitroAxes;
 import states.online.mods.ModLoader;
 
 import citro.backend.CitroTextEvent;
+import citro.backend.CitroEvent;
 import citro.backend.CitroKeyboardEvent;
 import citro.backend.CitroEvent;
 import citro.backend.CitroTextField;
