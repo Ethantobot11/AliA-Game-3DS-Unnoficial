@@ -9,7 +9,4 @@ class FlxGroup {
 	public function update():Void {}
 	public function draw():Void {}
 	public function destroy():Void {}
-	public class FlxTypedGroup {
-		public function new() {}
-	}
 }
