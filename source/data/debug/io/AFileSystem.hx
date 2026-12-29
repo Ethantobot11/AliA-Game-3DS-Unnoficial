@@ -28,7 +28,7 @@ class AFileSystem
 	static function openflcwd(path:String):String
 	{
 		@:privateAccess
-		for (library in lime.utils.Assets.libraries.keys())
+		for (library in citro.backend.CitroAssets.libraries.keys())
 		{
 			if (Assets.exists('$library:$path') && !path.startsWith('$library:'))
 				return '$library:$path';
@@ -147,7 +147,7 @@ class AFileSystem
 		for (item in filteredList)
 		{
 			@:privateAccess
-			for (library in lime.utils.Assets.libraries.keys())
+			for (library in citro.backend.CitroAssets.libraries.keys())
 			{
 				var libPath:String = '$library:$item';
 				if (library != 'default' && Assets.exists(libPath) && !results.contains(libPath))
@@ -159,6 +159,9 @@ class AFileSystem
 		return results.map(f -> f.substr(f.lastIndexOf("/") + 1));
 	}
 }
+
+
+
 
 
 

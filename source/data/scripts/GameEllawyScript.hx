@@ -21,7 +21,7 @@ class GameEllawyScript
 
         try 
         {
-            ast = Ellawy.parse(source, name);
+            ast = citro.backend.parse(source, name);
             interpreter = new Interpreter(name);
             interpreter.interpret(ast);
             extractFunctions();
@@ -73,6 +73,9 @@ class GameEllawyScript
         return defaultValue;
     }
 }
+
+
+
 
 
 

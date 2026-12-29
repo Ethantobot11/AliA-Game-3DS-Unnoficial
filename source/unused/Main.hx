@@ -10,9 +10,9 @@ import citro.CitroG;
 import citro.state.CitroState;
 import haxe.io.Path;
 import citro.backend.CitroAssets;
-import openfl.Lib;
-import openfl.display.Sprite;
-import openfl.display.StageScaleMode;
+import citro.backend.CitroApplication;
+import citro.backend.Sprite;
+import citro.backend.StageScaleMode;
 import citro.backend.CitroEvent;
 import citro.backend.CitroKeyboardEvent;
 import citro.backend.CitroErrorEvent;
@@ -26,7 +26,7 @@ import mobile.StorageUtil;
 import states.TitleState;
 
 #if linux
-import lime.graphics.Image;
+import citro.backend.CitroBitmapData;
 
 @:cppInclude('./external/gamemode_client.h')
 @:cppFileCode('
@@ -245,6 +245,9 @@ class Main extends Sprite {
 		}
 	}
 }
+
+
+
 
 
 

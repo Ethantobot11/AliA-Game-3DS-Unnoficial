@@ -48,7 +48,7 @@ class DataSubState extends BaseOptionsMenu
     #if android
 	function onStorageChange():Void
 	{
-		File.saveContent(lime.system.System.applicationStorageDirectory + 'storagetype.txt', ClientPrefs.data.storageType);
+		File.saveContent(citro.backend.CitroSystem.applicationStorageDirectory + 'storagetype.txt', ClientPrefs.data.storageType);
 
 		var lastStoragePath:String = StorageType.fromStrForce(lastStorageType) + '/';
 
@@ -70,11 +70,14 @@ class DataSubState extends BaseOptionsMenu
 		{
 			onStorageChange();
 			CoolUtil.showPopUp('Storage Type has been changed and you needed restart the game!!\nPress OK to close the game.', 'Notice!');
-			lime.system.System.exit(0);
+			citro.backend.CitroSystem.exit(0);
 		}
 		#end
     }
 }
+
+
+
 
 
 

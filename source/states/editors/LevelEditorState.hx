@@ -240,7 +240,7 @@ class LevelEditorState extends GameState
 		properties.text = "PROPERTIES\n----------------\nType: " + (selectedKind == 0 ? "Player Spawn" : selectedKind == 1 ? "Background Layer" : "Flash Item") + "\nX: " + px + "\nY: " + py + layerInfo + "\n\nWorld Width: " + level.worldWidth + "\nGround Y: " + level.groundY + "\nCamera Zoom: " + (level.cameraZoom / 1000) + "\nDeadzone: " + level.cameraDeadzoneWidth + " x " + level.cameraDeadzoneHeight + "\nMusic: " + level.music;
 
 		updatePreview();
-		status.text = "Select objects in the list. Use X/Y controls to position. SAVE ELLAWY writes "+ levelName +".ellawy.";
+		status.text = "Select objects in the list. Use X/Y controls to position. SAVE ELLAWY writes "+ levelName +".citro.backend.";
 	}
 
 	private function rebuildPreview():Void
@@ -464,6 +464,9 @@ class LevelEditorState extends GameState
 		}
 	}
 }
+
+
+
 
 
 

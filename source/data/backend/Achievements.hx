@@ -137,7 +137,7 @@ class Achievements {
 		achievementsUnlocked.push(name);
 
 		// earrape prevention
-		var time:Int = openfl.Lib.getTimer();
+		var time:Int = citro.backend.CitroApplication.getTimer();
 		if(Math.abs(time - _lastUnlock) >= 100) //If last unlocked happened in less than 100 ms (0.1s) ago, then don't play sound
 		{
 			CitroG.sound.play(Paths.sound('confirmMenu'), 0.5);
@@ -304,6 +304,9 @@ class Achievements {
 	#end
 }
 #end
+
+
+
 
 
 

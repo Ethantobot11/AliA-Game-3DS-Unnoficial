@@ -198,7 +198,7 @@ class OnlineState extends GameState
 		#end
 
 		#if (js || sys)
-		openfl.Lib.current.stage.addEventListener(CitroTextEvent.TEXT_INPUT, onTextInput);
+		citro.backend.CitroApplication.current.stage.addEventListener(CitroTextEvent.TEXT_INPUT, onTextInput);
 		#end
 
 		// A CitroText is only a visual label; it cannot request Android/iOS's
@@ -217,7 +217,7 @@ class OnlineState extends GameState
 		nativeTextInput.visible = true;
 		nativeTextInput.addEventListener(Event.CHANGE, onNativeTextChanged);
 		nativeTextInput.addEventListener(CitroKeyboardEvent.KEY_DOWN, onNativeKeyDown);
-		openfl.Lib.current.addChild(nativeTextInput);
+		citro.backend.CitroApplication.current.addChild(nativeTextInput);
 		nativeTextInput.visible = false;
 
 		switchTab(MODS);
@@ -641,8 +641,8 @@ class OnlineState extends GameState
 			nativeTextInput.visible = field != null;
 			if (field == null)
 			{
-				if (openfl.Lib.current.stage.focus == nativeTextInput)
-					openfl.Lib.current.stage.focus = null;
+				if (citro.backend.CitroApplication.current.stage.focus == nativeTextInput)
+					citro.backend.CitroApplication.current.stage.focus = null;
 			}
 			else
 			{
@@ -657,7 +657,7 @@ class OnlineState extends GameState
 
 				// Assigning stage.focus to a real INPUT TextField triggers the
 				// native soft keyboard on Android and iOS.
-				openfl.Lib.current.stage.focus = nativeTextInput;
+				citro.backend.CitroApplication.current.stage.focus = nativeTextInput;
 				#if mobile
 				// Explicitly request the platform keyboard; setting stage.focus
 				// alone does not open it on every Android/iOS OpenFL target.
@@ -746,7 +746,7 @@ class OnlineState extends GameState
 	override public function destroy():Void
 	{
 		#if (js || sys)
-		openfl.Lib.current.stage.removeEventListener(CitroTextEvent.TEXT_INPUT, onTextInput);
+		citro.backend.CitroApplication.current.stage.removeEventListener(CitroTextEvent.TEXT_INPUT, onTextInput);
 		#end
 		if (nativeTextInput != null)
 		{
@@ -758,6 +758,9 @@ class OnlineState extends GameState
 		super.destroy();
 	}
 }
+
+
+
 
 
 

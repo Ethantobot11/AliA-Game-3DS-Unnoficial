@@ -67,7 +67,7 @@ class AccountState extends GameState
         #end
 
         #if (js || sys)
-        openfl.Lib.current.stage.addEventListener(CitroTextEvent.TEXT_INPUT, onTextInput);
+        citro.backend.CitroApplication.current.stage.addEventListener(CitroTextEvent.TEXT_INPUT, onTextInput);
         #end
     }
 
@@ -204,7 +204,7 @@ class AccountState extends GameState
     override public function destroy():Void
     {
         #if (js || sys)
-        openfl.Lib.current.stage.removeEventListener(CitroTextEvent.TEXT_INPUT, onTextInput);
+        citro.backend.CitroApplication.current.stage.removeEventListener(CitroTextEvent.TEXT_INPUT, onTextInput);
         #end
         super.destroy();
     }
@@ -229,6 +229,9 @@ class AccountState extends GameState
         req.request(true);
     }
 }
+
+
+
 
 
 

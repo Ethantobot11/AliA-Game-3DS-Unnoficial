@@ -70,7 +70,7 @@ class HScript extends SScript
 		#if (!flash && sys)
 		set('CitroShader', citro.backend.CitroShader);
 		#end
-		set('ShaderFilter', openfl.filters.ShaderFilter);
+		set('ShaderFilter', citro.backend.CitroShader);
 		set('StringTools', StringTools);
 		#if CitroAnimate
 		set('CitroAnimate', CitroAnimate);
@@ -275,6 +275,9 @@ class HScript extends SScript
 	}
 }
 #end
+
+
+
 
 
 

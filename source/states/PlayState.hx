@@ -483,7 +483,7 @@ class PlayState extends GameState
 		MultiPlayer.instance.on("connection_lost", onConnectionLost);
 
 		#if (js || sys)
-		openfl.Lib.current.stage.addEventListener(openfl.events.CitroTextEvent.TEXT_INPUT, onChatTextInput);
+		citro.backend.CitroApplication.current.stage.addEventListener(citro.backend.CitroTextEvent.TEXT_INPUT, onChatTextInput);
 		#end
 	}
 
@@ -787,7 +787,7 @@ class PlayState extends GameState
 	}
 
 	#if (js || sys)
-	private function onChatTextInput(event:openfl.events.CitroTextEvent):Void
+	private function onChatTextInput(event:citro.backend.CitroTextEvent):Void
 	{
 		if (!chatInputActive)
 			return;
@@ -815,7 +815,7 @@ class PlayState extends GameState
 		MultiPlayer.instance.off("connection_lost", onConnectionLost);
 
 		#if (js || sys)
-		openfl.Lib.current.stage.removeEventListener(openfl.events.CitroTextEvent.TEXT_INPUT, onChatTextInput);
+		citro.backend.CitroApplication.current.stage.removeEventListener(citro.backend.CitroTextEvent.TEXT_INPUT, onChatTextInput);
 		#end
 	}
 
@@ -988,6 +988,9 @@ class PlayState extends GameState
 		super.destroy();
 	}
 }
+
+
+
 
 
 

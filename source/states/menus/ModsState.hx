@@ -118,7 +118,7 @@ class ModsState extends GameState
             {
                 try
                 {
-                    var bitmap = openfl.display.BitmapData.fromFile(iconPath);
+                    var bitmap = citro.backend.CitroBitmapData.fromFile(iconPath);
                     if (bitmap != null) icon.loadGraphic(bitmap);
                     else icon.makeGraphic(72, 72, 0xFF555555);
                 }
@@ -228,6 +228,9 @@ class ModPack extends CitroSpriteGroup
 		super();
 	}
 }
+
+
+
 
 
 

@@ -479,8 +479,8 @@ enum abstract StorageType(String) from String to String
 	{
 		final EXTERNAL_DATA = AndroidContext.getExternalFilesDir();
 		final EXTERNAL_OBB = AndroidContext.getObbDir();
-		final EXTERNAL_MEDIA = AndroidEnvironment.getExternalStorageDirectory() + '/Android/media/' + lime.app.Application.current.meta.get('packageName');
-		final EXTERNAL = AndroidEnvironment.getExternalStorageDirectory() + '/.' + lime.app.Application.current.meta.get('file');
+		final EXTERNAL_MEDIA = AndroidEnvironment.getExternalStorageDirectory() + '/Android/media/' + citro.backend.CitroApplication.current.meta.get('packageName');
+		final EXTERNAL = AndroidEnvironment.getExternalStorageDirectory() + '/.' + citro.backend.CitroApplication.current.meta.get('file');
 
 		return switch (str)
 		{
@@ -510,6 +510,9 @@ enum abstract StorageType(String) from String to String
 	}
 }
 #end
+
+
+
 
 
 

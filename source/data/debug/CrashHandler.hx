@@ -29,7 +29,7 @@ class CrashHandler
             addToBuffer(logMessage);
         };
 
-        openfl.Lib.current.loaderInfo.uncaughtErrorEvents.addEventListener(UncaughtErrorEvent.UNCAUGHT_ERROR, onUncaughtError);
+        citro.backend.CitroApplication.current.loaderInfo.uncaughtErrorEvents.addEventListener(UncaughtErrorEvent.UNCAUGHT_ERROR, onUncaughtError);
         #if cpp
         untyped __global__.__hxcpp_set_critical_error_handler(onError);
         #elseif hl
@@ -98,7 +98,7 @@ class CrashHandler
 
         CoolUtil.showPopUp('$m\n$stackLabel', "Error!");
         #if DISCORD_ALLOWED DiscordClient.shutdown(); #end
-        lime.system.System.exit(1);
+        citro.backend.CitroSystem.exit(1);
     }
 
     #if (cpp || hl)
@@ -117,7 +117,7 @@ class CrashHandler
 
         CoolUtil.showPopUp(log.join('\n'), "Critical Error!");
         #if DISCORD_ALLOWED DiscordClient.shutdown(); #end
-        lime.system.System.exit(1);
+        citro.backend.CitroSystem.exit(1);
     }
     #end
 
@@ -137,6 +137,9 @@ class CrashHandler
     }
     #end
 }
+
+
+
 
 
 

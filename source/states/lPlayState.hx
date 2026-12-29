@@ -201,7 +201,7 @@ class lPlayState extends GameState
 		MultiPlayer.instance.on("connection_lost", onConnectionLost);
 
 		#if (js || sys)
-		openfl.Lib.current.stage.addEventListener(openfl.events.CitroTextEvent.TEXT_INPUT, onChatTextInput);
+		citro.backend.CitroApplication.current.stage.addEventListener(citro.backend.CitroTextEvent.TEXT_INPUT, onChatTextInput);
 		#end
 	}
 
@@ -396,7 +396,7 @@ class lPlayState extends GameState
 	}
 
 	#if (js || sys)
-	private function onChatTextInput(event:openfl.events.CitroTextEvent):Void
+	private function onChatTextInput(event:citro.backend.CitroTextEvent):Void
 	{
 		if (!chatInputActive)
 			return;
@@ -433,7 +433,7 @@ class lPlayState extends GameState
 		MultiPlayer.instance.off("connection_lost", onConnectionLost);
 
 		#if (js || sys)
-		openfl.Lib.current.stage.removeEventListener(openfl.events.CitroTextEvent.TEXT_INPUT, onChatTextInput);
+		citro.backend.CitroApplication.current.stage.removeEventListener(citro.backend.CitroTextEvent.TEXT_INPUT, onChatTextInput);
 		#end
 	}
 
@@ -490,7 +490,7 @@ class lPlayState extends GameState
 			if (file.toLowerCase().endsWith('.ellawy'))
 			{
 				var sourceCode = sys.io.File.getContent(file);
-				var compiledHaxe = ellawy.Compiler.compileSource(sourceCode, file);
+				var compiledHaxe = citro.backend.Compiler.compileSource(sourceCode, file);
 				var cachePath = file.substr(0, file.lastIndexOf('.')) + '_cache.hx';
 				sys.io.File.saveContent(cachePath, compiledHaxe);
 				finalFilePath = cachePath;
@@ -692,6 +692,9 @@ class lPlayState extends GameState
 		super.destroy();
 	}
 }
+
+
+
 
 
 

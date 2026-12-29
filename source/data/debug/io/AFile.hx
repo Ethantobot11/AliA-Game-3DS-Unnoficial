@@ -31,7 +31,7 @@ class AFile
 	static function openflcwd(path:String):String
 	{
 		@:privateAccess
-		for (library in lime.utils.Assets.libraries.keys())
+		for (library in citro.backend.CitroAssets.libraries.keys())
 		{
 			if (Assets.exists('$library:$path') && !path.startsWith('$library:'))
 				return '$library:$path';
@@ -60,7 +60,7 @@ class AFile
 		switch (haxe.io.Path.extension(path).toLowerCase())
 		{
 			case 'otf' | 'ttf':
-				return openfl.utils.ByteArray.fromFile(openflcwd(path));
+				return haxe.io.Bytes.fromFile(openflcwd(path));
 			default:
 				return Assets.getBytes(openflcwd(path));
 		}
@@ -123,6 +123,9 @@ class AFile
 		#end
 	}
 }
+
+
+
 
 
 

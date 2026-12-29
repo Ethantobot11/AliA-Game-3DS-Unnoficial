@@ -39,7 +39,7 @@ class Paths
 				if (obj != null) {
 					// remove the key from all cache maps
 					CitroG.bitmap._cache.remove(key);
-					openfl.Assets.cache.removeBitmapData(key);
+					citro.backend.CitroAssets.removeBitmapData(key);
 					currentTrackedAssets.remove(key);
 
 					// and get rid of the object
@@ -67,7 +67,7 @@ class Paths
 			var obj = CitroG.bitmap._cache.get(key);
 			if (obj != null && !currentTrackedAssets.exists(key))
 			{
-				openfl.Assets.cache.removeBitmapData(key);
+				citro.backend.CitroAssets.removeBitmapData(key);
 				CitroG.bitmap._cache.remove(key);
 				obj.destroy();
 			}
@@ -84,7 +84,7 @@ class Paths
 		}
 		// flags everything to be cleared out next unused memory clear
 		localTrackedAssets = [];
-		#if !html5 openfl.Assets.cache.clear("music"); #end
+		#if !html5 citro.backend.CitroAssets.clear("music"); #end
 	}
 
 	static public var currentLevel:String;
@@ -168,7 +168,7 @@ class Paths
 		if (OpenFlAssets.exists(path)) return path;
 
 		@:privateAccess
-		for (library in lime.utils.Assets.libraries.keys())
+		for (library in citro.backend.CitroAssets.libraries.keys())
 		{
 			var id:String = '$library:$path';
 			if (OpenFlAssets.exists(id)) return id;
@@ -205,7 +205,7 @@ class Paths
 			if (bytes == null || bytes.length == 0) return null;
 
 			var dir:String = #if mobile StorageUtil.getStorageDirectory() + 'cache/'
-							 #else lime.system.System.applicationStorageDirectory #end;
+							 #else citro.backend.CitroSystem.applicationStorageDirectory #end;
 			dir = haxe.io.Path.addTrailingSlash(dir);
 			if (!FileSystem.isDirectory(dir)) FileSystem.createDirectory(dir);
 
@@ -831,7 +831,7 @@ class Paths
 		for(dir in Assets.list().filter(folder -> folder.startsWith(directory)))
 		{
 			@:privateAccess
-			for(library in lime.utils.Assets.libraries.keys())
+			for(library in citro.backend.CitroAssets.libraries.keys())
 			{
 				if(library != 'default' && Assets.exists('$library:$dir') && (!dirs.contains('$library:$dir') || !dirs.contains(dir)))
 					dirs.push('$library:$dir');
@@ -843,6 +843,9 @@ class Paths
 		#end
 	}
 }
+
+
+
 
 
 
