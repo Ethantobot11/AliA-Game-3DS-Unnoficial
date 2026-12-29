@@ -32,7 +32,7 @@ class CharacterEditorState extends GameState
 	private var previewFlip:Bool = false;
 	private var previewX:Float;
 	private var previewY:Float;
-	private var editorButtons:Array<AUIButton> = [];
+	private var editorButtons:Array<CitroUIButton> = [];
 
 	public function new():Void super();
 
@@ -47,8 +47,8 @@ class CharacterEditorState extends GameState
 		add(title);
 
 		var leftW = Std.int(CitroG.width * 0.34);
-		add(new AUIBox(10, 64, leftW, CitroG.height - 122, "CHARACTERS"));
-		add(new AUIBox(leftW + 20, 64, CitroG.width - leftW - 30, CitroG.height - 122, "CHARACTER PREVIEW"));
+		add(new CitroUIBox(10, 64, leftW, CitroG.height - 122, "CHARACTERS"));
+		add(new CitroUIBox(leftW + 20, 64, CitroG.width - leftW - 30, CitroG.height - 122, "CHARACTER PREVIEW"));
 		fileRows = new CitroGroup();
 		fileLabels = new CitroGroup();
 		add(fileRows);
@@ -84,7 +84,7 @@ class CharacterEditorState extends GameState
 
 	private function addEditorButton(x:Float, y:Float, label:String, callback:Void->Void):Void
 	{
-		var button = new AUIButton(x, y, 82, 28, label, callback);
+		var button = new CitroUIButton(x, y, 82, 28, label, callback);
 		editorButtons.push(button);
 		add(button);
 	}
@@ -268,6 +268,7 @@ class CharacterEditorState extends GameState
 		if (controls.BACK) GameState.switchState(new EditorState());
 	}
 }
+
 
 
 

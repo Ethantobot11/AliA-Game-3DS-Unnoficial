@@ -36,7 +36,7 @@ class AnimationEditorState extends GameState
 	private var status:CitroText;
 	private var fps:Int = 24;
 	private var loop:Bool = true;
-	private var actionButtons:Array<AUIButton> = [];
+	private var actionButtons:Array<CitroUIButton> = [];
 
 	public function new():Void super();
 
@@ -52,8 +52,8 @@ class AnimationEditorState extends GameState
 
 		var leftW = Std.int(CitroG.width * 0.36);
 		add(new CitroSprite(10, 64).makeGraphic(leftW, CitroG.height - 120, 0xFF1B2736));
-		add(new AUIBox(10, 64, leftW, CitroG.height - 120, "ANIMATIONS"));
-		add(new AUIBox(leftW + 20, 64, CitroG.width - leftW - 30, CitroG.height - 120, "FRAME PREVIEW"));
+		add(new CitroUIBox(10, 64, leftW, CitroG.height - 120, "ANIMATIONS"));
+		add(new CitroUIBox(leftW + 20, 64, CitroG.width - leftW - 30, CitroG.height - 120, "FRAME PREVIEW"));
 		addAction("ADD", addAnimation, 0);
 		addAction("REMOVE", removeAnimation, 1);
 		addAction("SAVE", save, 2);
@@ -84,7 +84,7 @@ class AnimationEditorState extends GameState
 	{
 		var x = 18 + index * 92;
 		var y = CitroG.height - 66;
-		var button = new AUIButton(x, y, 84, 28, label, callback);
+		var button = new CitroUIButton(x, y, 84, 28, label, callback);
 		actionButtons.push(button);
 		add(button);
 	}
@@ -327,6 +327,7 @@ class AnimationEditorState extends GameState
 		if (controls.BACK) GameState.switchState(new EditorState());
 	}
 }
+
 
 
 

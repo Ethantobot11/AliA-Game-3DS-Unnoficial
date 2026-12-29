@@ -20,7 +20,7 @@ class EditorState extends GameState
 	private var selectedIndex:Int = 0;
 	private var descriptions:CitroGroup;
 	private var footer:CitroText;
-	private var optionButtons:Array<AUIButton> = [];
+	private var optionButtons:Array<CitroUIButton> = [];
 	private var optionLabels:Array<CitroText> = [];
 
 	#if mobile
@@ -50,7 +50,7 @@ class EditorState extends GameState
 		var background = new CitroSprite().makeGraphic(CitroG.width, CitroG.height, 0xFF101722);
 		add(background);
 		// Keep the editor header clear of the engine's top-left debug overlay.
-		add(new AUIBox(0, 48, CitroG.width, 58, "ALI A-GAME / EDITOR ZONE"));
+		add(new CitroUIBox(0, 48, CitroG.width, 58, "ALI A-GAME / EDITOR ZONE"));
 
 		var subtitle = new CitroText(22, 118, CitroG.width - 44, "Choose a workspace", 16);
 		subtitle.setFormat(null, 16, 0xFF9EADC2, LEFT);
@@ -72,11 +72,11 @@ class EditorState extends GameState
 		{
 			var y = 154 + i * (cardH + 10);
 			var option = options[i];
-			var button = new AUIButton(22, y, cardW, cardH, option.label, function() {
+			var button = new CitroUIButton(22, y, cardW, cardH, option.label, function() {
 				CitroG.sound.play(Paths.sound("confirm_sound"));
 				option.action();
 			});
-			// Keep hit testing in AUIButton, but render labels as state-level
+			// Keep hit testing in CitroUIButton, but render labels as state-level
 			// text objects so they are not clipped by CitroGroup bounds.
 			button.caption.visible = false;
 			optionButtons.push(button);
@@ -127,7 +127,7 @@ class EditorState extends GameState
 			var active = i == selectedIndex;
 			optionButtons[i].background.color = active ? 0xFF315A7C : 0xFF202B3A;
 			optionButtons[i].background.alpha = active ? 0.65 : 0.28;
-			// Card titles are rendered as standalone CitroText objects; the AUIButton
+			// Card titles are rendered as standalone CitroText objects; the CitroUIButton
 			// captions stay hidden and are used only for click/touch hit testing.
 			if (optionLabels[i] != null)
 			{
@@ -160,6 +160,7 @@ typedef EditorOption =
 	var description:String;
 	var action:Void->Void;
 }
+
 
 
 

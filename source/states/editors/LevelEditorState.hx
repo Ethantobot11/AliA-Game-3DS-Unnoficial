@@ -88,13 +88,13 @@ class LevelEditorState extends GameState
 
 		var inspectorX = canvasX + canvasW + 12;
 		var inspectorW = Std.int(CitroG.width - inspectorX - 12);
-		var objectsPanel = new AUIBox(inspectorX, canvasY, inspectorW, 138, "OBJECTS");
+		var objectsPanel = new CitroUIBox(inspectorX, canvasY, inspectorW, 138, "OBJECTS");
 		add(objectsPanel);
-		objectList = new AUILabel(inspectorX + 10, canvasY + 38, inspectorW - 20, "", 11);
+		objectList = new CitroUILabel(inspectorX + 10, canvasY + 38, inspectorW - 20, "", 11);
 		add(objectList);
-		var propertiesPanel = new AUIBox(inspectorX, canvasY + 148, inspectorW, 150, "INSPECTOR");
+		var propertiesPanel = new CitroUIBox(inspectorX, canvasY + 148, inspectorW, 150, "INSPECTOR");
 		add(propertiesPanel);
-		properties = new AUILabel(inspectorX + 10, canvasY + 184, inspectorW - 20, "", 11, CitroColor.CYAN);
+		properties = new CitroUILabel(inspectorX + 10, canvasY + 184, inspectorW - 20, "", 11, CitroColor.CYAN);
 		add(properties);
 
 		status = new CitroText(12, CitroG.height - 20, CitroG.width - 24, "", 10);
@@ -140,7 +140,7 @@ class LevelEditorState extends GameState
 		var w = Std.int((CitroG.width - 16) / columns);
 		var x = 8 + col * w;
 		var y = CitroG.height - 132 + row * 34;
-		var button = new AUIButton(x, y, w - 3, 29, label, callback);
+		var button = new CitroUIButton(x, y, w - 3, 29, label, callback);
 		add(button);
 	}
 	private function addBackground():Void
@@ -464,6 +464,7 @@ class LevelEditorState extends GameState
 		}
 	}
 }
+
 
 
 

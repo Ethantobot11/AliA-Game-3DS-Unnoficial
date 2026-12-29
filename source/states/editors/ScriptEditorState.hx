@@ -76,8 +76,8 @@ class ScriptEditorState extends GameState
         add(heading);
 
         var filePanelWidth = Std.int(CitroG.width * 0.28);
-        add(new AUIBox(10, 60, filePanelWidth, CitroG.height - 126, "FILES"));
-        add(new AUIBox(Std.int(CitroG.width * 0.30), 92, Std.int(CitroG.width * 0.69) - 10, CitroG.height - 158));
+        add(new CitroUIBox(10, 60, filePanelWidth, CitroG.height - 126, "FILES"));
+        add(new CitroUIBox(Std.int(CitroG.width * 0.30), 92, Std.int(CitroG.width * 0.69) - 10, CitroG.height - 158));
 
         fileText = new CitroText(20, 96, filePanelWidth - 22, "", 12);
         fileText.setFormat("_typewriter", 12, CitroColor.WHITE, LEFT);
@@ -135,7 +135,7 @@ class ScriptEditorState extends GameState
 
     private function addEditorButton(x:Float, y:Float, label:String, callback:Void->Void):Void
     {
-        var button = new AUIButton(x, y, 82, 28, label, callback);
+        var button = new CitroUIButton(x, y, 82, 28, label, callback);
         add(button);
     }
 
@@ -488,6 +488,7 @@ class ScriptEditorState extends GameState
         super.destroy();
     }
 }
+
 
 
 
