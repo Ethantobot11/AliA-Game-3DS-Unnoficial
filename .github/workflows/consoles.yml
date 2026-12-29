@@ -81,6 +81,7 @@ jobs:
         run: |
           mkdir -p .haxelib
           haxelib setup .haxelib
+          echo "HAXE_LIBRARY_PATH=$PWD/.haxelib" >> $GITHUB_ENV
           haxelib git hxcpp https://github.com/PsychEngine-report/hxcpp --quiet
           cd .haxelib/hxcpp/git/tools/run
           haxe compile.hxml
@@ -165,7 +166,6 @@ jobs:
           export CC=arm-none-eabi-gcc
           export AR=arm-none-eabi-ar
           export RANLIB=arm-none-eabi-ranlib
-          export HAXE_LIBRARY_PATH=$PWD/.haxelib
           mkdir -p .haxelib
           haxelib setup .haxelib
           haxelib git libcwav https://github.com/PabloMK7/libcwav.git --quiet
