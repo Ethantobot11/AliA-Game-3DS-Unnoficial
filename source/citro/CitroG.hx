@@ -37,6 +37,7 @@ class CitroG {
 	 * Current width for the Top 3DS Screen, This is an inline variable so it's read only.
 	 */
 	public static inline var WIDTH:Int = 400;
+	public static inline var width:Int = 400;
 
 	/**
 	 * Current height for the Top and Bottom 3DS Screen, This is an inline variable so it's read only.
