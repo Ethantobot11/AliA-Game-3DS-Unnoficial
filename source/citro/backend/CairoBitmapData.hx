@@ -18,4 +18,7 @@ class CairoBitmapData {
     public static function fromFile(path:String):CairoBitmapData {
         return new CairoBitmapData();
     }
+    public static function fromTexture(texture:CairoRectangleTexture):CairoBitmapData {
+        return new CairoBitmapData();
+    }
 }
